@@ -244,9 +244,13 @@ abstract class AbstractProvider
 
         $prepare = function ($value) use ($escape_values) {
             if (is_array($value)) {
-                $value = implode(', ', array_map(function ($item) {
+                // File upload fields hold arrays of file data -- use the file names.
+                $value = implode(', ', array_filter(array_map(function ($item) {
+                    if (is_array($item)) {
+                        return (string) (($item['original_name'] ?? '') ?: ($item['name'] ?? ''));
+                    }
                     return is_scalar($item) ? (string) $item : '';
-                }, $value));
+                }, $value), 'strlen'));
             } else {
                 $value = (string) $value;
             }
@@ -290,7 +294,7 @@ abstract class AbstractProvider
             $primary_field_name = $submission_data['_primary_mail_field'];
             if (isset($submission_data[$primary_field_name])) {
                 $primary_mail = $submission_data[$primary_field_name];
-                if (is_email($primary_mail)) {
+                if (is_string($primary_mail) && is_email($primary_mail)) {
                     return sanitize_email($primary_mail);
                 }
             }
@@ -304,7 +308,8 @@ abstract class AbstractProvider
             }
 
             $email_value = is_array($value) ? (isset($value[0]) ? $value[0] : '') : $value;
-            if (is_email($email_value)) {
+            // File fields hold arrays of file data; is_email() only accepts strings.
+            if (is_string($email_value) && is_email($email_value)) {
                 return sanitize_email($email_value);
             }
         }
