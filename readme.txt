@@ -5,7 +5,7 @@ Tags: forms, contact form, form builder, block editor, webhook
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.12
+Stable tag: 1.0.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -161,6 +161,12 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 
 == Changelog ==
 
+= 1.0.13 =
+* Fix: File upload fields showed as "[object Object]" in the inbox list preview and in reply templates. They now show the file names.
+* Fix: {field} placeholders for file upload fields in notification email subjects and bodies were empty. They now resolve to the file names.
+* Fix: A PHP fatal error when a form had a file upload field before, or without, an email field.
+* Tested up to WordPress 7.2.
+
 = 1.0.12 =
 * New: CAPTCHA tab under Settings to enter the site key and secret for Friendly Captcha or Google reCAPTCHA v3. Only one provider can be active.
 * Fix: CAPTCHA secrets were sent to the provider still encrypted, so every CAPTCHA check would have failed.
@@ -225,6 +231,9 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.13 =
+Fixes file upload fields in the inbox, reply templates and email placeholders, and a PHP error on forms with a file field. Tested with WordPress 7.2.
 
 = 1.0.12 =
 CAPTCHA keys can now be set under Settings → CAPTCHA. Fixes CAPTCHA verification.
