@@ -14,16 +14,30 @@
     ]
   },
   "require": {
-    "prappo/wp-eloquent": "^3.0"
+    "prappo/wp-eloquent": "^3.0",
+    "woocommerce/action-scheduler": "^4.2"
   },
   "config": {
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "platform": {
+      "php": "7.4.33"
     }
   },
   "require-dev": {
     "wp-coding-standards/wpcs": "^3.1",
     "phpcompatibility/phpcompatibility-wp": "^2.1",
-    "dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "phpunit/phpunit": "^9.6",
+    "yoast/phpunit-polyfills": "^2.0"
+  },
+  "scripts": {
+    "test:unit": "@php -d auto_prepend_file=tests/unit/wp-stubs.php vendor/bin/phpunit -c tests/unit/phpunit.xml",
+    "test": "phpunit"
+  },
+  "scripts-descriptions": {
+    "test:unit": "Unit tests without WordPress.",
+    "test": "Full suite; needs the WordPress test library (run inside wp-env: npm run test:php)."
   }
 }

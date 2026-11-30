@@ -10,6 +10,7 @@ use StreameryForms\Core\Install;
 use StreameryForms\Core\Deactivate;
 use StreameryForms\Core\Smtp;
 use StreameryForms\Core\EmailLogger;
+use StreameryForms\Delivery\Worker;
 use StreameryForms\Admin\Menu;
 use StreameryForms\Admin\AdminBar;
 use StreameryForms\Admin\Support;
@@ -105,6 +106,9 @@ final class StreameryForms
 		API::get_instance()->init();
 		Smtp::get_instance()->init();
 		EmailLogger::get_instance()->init();
+
+		// Background delivery worker (Action Scheduler hook streamery_forms_deliver).
+		Worker::get_instance()->init();
 
 		add_action('init', array($this, 'register_blocks'), 10);
 	}

@@ -11,6 +11,9 @@
 
 namespace StreameryForms\Providers;
 
+use StreameryForms\Delivery\DeliveryContext;
+use StreameryForms\Delivery\DeliveryResult;
+
 defined('ABSPATH') || exit;
 
 /**
@@ -20,6 +23,15 @@ defined('ABSPATH') || exit;
  */
 abstract class AbstractProvider
 {
+    /**
+     * Execution mode: the provider runs inside the submit request.
+     */
+    public const EXECUTION_SYNC = 'sync';
+
+    /**
+     * Execution mode: the provider may run in the background (queue).
+     */
+    public const EXECUTION_ASYNC = 'async';
 
     /**
      * Returns the unique slug of the provider.
@@ -48,6 +60,60 @@ abstract class AbstractProvider
         array $provider_settings,
         string $form_identifier
     ): bool;
+
+    /**
+     * Whether this provider (or one of its action types) may be delivered in
+     * the background.
+     *
+     * Defaults to 'sync' so third-party providers keep running inside the
+     * submit request until they opt in by returning 'async'. Actions that
+     * must answer the visitor directly (e.g. login or registration) stay
+     * 'sync'.
+     *
+     * @param string|null $action_type Action type of the feed, if any.
+     * @return string self::EXECUTION_SYNC or self::EXECUTION_ASYNC.
+     */
+    public function get_execution_mode(?string $action_type = null): string
+    {
+        return self::EXECUTION_SYNC;
+    }
+
+    /**
+     * Delivers one entry to one feed and reports the outcome in detail.
+     *
+     * The default implementation is the compatibility adapter for providers
+     * that only implement process_submission(): true becomes ok(), false
+     * becomes a retryable error, because a bare bool does not say whether
+     * another attempt can help. Providers override this to return precise
+     * results (status code, request, response, final vs. retryable).
+     *
+     * Exceptions are not caught here; the worker records them as a
+     * retryable error.
+     *
+     * @param DeliveryContext $ctx Delivery context.
+     * @return DeliveryResult
+     */
+    public function deliver(DeliveryContext $ctx): DeliveryResult
+    {
+        $success = $this->process_submission(
+            $ctx->get_submission_data(),
+            $ctx->get_settings(),
+            $ctx->get_form_identifier()
+        );
+
+        if ($success) {
+            return DeliveryResult::ok();
+        }
+
+        return DeliveryResult::retry(
+            'provider_failed',
+            sprintf(
+                /* translators: %s: provider title. */
+                __('Provider "%s" could not process the submission.', 'streamery-forms'),
+                $this->get_title()
+            )
+        );
+    }
 
     /**
      * Returns the field definitions for the settings.

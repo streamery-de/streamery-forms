@@ -61,6 +61,13 @@ if (! file_exists(plugin_dir_path(__FILE__) . 'vendor/autoload.php')) {
 }
 
 require_once plugin_dir_path(__FILE__) . 'vendor/autoload.php';
+
+// Action Scheduler (bundled via Composer) must be loaded while the plugin file
+// is included, i.e. before plugins_loaded: it registers its version there and
+// the newest copy across all active plugins (e.g. WooCommerce) is initialized.
+if (file_exists(plugin_dir_path(__FILE__) . 'vendor/woocommerce/action-scheduler/action-scheduler.php')) {
+	require_once plugin_dir_path(__FILE__) . 'vendor/woocommerce/action-scheduler/action-scheduler.php';
+}
 require_once plugin_dir_path(__FILE__) . 'plugin.php';
 
 if (! is_dir(plugin_dir_path(__FILE__) . 'assets/blocks')) {
