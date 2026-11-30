@@ -58,6 +58,18 @@ class Database extends AbstractProvider
     }
 
     /**
+     * The database provider always stores the entry inside the submit
+     * request: every other delivery refers to the stored entry.
+     *
+     * @param string|null $action_type Unused.
+     * @return string
+     */
+    public function get_execution_mode(?string $action_type = null): string
+    {
+        return self::EXECUTION_SYNC;
+    }
+
+    /**
      * Processes a form submission.
      *
      * @param array  $submission_data The form data

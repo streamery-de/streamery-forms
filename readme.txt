@@ -2,7 +2,7 @@
 Contributors: streamery
 Donate link: https://ko-fi.com/streamery
 Tags: forms, contact form, form builder, block editor, webhook
-Requires at least: 6.5
+Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.13

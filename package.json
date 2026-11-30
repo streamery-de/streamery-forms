@@ -9,6 +9,8 @@
     "dev:server": "concurrently \"npm run dev\" \"npx @wp-now/wp-now start\"",
     "build": "vite build -c vite.admin.config.js && npm run block:build",
     "preview": "vite preview",
+    "test:php": "npx @wordpress/env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$PWD\") vendor/bin/phpunit",
+    "test:php:unit": "composer test:unit",
     "format:check": "prettier --check .",
     "format:fix": "prettier --write .",
     "storybook": "storybook dev -p 6006",

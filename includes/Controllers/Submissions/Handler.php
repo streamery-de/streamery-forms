@@ -206,7 +206,7 @@ class Handler
      * @param string                                $form_identifier Form identifier.
      * @return array
      */
-    private function build_settings($provider, $feed, array $override, array $config, int $post_id, int $feed_id, string $form_identifier): array
+    public function build_settings($provider, $feed, array $override, array $config, int $post_id, int $feed_id, string $form_identifier): array
     {
         $settings = is_array($feed->settings) ? $feed->settings : array();
 

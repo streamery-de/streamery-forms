@@ -1,0 +1,119 @@
+name: Tests
+
+# PHP tests for every pull request and for pushes to main and feature branches.
+#
+# - unit:        PHPUnit without WordPress (composer test:unit) on PHP 7.4 and 8.3.
+# - phpcs:       repository ruleset on the asynchronous-delivery code. The rest of
+#                the code base does not pass the ruleset yet, so it is not checked
+#                here.
+# - integration: PHPUnit with WordPress and MySQL in wp-env (npm run test:php),
+#                tests environment on PHP 7.4 (see .wp-env.json).
+#
+# Every PHPUnit job writes the number of executed tests into the job summary,
+# so a run that silently tests nothing is visible.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.3']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run unit tests
+        run: vendor/bin/phpunit -c tests/unit/phpunit.xml --log-junit unit-results.xml
+
+      - name: Report test count
+        if: always()
+        run: python3 .github/scripts/junit-summary.py "Unit tests (PHP ${{ matrix.php }})" unit-results.xml
+
+  phpcs:
+    name: PHPCS (async delivery code)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          tools: composer
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run PHPCS
+        run: >-
+          vendor/bin/phpcs
+          includes/Delivery
+          includes/Models/Deliveries.php
+          includes/Models/DeliveryAttempts.php
+          database/Migrations/Deliveries.php
+          database/Migrations/DeliveryAttempts.php
+          database/Migrations/AddDeliveryIdToEmailLogs.php
+
+  integration:
+    name: Integration tests (wp-env)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          tools: composer
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Start wp-env
+        run: npx --yes @wordpress/env start
+
+      - name: Run PHPUnit in wp-env
+        run: >-
+          npx --yes @wordpress/env run tests-cli
+          --env-cwd=wp-content/plugins/${{ github.event.repository.name }}
+          vendor/bin/phpunit --log-junit integration-results.xml
+
+      - name: Report test count
+        if: always()
+        run: python3 .github/scripts/junit-summary.py "Integration tests (wp-env, PHP 7.4)" integration-results.xml
