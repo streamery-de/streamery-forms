@@ -8,7 +8,7 @@ import { NavLink } from "@/components/inbox/nav";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { __ } from "@/lib/i18n";
-import { formatFieldLabel, visibleEntryFields } from "@/lib/utils";
+import { entryValueToText, formatFieldLabel, visibleEntryFields } from "@/lib/utils";
 import { toast } from "sonner"
 import { useInboxFolders } from "./use-inbox-folders"
 
@@ -101,7 +101,7 @@ export default function MailPage() {
       return data?.toString() || __('noData');
     }
     return visibleEntryFields(data).map(([key, value]) => {
-      return `${formatFieldLabel(key)}: ${value}`;
+      return `${formatFieldLabel(key)}: ${entryValueToText(value)}`;
     }).join('\n') || __('noData');
   }
 

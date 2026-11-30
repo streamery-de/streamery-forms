@@ -39,7 +39,7 @@ import {
 } from "@/components/ui/tooltip"
 import { EntryLabel, useEntryLabels, useUpdateEntry, Entry } from "@/hooks"
 import { __ } from "@/lib/i18n"
-import { formatFieldLabel, visibleEntryFields } from "@/lib/utils"
+import { entryValueToText, formatFieldLabel, isFileArray, visibleEntryFields } from "@/lib/utils"
 import { useProviderByType } from "@/hooks/useProviders"
 import { useEffect, useMemo, ReactNode } from "react"
 import {
@@ -84,16 +84,6 @@ function AllFieldsTable({ data }: { data: Record<string, any> }) {
   if (!data || Object.keys(data).length === 0) {
     return null;
   }
-
-  // Helper function to check if value is a file array
-  const isFileArray = (value: any): boolean => {
-    return Array.isArray(value) && 
-           value.length > 0 && 
-           typeof value[0] === 'object' && 
-           value[0] !== null &&
-           'url' in value[0] && 
-           'name' in value[0];
-  };
 
   // Helper function to format file size
   const formatFileSize = (bytes: number): string => {
@@ -156,12 +146,10 @@ function AllFieldsTable({ data }: { data: Record<string, any> }) {
                 })}
               </div>
             );
-          } else if (Array.isArray(value)) {
-            formattedValue = value.join(', ');
           } else if (typeof value === 'boolean') {
             formattedValue = value ? 'Yes' : 'No';
           } else {
-            formattedValue = String(value || '');
+            formattedValue = entryValueToText(value);
           }
 
           return (
@@ -256,7 +244,7 @@ export function MailDisplay({ mail, onRefresh, folders = [], mailboxes = [], onM
     // Replace field placeholders {field_name}
     Object.entries(submissionData).forEach(([key, value]) => {
       const placeholder = `{${key}}`;
-      const replacement = Array.isArray(value) ? value.join(', ') : String(value || '');
+      const replacement = entryValueToText(value);
       rendered = rendered.replace(new RegExp(placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), replacement);
     });
 
