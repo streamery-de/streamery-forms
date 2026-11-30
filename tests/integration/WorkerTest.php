@@ -302,7 +302,7 @@ class WorkerTest extends \WP_UnitTestCase
 		$this->assertTrue($result->is_retryable());
 		$this->assertSame('exception', $result->get_code());
 		$this->assertSame(Deliveries::STATUS_PENDING, Deliveries::find($id)->status);
-		$this->assertSame('boom', DeliveryAttempts::where('delivery_id', $id)->first()->error);
+		$this->assertSame('RuntimeException: boom', DeliveryAttempts::where('delivery_id', $id)->first()->error);
 	}
 
 	public function test_deleted_feed_cancels()
