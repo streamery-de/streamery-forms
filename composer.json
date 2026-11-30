@@ -6,12 +6,7 @@
       "StreameryForms\\": "includes/",
       "StreameryForms\\Database\\": "database/",
       "StreameryForms\\Libs\\": "libs/"
-    },
-    "files": [
-      "libs/assets.php",
-      "libs/db.php",
-      "includes/functions.php"
-    ]
+    }
   },
   "require": {
     "prappo/wp-eloquent": "^3.0",
@@ -33,7 +28,7 @@
     "yoast/phpunit-polyfills": "^2.0"
   },
   "scripts": {
-    "test:unit": "@php -d auto_prepend_file=tests/unit/wp-stubs.php vendor/bin/phpunit -c tests/unit/phpunit.xml",
+    "test:unit": "phpunit -c tests/unit/phpunit.xml",
     "test": "phpunit"
   },
   "scripts-descriptions": {

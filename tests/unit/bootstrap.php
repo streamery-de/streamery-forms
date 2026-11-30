@@ -9,11 +9,7 @@
  * @package StreameryForms\Tests
  */
 
-if (! defined('ABSPATH')) {
-	fwrite(STDERR, "Run the unit tests with the WordPress stubs prepended: composer test:unit\n");
-	exit(1);
-}
-
 define('STREAMERY_FORMS_TESTS_UNIT', true);
 
+require_once __DIR__ . '/wp-stubs.php';
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';

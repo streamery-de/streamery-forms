@@ -3,8 +3,6 @@
 /**
  * Minimal WordPress stand-ins for the unit tests.
  *
- * Must be loaded before Composer's autoloader (whose "files" section boots
- * wp-eloquent), hence run via auto_prepend_file -- see "composer test:unit".
  * Only used when WordPress is not loaded. In wp-env the same tests run against
  * the real functions (see tests/bootstrap.php).
  *
@@ -21,24 +19,6 @@ if (! defined('MINUTE_IN_SECONDS')) {
 	define('MINUTE_IN_SECONDS', 60);
 	define('HOUR_IN_SECONDS', 3600);
 	define('DAY_IN_SECONDS', 86400);
-}
-
-/**
- * Just enough $wpdb for wp-eloquent's Application::bootWp(), which runs from
- * Composer's "files" autoload (libs/db.php). No query is ever sent: anything
- * that touches the database belongs in tests/integration.
- */
-if (! isset($GLOBALS['wpdb'])) {
-	$GLOBALS['wpdb'] = new class {
-		public $prefix  = 'wp_';
-		public $charset = 'utf8mb4';
-		public $collate = 'utf8mb4_unicode_ci';
-
-		public function db_version()
-		{
-			return '8.0';
-		}
-	};
 }
 
 /**
@@ -69,6 +49,20 @@ if (! function_exists('remove_all_filters')) {
 	{
 		unset($GLOBALS['streamery_forms_test_filters'][$hook]);
 		return true;
+	}
+}
+
+if (! function_exists('wp_rand')) {
+	function wp_rand($min = 0, $max = 0)
+	{
+		return random_int((int) $min, (int) $max);
+	}
+}
+
+if (! function_exists('wp_check_invalid_utf8')) {
+	function wp_check_invalid_utf8($text, $strip = false)
+	{
+		return mb_check_encoding($text, 'UTF-8') ? $text : ($strip ? mb_scrub($text, 'UTF-8') : '');
 	}
 }
 

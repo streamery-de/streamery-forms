@@ -62,6 +62,14 @@ if (! file_exists(plugin_dir_path(__FILE__) . 'vendor/autoload.php')) {
 
 require_once plugin_dir_path(__FILE__) . 'vendor/autoload.php';
 
+// Loaded here rather than through Composer's "files" autoload: each of them
+// starts with `defined('ABSPATH') || exit;`, which silently ended every
+// process that loads vendor/autoload.php outside WordPress -- PHPUnit and
+// PHPCS included (both exited 0 without doing anything).
+require_once plugin_dir_path(__FILE__) . 'libs/assets.php';
+require_once plugin_dir_path(__FILE__) . 'libs/db.php';
+require_once plugin_dir_path(__FILE__) . 'includes/functions.php';
+
 // Action Scheduler (bundled via Composer) must be loaded while the plugin file
 // is included, i.e. before plugins_loaded: it registers its version there and
 // the newest copy across all active plugins (e.g. WooCommerce) is initialized.
