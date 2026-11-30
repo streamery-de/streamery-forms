@@ -14,7 +14,7 @@ use StreameryForms\Interfaces\Migration;
 use Prappo\WpEloquent\Database\Capsule\Manager as Capsule;
 use Prappo\WpEloquent\Database\Schema\Blueprint;
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Class AddDeliveryIdToEmailLogs
@@ -24,8 +24,8 @@ defined('ABSPATH') || exit;
  *
  * @package StreameryForms\Database\Migrations
  */
-class AddDeliveryIdToEmailLogs implements Migration
-{
+class AddDeliveryIdToEmailLogs implements Migration {
+
 
 	/**
 	 * Table name for the migration.
@@ -39,20 +39,22 @@ class AddDeliveryIdToEmailLogs implements Migration
 	 *
 	 * @return void
 	 */
-	public static function up()
-	{
-		if (!Capsule::schema()->hasTable(self::$table)) {
+	public static function up() {
+		if ( ! Capsule::schema()->hasTable( self::$table ) ) {
 			return;
 		}
 
-		if (Capsule::schema()->hasColumn(self::$table, 'delivery_id')) {
+		if ( Capsule::schema()->hasColumn( self::$table, 'delivery_id' ) ) {
 			return;
 		}
 
-		Capsule::schema()->table(self::$table, function (Blueprint $table) {
-			$table->unsignedBigInteger('delivery_id')->nullable();
-			$table->index('delivery_id');
-		});
+		Capsule::schema()->table(
+            self::$table,
+            function ( Blueprint $table ) {
+				$table->unsignedBigInteger( 'delivery_id' )->nullable();
+				$table->index( 'delivery_id' );
+			}
+        );
 	}
 
 	/**
@@ -60,19 +62,21 @@ class AddDeliveryIdToEmailLogs implements Migration
 	 *
 	 * @return void
 	 */
-	public static function down()
-	{
-		if (!Capsule::schema()->hasTable(self::$table)) {
+	public static function down() {
+		if ( ! Capsule::schema()->hasTable( self::$table ) ) {
 			return;
 		}
 
-		if (!Capsule::schema()->hasColumn(self::$table, 'delivery_id')) {
+		if ( ! Capsule::schema()->hasColumn( self::$table, 'delivery_id' ) ) {
 			return;
 		}
 
-		Capsule::schema()->table(self::$table, function (Blueprint $table) {
-			$table->dropIndex(array('delivery_id'));
-			$table->dropColumn('delivery_id');
-		});
+		Capsule::schema()->table(
+            self::$table,
+            function ( Blueprint $table ) {
+				$table->dropIndex( array( 'delivery_id' ) );
+				$table->dropColumn( 'delivery_id' );
+			}
+        );
 	}
 }

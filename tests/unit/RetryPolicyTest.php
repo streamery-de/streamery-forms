@@ -121,6 +121,29 @@ class RetryPolicyTest extends TestCase
 		$this->assertSame(0, RetryPolicy::parse_retry_after('Mon, 30 Nov 2026 11:00:00 GMT', $now));
 	}
 
+	public function test_parse_retry_after_asctime_and_rfc850(): void
+	{
+		$now = gmmktime(12, 0, 0, 11, 30, 2026);
+
+		$this->assertSame(60, RetryPolicy::parse_retry_after('Mon Nov 30 12:01:00 2026', $now));
+		$this->assertSame(60, RetryPolicy::parse_retry_after('Monday, 30-Nov-26 12:01:00 GMT', $now));
+	}
+
+	public function test_default_schedule_reaches_every_step(): void
+	{
+		$mid    = function () {
+			return 0.5;
+		};
+		$delays = array();
+
+		// Every failed attempt except the last one schedules a retry.
+		for ($attempt = 1; $attempt < RetryPolicy::DEFAULT_MAX_ATTEMPTS; $attempt++) {
+			$delays[] = RetryPolicy::delay($attempt, null, $mid);
+		}
+
+		$this->assertSame(RetryPolicy::SCHEDULE, $delays);
+	}
+
 	public function test_parse_retry_after_rejects_garbage(): void
 	{
 		$this->assertNull(RetryPolicy::parse_retry_after(''));
@@ -131,7 +154,7 @@ class RetryPolicyTest extends TestCase
 
 	public function test_max_attempts_default_and_filter(): void
 	{
-		$this->assertSame(5, RetryPolicy::max_attempts('webhook'));
+		$this->assertSame(6, RetryPolicy::max_attempts('webhook'));
 
 		add_filter('streamery-forms/delivery/max_attempts', function ($max, $type) {
 			return 'webhook' === $type ? 8 : 0;

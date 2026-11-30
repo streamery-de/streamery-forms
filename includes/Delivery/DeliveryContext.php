@@ -12,7 +12,7 @@
 
 namespace StreameryForms\Delivery;
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Class DeliveryContext
@@ -22,8 +22,8 @@ defined('ABSPATH') || exit;
  * request-bound data (submitted_at, ip, user_id, locale, page_url, ...) comes
  * from the context captured when the form was submitted.
  */
-final class DeliveryContext
-{
+final class DeliveryContext {
+
 	/**
 	 * @var int
 	 */
@@ -102,114 +102,102 @@ final class DeliveryContext
 	 *     @type string      $dispatch
 	 * }
 	 */
-	public function __construct(array $args)
-	{
-		$this->delivery_id     = (int) ($args['delivery_id'] ?? 0);
-		$this->attempt         = max(1, (int) ($args['attempt'] ?? 1));
-		$this->entry_id        = (int) ($args['entry_id'] ?? 0);
-		$this->feed_id         = (int) ($args['feed_id'] ?? 0);
-		$this->provider_type   = (string) ($args['provider_type'] ?? '');
-		$this->action_type     = isset($args['action_type']) && '' !== $args['action_type'] ? (string) $args['action_type'] : null;
-		$this->form_identifier = (string) ($args['form_identifier'] ?? '');
-		$this->submission_data = is_array($args['submission_data'] ?? null) ? $args['submission_data'] : array();
-		$this->settings        = is_array($args['settings'] ?? null) ? $args['settings'] : array();
-		$this->meta            = is_array($args['meta'] ?? null) ? $args['meta'] : array();
-		$this->dispatch        = (string) ($args['dispatch'] ?? 'queue');
+	public function __construct( array $args ) {
+		$this->delivery_id     = (int) ( $args['delivery_id'] ?? 0 );
+		$this->attempt         = max( 1, (int) ( $args['attempt'] ?? 1 ) );
+		$this->entry_id        = (int) ( $args['entry_id'] ?? 0 );
+		$this->feed_id         = (int) ( $args['feed_id'] ?? 0 );
+		$this->provider_type   = (string) ( $args['provider_type'] ?? '' );
+		$this->action_type     = isset( $args['action_type'] ) && '' !== $args['action_type'] ? (string) $args['action_type'] : null;
+		$this->form_identifier = (string) ( $args['form_identifier'] ?? '' );
+		$this->submission_data = is_array( $args['submission_data'] ?? null ) ? $args['submission_data'] : array();
+		$this->settings        = is_array( $args['settings'] ?? null ) ? $args['settings'] : array();
+		$this->meta            = is_array( $args['meta'] ?? null ) ? $args['meta'] : array();
+		$this->dispatch        = (string) ( $args['dispatch'] ?? 'queue' );
 	}
 
 	/**
 	 * @return int
 	 */
-	public function get_delivery_id(): int
-	{
+	public function get_delivery_id(): int {
 		return $this->delivery_id;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function get_attempt(): int
-	{
+	public function get_attempt(): int {
 		return $this->attempt;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function get_entry_id(): int
-	{
+	public function get_entry_id(): int {
 		return $this->entry_id;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function get_feed_id(): int
-	{
+	public function get_feed_id(): int {
 		return $this->feed_id;
 	}
 
 	/**
 	 * @return string
 	 */
-	public function get_provider_type(): string
-	{
+	public function get_provider_type(): string {
 		return $this->provider_type;
 	}
 
 	/**
 	 * @return string|null
 	 */
-	public function get_action_type(): ?string
-	{
+	public function get_action_type(): ?string {
 		return $this->action_type;
 	}
 
 	/**
 	 * @return string
 	 */
-	public function get_form_identifier(): string
-	{
+	public function get_form_identifier(): string {
 		return $this->form_identifier;
 	}
 
 	/**
 	 * @return array
 	 */
-	public function get_submission_data(): array
-	{
+	public function get_submission_data(): array {
 		return $this->submission_data;
 	}
 
 	/**
 	 * @return array
 	 */
-	public function get_settings(): array
-	{
+	public function get_settings(): array {
 		return $this->settings;
 	}
 
 	/**
 	 * All captured submit-time data, or a single key of it.
 	 *
-	 * @param string|null $key     Key, e.g. "submitted_at", "ip", "locale".
-	 * @param mixed       $default Fallback for a missing key.
+	 * @param string|null $key      Key, e.g. "submitted_at", "ip", "locale".
+	 * @param mixed       $fallback Returned for a missing key.
 	 * @return mixed
 	 */
-	public function get_meta(?string $key = null, $default = null)
-	{
-		if (null === $key) {
+	public function get_meta( ?string $key = null, $fallback = null ) {
+		if ( null === $key ) {
 			return $this->meta;
 		}
 
-		return array_key_exists($key, $this->meta) ? $this->meta[$key] : $default;
+		return array_key_exists( $key, $this->meta ) ? $this->meta[ $key ] : $fallback;
 	}
 
 	/**
 	 * @return string
 	 */
-	public function get_dispatch(): string
-	{
+	public function get_dispatch(): string {
 		return $this->dispatch;
 	}
 }

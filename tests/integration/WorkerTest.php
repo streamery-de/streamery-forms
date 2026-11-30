@@ -34,6 +34,15 @@ class WorkerTest extends \WP_UnitTestCase
 		$this->worker = Worker::get_instance();
 	}
 
+	public function tear_down()
+	{
+		remove_all_filters('streamery-forms/delivery/max_attempts');
+		if (function_exists('as_unschedule_all_actions')) {
+			as_unschedule_all_actions(Worker::HOOK, null, Worker::GROUP);
+		}
+		parent::tear_down();
+	}
+
 	public function test_tables_exist()
 	{
 		global $wpdb;
@@ -98,6 +107,10 @@ class WorkerTest extends \WP_UnitTestCase
 		);
 	}
 
+	/**
+	 * Also covers the affected-row check of the state change: with
+	 * Eloquent's update() (always 0 rows in wp-eloquent) the hook never fired.
+	 */
 	public function test_success_is_recorded()
 	{
 		$fired = array();
@@ -167,6 +180,71 @@ class WorkerTest extends \WP_UnitTestCase
 		// Not due yet: a second trigger does nothing.
 		$this->assertNull($this->worker->process($id, 'queue'));
 		$this->assertCount(1, TestProvider::$calls);
+	}
+
+	public function test_retry_queues_an_action_scheduler_action_at_next_attempt()
+	{
+		TestProvider::$next = DeliveryResult::retry('http_503', 'Endpoint returned HTTP 503.');
+		$id = $this->create_delivery();
+
+		$this->worker->process($id, 'queue');
+
+		$this->assertTrue(as_has_scheduled_action(Worker::HOOK, array($id), Worker::GROUP), 'A retry must be queued.');
+
+		$expected = strtotime(Deliveries::find($id)->next_attempt_at . ' UTC');
+		$this->assertSame($expected, (int) as_next_scheduled_action(Worker::HOOK, array($id), Worker::GROUP));
+	}
+
+	public function test_max_attempts_default_and_filter_apply_on_create()
+	{
+		$this->assertSame(RetryPolicy::DEFAULT_MAX_ATTEMPTS, Deliveries::find($this->create_delivery())->max_attempts);
+
+		add_filter('streamery-forms/delivery/max_attempts', function ($max, $type) {
+			return TestProvider::SLUG === $type ? 3 : $max;
+		}, 10, 2);
+
+		$this->assertSame(3, Deliveries::find($this->create_delivery())->max_attempts);
+		// An explicit value is kept.
+		$this->assertSame(9, Deliveries::find($this->create_delivery(array('max_attempts' => 9)))->max_attempts);
+	}
+
+	public function test_error_before_deliver_is_recorded_and_releases_the_row()
+	{
+		TestProvider::$throw_in_settings = true;
+		$id       = $this->create_delivery();
+		$delivery = Deliveries::find($id);
+		// Form-level override settings make build_settings() ask the provider for its fields.
+		$delivery->context = array('overrides' => array($delivery->feed_id => array('settings' => array('note' => 'x'))));
+		$delivery->save();
+
+		$result = $this->worker->process($id, 'inline');
+
+		$this->assertSame('exception', $result->get_code());
+		$this->assertStringContainsString('broken settings definition', $result->get_message());
+		$this->assertCount(0, TestProvider::$calls);
+
+		$row = Deliveries::find($id);
+		$this->assertSame(Deliveries::STATUS_PENDING, $row->status, 'The row must not stay running.');
+		$this->assertNull($row->locked_at);
+		$this->assertSame(1, DeliveryAttempts::where('delivery_id', $id)->count());
+	}
+
+	public function test_invalid_utf8_error_text_is_stored_cleaned()
+	{
+		TestProvider::$next = DeliveryResult::retry('smtp', "Empf\xE4nger unbekannt\x00" . str_repeat('x', 20000));
+		$id = $this->create_delivery();
+
+		$this->worker->process($id, 'queue');
+
+		$row = Deliveries::find($id);
+		$this->assertSame(Deliveries::STATUS_PENDING, $row->status);
+		$this->assertTrue(mb_check_encoding($row->last_error, 'UTF-8'));
+		$this->assertLessThanOrEqual(2000, mb_strlen($row->last_error));
+
+		$attempt = DeliveryAttempts::where('delivery_id', $id)->first();
+		$this->assertNotNull($attempt, 'The attempt must be recorded despite the broken text.');
+		$this->assertStringStartsWith('Empf', $attempt->error);
+		$this->assertLessThanOrEqual(10000, mb_strlen($attempt->error));
 	}
 
 	public function test_retry_after_is_respected()
@@ -289,6 +367,7 @@ class WorkerTest extends \WP_UnitTestCase
 		$this->assertTrue($attempt->retryable);
 
 		$this->assertSame(Deliveries::STATUS_RUNNING, Deliveries::find($recent)->status, 'A run younger than 10 minutes stays.');
+		$this->assertTrue(as_has_scheduled_action(Worker::HOOK, array($id), Worker::GROUP), 'The reset run must be queued again.');
 
 		// And it is processed again on the next trigger.
 		$this->worker->process($id, 'queue');
@@ -306,10 +385,16 @@ class WorkerTest extends \WP_UnitTestCase
 			'locked_at'    => Worker::format_time($now - Worker::STALE_AFTER - 1),
 		));
 
-		$this->worker->reset_stale_runs($now);
+		$failed = array();
+		add_action('streamery-forms/delivery_failed', function ($delivery_id) use (&$failed) {
+			$failed[] = $delivery_id;
+		});
+
+		$this->assertSame(1, $this->worker->reset_stale_runs($now));
 
 		$row = Deliveries::find($id);
 		$this->assertSame(Deliveries::STATUS_FAILED, $row->status);
+		$this->assertSame(array($id), $failed);
 		$this->assertNotNull($row->date_completed);
 	}
 
@@ -374,7 +459,6 @@ class WorkerTest extends \WP_UnitTestCase
 			'feed_name'       => 'Test feed',
 			'status'          => Deliveries::STATUS_PENDING,
 			'attempts'        => 0,
-			'max_attempts'    => 5,
 			'next_attempt_at' => Worker::format_time(time() - 1),
 			'context'         => array(),
 			'date_created'    => Worker::format_time(time()),

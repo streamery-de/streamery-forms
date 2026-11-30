@@ -40,11 +40,20 @@ class TestProvider extends AbstractProvider
 	 */
 	public static $during;
 
+	/**
+	 * Make get_settings_fields() throw, to simulate a broken provider while
+	 * the worker builds the settings (before deliver()).
+	 *
+	 * @var bool
+	 */
+	public static $throw_in_settings = false;
+
 	public static function reset(): void
 	{
-		self::$next   = DeliveryResult::ok();
-		self::$calls  = array();
-		self::$during = null;
+		self::$next              = DeliveryResult::ok();
+		self::$calls             = array();
+		self::$during            = null;
+		self::$throw_in_settings = false;
 	}
 
 	public function get_slug(): string
@@ -84,6 +93,16 @@ class TestProvider extends AbstractProvider
 
 	public function get_settings_fields(): array
 	{
-		return array();
+		if (self::$throw_in_settings) {
+			throw new \TypeError('broken settings definition');
+		}
+
+		return array(
+			array(
+				'name'                => 'note',
+				'type'                => 'text',
+				'allow_form_override' => true,
+			),
+		);
 	}
 }

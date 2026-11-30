@@ -13,7 +13,7 @@ namespace StreameryForms\Models;
 
 use Prappo\WpEloquent\Database\Eloquent\Model;
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Class DeliveryAttempts
@@ -22,8 +22,8 @@ defined('ABSPATH') || exit;
  *
  * @package StreameryForms\Models
  */
-class DeliveryAttempts extends Model
-{
+class DeliveryAttempts extends Model {
+
 
 	/**
 	 * The table associated with the model.
@@ -37,7 +37,7 @@ class DeliveryAttempts extends Model
 	 *
 	 * @var string
 	 */
-	protected $primaryKey = 'id';
+	protected $primaryKey = 'id'; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.PropertyNotSnakeCase -- Eloquent property.
 
 	/**
 	 * Indicates if the model should be timestamped.

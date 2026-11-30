@@ -12,8 +12,9 @@
 namespace StreameryForms\Models;
 
 use Prappo\WpEloquent\Database\Eloquent\Model;
+use StreameryForms\Delivery\RetryPolicy;
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Class Deliveries
@@ -22,8 +23,8 @@ defined('ABSPATH') || exit;
  *
  * @package StreameryForms\Models
  */
-class Deliveries extends Model
-{
+class Deliveries extends Model {
+
 
 	/**
 	 * Delivery is waiting for its (next) attempt.
@@ -67,7 +68,7 @@ class Deliveries extends Model
 	 *
 	 * @var string
 	 */
-	protected $primaryKey = 'id';
+	protected $primaryKey = 'id'; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.PropertyNotSnakeCase -- Eloquent property.
 
 	/**
 	 * Indicates if the model should be timestamped.
@@ -115,12 +116,28 @@ class Deliveries extends Model
 	);
 
 	/**
+	 * Sets max_attempts from RetryPolicy (and its filter
+	 * streamery-forms/delivery/max_attempts) when a delivery is created
+	 * without an explicit value.
+	 *
+	 * @return void
+	 */
+	protected static function booted() {
+		static::creating(
+			function ( $delivery ) {
+				if ( empty( $delivery->max_attempts ) ) {
+					$delivery->max_attempts = RetryPolicy::max_attempts( (string) $delivery->provider_type );
+				}
+			}
+		);
+	}
+
+	/**
 	 * Attempts of this delivery, oldest first.
 	 *
 	 * @return \Prappo\WpEloquent\Database\Eloquent\Relations\HasMany
 	 */
-	public function attempts_log()
-	{
-		return $this->hasMany(DeliveryAttempts::class, 'delivery_id')->orderBy('attempt', 'ASC');
+	public function attempts_log() {
+		return $this->hasMany( DeliveryAttempts::class, 'delivery_id' )->orderBy( 'attempt', 'ASC' );
 	}
 }

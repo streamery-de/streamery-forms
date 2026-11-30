@@ -11,7 +11,7 @@
 
 namespace StreameryForms\Delivery;
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Class HttpClassifier
@@ -21,8 +21,8 @@ defined('ABSPATH') || exit;
  * before a request is made (invalid or private URL, missing recipient) are
  * the provider's business and returned with DeliveryResult::fail().
  */
-final class HttpClassifier
-{
+final class HttpClassifier {
+
 	/**
 	 * Maximum response body stored with an attempt.
 	 */
@@ -31,47 +31,46 @@ final class HttpClassifier
 	/**
 	 * Response headers worth keeping with an attempt.
 	 */
-	private const KEPT_HEADERS = array('content-type', 'retry-after', 'location', 'x-request-id');
+	private const KEPT_HEADERS = array( 'content-type', 'retry-after', 'location', 'x-request-id' );
 
 	/**
 	 * @param array|\WP_Error $response Result of wp_remote_request().
 	 * @param array           $request  Request data to store with the attempt.
 	 * @return DeliveryResult
 	 */
-	public static function classify($response, array $request = array()): DeliveryResult
-	{
-		if (is_wp_error($response)) {
+	public static function classify( $response, array $request = array() ): DeliveryResult {
+		if ( is_wp_error( $response ) ) {
 			$message = $response->get_error_message();
-			$code    = self::is_timeout_message($message) ? 'timeout' : 'network_error';
+			$code    = self::is_timeout_message( $message ) ? 'timeout' : 'network_error';
 
-			return DeliveryResult::retry($code, $message, $request, array('error' => $message));
+			return DeliveryResult::retry( $code, $message, $request, array( 'error' => $message ) );
 		}
 
-		$status = (int) wp_remote_retrieve_response_code($response);
-		$data   = self::response_data($response, $status);
+		$status = (int) wp_remote_retrieve_response_code( $response );
+		$data   = self::response_data( $response, $status );
 
-		if ($status <= 0) {
-			return DeliveryResult::retry('network_error', __('No HTTP status received.', 'streamery-forms'), $request, $data);
+		if ( $status <= 0 ) {
+			return DeliveryResult::retry( 'network_error', __( 'No HTTP status received.', 'streamery-forms' ), $request, $data );
 		}
 
-		if ($status >= 200 && $status < 300) {
-			return DeliveryResult::ok((string) $status, '', $request, $data);
+		if ( $status >= 200 && $status < 300 ) {
+			return DeliveryResult::ok( (string) $status, '', $request, $data );
 		}
 
 		$code    = 'http_' . $status;
 		$message = sprintf(
 			/* translators: %d: HTTP status code returned by the receiving endpoint. */
-			__('Endpoint returned HTTP %d.', 'streamery-forms'),
+			__( 'Endpoint returned HTTP %d.', 'streamery-forms' ),
 			$status
 		);
 
-		if (self::is_retryable_status($status)) {
-			$retry_after = RetryPolicy::parse_retry_after(wp_remote_retrieve_header($response, 'retry-after'));
+		if ( self::is_retryable_status( $status ) ) {
+			$retry_after = RetryPolicy::parse_retry_after( wp_remote_retrieve_header( $response, 'retry-after' ) );
 
-			return DeliveryResult::retry($code, $message, $request, $data, $retry_after);
+			return DeliveryResult::retry( $code, $message, $request, $data, $retry_after );
 		}
 
-		return DeliveryResult::fail($code, $message, $request, $data);
+		return DeliveryResult::fail( $code, $message, $request, $data );
 	}
 
 	/**
@@ -80,8 +79,7 @@ final class HttpClassifier
 	 * @param int $status HTTP status.
 	 * @return bool
 	 */
-	public static function is_retryable_status(int $status): bool
-	{
+	public static function is_retryable_status( int $status ): bool {
 		return 408 === $status || 429 === $status || $status >= 500;
 	}
 
@@ -89,9 +87,8 @@ final class HttpClassifier
 	 * @param string $message WP_Error message.
 	 * @return bool
 	 */
-	private static function is_timeout_message(string $message): bool
-	{
-		return (bool) preg_match('/cURL error 28|timed out|timeout/i', $message);
+	private static function is_timeout_message( string $message ): bool {
+		return (bool) preg_match( '/cURL error 28|timed out|timeout/i', $message );
 	}
 
 	/**
@@ -101,26 +98,25 @@ final class HttpClassifier
 	 * @param int   $status   HTTP status.
 	 * @return array
 	 */
-	private static function response_data($response, int $status): array
-	{
+	private static function response_data( $response, int $status ): array {
 		$headers = array();
-		foreach (self::KEPT_HEADERS as $name) {
-			$value = wp_remote_retrieve_header($response, $name);
-			if (is_array($value)) {
-				$value = implode(', ', $value);
+		foreach ( self::KEPT_HEADERS as $name ) {
+			$value = wp_remote_retrieve_header( $response, $name );
+			if ( is_array( $value ) ) {
+				$value = implode( ', ', $value );
 			}
-			if ('' !== (string) $value) {
-				$headers[$name] = (string) $value;
+			if ( '' !== (string) $value ) {
+				$headers[ $name ] = (string) $value;
 			}
 		}
 
-		$body      = (string) wp_remote_retrieve_body($response);
-		$truncated = strlen($body) > self::MAX_BODY_BYTES;
+		$body      = (string) wp_remote_retrieve_body( $response );
+		$truncated = strlen( $body ) > self::MAX_BODY_BYTES;
 
 		return array(
 			'status'         => $status,
 			'headers'        => $headers,
-			'body'           => $truncated ? self::cut($body, self::MAX_BODY_BYTES) : $body,
+			'body'           => $truncated ? self::cut( $body, self::MAX_BODY_BYTES ) : $body,
 			'body_truncated' => $truncated,
 		);
 	}
@@ -132,8 +128,7 @@ final class HttpClassifier
 	 * @param int    $bytes Maximum length in bytes.
 	 * @return string
 	 */
-	private static function cut(string $value, int $bytes): string
-	{
-		return function_exists('mb_strcut') ? mb_strcut($value, 0, $bytes, 'UTF-8') : substr($value, 0, $bytes);
+	private static function cut( string $value, int $bytes ): string {
+		return function_exists( 'mb_strcut' ) ? mb_strcut( $value, 0, $bytes, 'UTF-8' ) : substr( $value, 0, $bytes );
 	}
 }
