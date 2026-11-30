@@ -40,3 +40,7 @@ tests_add_filter('streamery-forms/available_providers', function ($providers) us
 });
 
 require $streamery_forms_tests_dir . '/includes/bootstrap.php';
+
+// The tests use the fixture directly (e.g. TestProvider::reset() in set_up),
+// possibly before the registry -- and with it the filter above -- has run.
+require_once $streamery_forms_root . '/tests/integration/Fixtures/TestProvider.php';
