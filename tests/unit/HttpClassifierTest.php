@@ -143,6 +143,15 @@ class HttpClassifierTest extends TestCase
 		$this->assertNull($result->get_retry_after());
 	}
 
+	public function test_secret_across_the_size_limit_leaves_no_prefix(): void
+	{
+		$secret = 'supersecret-token';
+		$body   = str_repeat('x', HttpClassifier::MAX_BODY_BYTES - 6) . $secret;
+		$result = HttpClassifier::classify($this->response(500, array(), $body), array(), array($secret));
+
+		$this->assertStringNotContainsString('supers', $result->get_response()['body']);
+	}
+
 	public function test_long_body_is_truncated_on_a_character_boundary(): void
 	{
 		// 3-byte characters, so the 64 KB cut falls inside one.

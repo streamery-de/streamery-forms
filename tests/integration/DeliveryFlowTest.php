@@ -15,6 +15,7 @@ use StreameryForms\Models\Deliveries;
 use StreameryForms\Models\DeliveryAttempts;
 use StreameryForms\Models\Entries;
 use StreameryForms\Models\Providers;
+use StreameryForms\Tests\Integration\Fixtures\SyncTestProvider;
 use StreameryForms\Tests\Integration\Fixtures\TestProvider;
 
 /**
@@ -47,6 +48,7 @@ class DeliveryFlowTest extends \WP_UnitTestCase
 		global $wpdb;
 
 		TestProvider::reset();
+		SyncTestProvider::reset();
 		Dispatcher::get_instance()->reset();
 		delete_option(Dispatcher::MODE_OPTION);
 		delete_option(Dispatcher::STATUS_OPTION);
@@ -67,6 +69,8 @@ class DeliveryFlowTest extends \WP_UnitTestCase
 		delete_option(Dispatcher::STATUS_OPTION);
 		remove_all_filters('streamery-forms/delivery/can_finish_request');
 		remove_all_filters('pre_http_request');
+		remove_all_filters('query');
+		$GLOBALS['wpdb']->suppress_errors(false);
 		if (function_exists('as_unschedule_all_actions')) {
 			as_unschedule_all_actions(Worker::HOOK, null, Worker::GROUP);
 		}
@@ -278,6 +282,122 @@ class DeliveryFlowTest extends \WP_UnitTestCase
 		// Refused by the signature check (403), not by a permission callback (401).
 		$this->assertSame(403, $response->get_status());
 		$this->assertSame('streamery_forms_loopback_refused', $response->as_error()->get_error_code());
+	}
+
+	public function test_third_party_provider_stays_in_the_request()
+	{
+		$sync_feed_id = $this->create_sync_feed();
+
+		$response = $this->submit(array('provider_ids' => array($sync_feed_id)));
+
+		$this->assertTrue($response['success']);
+		$this->assertSame(1, SyncTestProvider::$calls);
+		$this->assertSame(0, Deliveries::where('feed_id', $sync_feed_id)->count(), 'No delivery row for a sync provider.');
+		$this->assertSame(array(), Dispatcher::get_instance()->pending_after_response());
+	}
+
+	public function test_deliveries_exist_before_later_feeds_run_in_the_request()
+	{
+		$sync_feed_id = $this->create_sync_feed();
+		$seen         = null;
+
+		SyncTestProvider::$during = function () use (&$seen) {
+			$delivery = $this->only_delivery();
+			$seen     = array(
+				'status'  => $delivery->status,
+				'actions' => count(as_get_scheduled_actions(array('hook' => Worker::HOOK, 'args' => array((int) $delivery->id), 'status' => 'pending'), 'ids')),
+			);
+			throw new \TypeError('broken third-party provider in /var/www/secret.php');
+		};
+
+		// The third-party feed comes before the background feed.
+		$response = $this->submit(array('provider_ids' => array($sync_feed_id, $this->test_feed_id)));
+
+		$this->assertSame(array('status' => Deliveries::STATUS_PENDING, 'actions' => 1), $seen);
+		$this->assertTrue($response['success']);
+		$this->assertStringNotContainsString('/var/www', wp_json_encode($response['errors']));
+		$this->assertCount(1, Dispatcher::get_instance()->pending_after_response(), 'A Throwable does not end the request.');
+
+		$actions = as_get_scheduled_actions(array('hook' => Worker::HOOK, 'args' => array((int) $this->only_delivery()->id), 'status' => 'pending'), 'ids');
+		$this->assertCount(1, $actions, 'dispatch() does not queue a second action.');
+	}
+
+	public function test_without_a_stored_entry_the_feeds_run_in_the_request()
+	{
+		$this->break_inserts('streamery_forms_entries');
+
+		$response = $this->submit();
+
+		$this->assertFalse($response['success'], 'The required database feed failed.');
+		$this->assertSame(1, TestProvider::$processed);
+		$this->assertSame(0, Deliveries::where('feed_id', $this->test_feed_id)->count());
+		$this->assertSame(array(), Dispatcher::get_instance()->pending_after_response());
+	}
+
+	public function test_feed_runs_in_the_request_when_its_delivery_cannot_be_inserted()
+	{
+		$this->break_inserts('streamery_forms_deliveries');
+
+		$response = $this->submit();
+
+		$this->assertTrue($response['success']);
+		$this->assertSame(1, TestProvider::$processed);
+		$this->assertArrayNotHasKey('queued', $response['results'][TestProvider::SLUG . '_' . $this->test_feed_id]);
+		$this->assertSame(0, Deliveries::where('feed_id', $this->test_feed_id)->count());
+		$this->assertSame(array(), Dispatcher::get_instance()->pending_after_response());
+	}
+
+	public function test_a_delivery_run_inline_is_not_sent_again_by_the_queue_or_the_loopback()
+	{
+		add_filter('streamery-forms/delivery/can_finish_request', '__return_true');
+
+		$this->submit();
+		$id = (int) $this->only_delivery()->id;
+		Dispatcher::get_instance()->on_shutdown();
+
+		Worker::get_instance()->handle_action($id);
+		$this->assertSame(0, Dispatcher::get_instance()->run(array($id), 'loopback'));
+
+		$this->assertCount(1, TestProvider::$calls);
+		$this->assertSame(1, DeliveryAttempts::where('delivery_id', $id)->count());
+	}
+
+	public function test_a_second_path_cannot_send_a_running_delivery()
+	{
+		$id = $this->create_pending_delivery();
+
+		TestProvider::$during = function () use ($id) {
+			TestProvider::$during = null;
+			Worker::get_instance()->handle_action($id);
+		};
+		Dispatcher::get_instance()->run(array($id), 'inline');
+
+		$this->assertCount(1, TestProvider::$calls);
+	}
+
+	private function create_sync_feed(): int
+	{
+		return $this->create_feed(SyncTestProvider::SLUG, 'Third party', array());
+	}
+
+	/**
+	 * Makes every INSERT into one plugin table fail.
+	 *
+	 * @param string $table Table name without prefix.
+	 * @return void
+	 */
+	private function break_inserts(string $table): void
+	{
+		global $wpdb;
+
+		$wpdb->suppress_errors(true);
+		$needle = $wpdb->prefix . $table;
+
+		add_filter('query', function ($query) use ($needle) {
+			return preg_match('/^\s*insert\s+into\s+`?' . preg_quote($needle, '/') . '`?[\s(]/i', $query)
+				? 'SELECT * FROM streamery_forms_missing_table'
+				: $query;
+		});
 	}
 
 	/**

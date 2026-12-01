@@ -48,8 +48,16 @@ class TestProvider extends AbstractProvider
 	 */
 	public static $throw_in_settings = false;
 
+	/**
+	 * Number of process_submission() calls (the in-request path).
+	 *
+	 * @var int
+	 */
+	public static $processed = 0;
+
 	public static function reset(): void
 	{
+		self::$processed         = 0;
 		self::$next              = DeliveryResult::ok();
 		self::$calls             = array();
 		self::$during            = null;
@@ -88,6 +96,8 @@ class TestProvider extends AbstractProvider
 
 	public function process_submission(array $submission_data, array $provider_settings, string $form_identifier): bool
 	{
+		++self::$processed;
+
 		return true;
 	}
 

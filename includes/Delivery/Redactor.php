@@ -22,7 +22,8 @@ defined( 'ABSPATH' ) || exit;
  *   signatures, API keys, cookies) and any header the caller names;
  * - every occurrence of a known secret value (the feed's is_secret settings,
  *   decrypted) in header values, URLs and bodies, wherever it ended up;
- * - the password part of a URL (https://user:pass@host).
+ * - the userinfo of a URL (the password in https://user:pass@host, the
+ *   token in https://token@host).
  *
  * Pure PHP, no WordPress calls, so it can be unit-tested directly.
  */
@@ -111,9 +112,13 @@ final class Redactor {
 			$needles[] = rawurlencode( $secret );
 			$needles[] = urlencode( $secret ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.urlencode_urlencode -- form-encoded bodies (http_build_query) use this encoding.
 
-			$json = json_encode( $secret, JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- pure class, no WordPress.
-			if ( is_string( $json ) && strlen( $json ) > 2 ) {
-				$needles[] = substr( $json, 1, -1 );
+			// With and without \uXXXX and \/ escaping: wp_json_encode() and many
+			// receivers escape, others do not.
+			foreach ( array( 0, JSON_UNESCAPED_UNICODE, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) as $flags ) {
+				$json = json_encode( $secret, $flags ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- pure class, no WordPress.
+				if ( is_string( $json ) && strlen( $json ) > 2 ) {
+					$needles[] = substr( $json, 1, -1 );
+				}
 			}
 		}
 
@@ -131,7 +136,8 @@ final class Redactor {
 	}
 
 	/**
-	 * Masks the password of a URL's userinfo and known secrets in it.
+	 * Masks the password of a URL's userinfo (or the whole userinfo if it has
+	 * none: then it is usually a token) and known secrets in it.
 	 *
 	 * @param string             $url     URL.
 	 * @param array<int, string> $secrets Known secret values.
@@ -139,7 +145,19 @@ final class Redactor {
 	 */
 	public static function url( string $url, array $secrets = array() ): string {
 		// scheme://user:password@host -> scheme://user:********@host
-		$url = (string) preg_replace( '#^([a-z][a-z0-9+.-]*://[^:/@\s]*):[^@/\s]*@#i', '$1:' . self::MASK . '@', $url );
+		// scheme://token@host         -> scheme://********@host
+		// The userinfo reaches to the last "@" of the authority, so an
+		// unencoded "@" in a password is masked too.
+		$url = (string) preg_replace_callback(
+			'#^([a-z][a-z0-9+.-]*://)([^/?\#\s]*)@#i',
+			function ( $matches ) {
+				$colon = strpos( $matches[2], ':' );
+				$user  = false === $colon ? '' : substr( $matches[2], 0, $colon + 1 );
+
+				return $matches[1] . $user . self::MASK . '@';
+			},
+			$url
+		);
 
 		return self::text( $url, $secrets );
 	}

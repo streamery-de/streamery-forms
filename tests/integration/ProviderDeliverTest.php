@@ -142,6 +142,83 @@ class ProviderDeliverTest extends \WP_UnitTestCase
 		$this->assertStringNotContainsString(self::TOKEN, wp_json_encode($attempt->response));
 	}
 
+	public function test_webhook_basic_auth_is_masked_in_all_forms()
+	{
+		$password = 'pa55-wörd-secret';
+		$encoded  = base64_encode('forms:' . $password);
+		$this->respond(200, wp_json_encode(array('you_sent' => 'Basic ' . $encoded, 'password' => $password)));
+		$id = $this->webhook_delivery(array(
+			'auth_type'     => 'basic',
+			'auth_user'     => 'forms',
+			'auth_password' => Crypto::encrypt($password),
+		));
+
+		Worker::get_instance()->process($id, 'queue');
+
+		$this->assertSame('Basic ' . $encoded, $this->http[0][1]['headers']['Authorization']);
+
+		$attempt = DeliveryAttempts::where('delivery_id', $id)->first();
+		$stored  = wp_json_encode(array($attempt->request, $attempt->response));
+
+		$this->assertSame(Redactor::MASK, $attempt->request['headers']['Authorization']);
+		$this->assertStringNotContainsString($encoded, $stored);
+		$this->assertStringNotContainsString('pa55-w', $stored);
+		// The echoed values are not covered by any header name.
+		$this->assertSame(
+			array('you_sent' => 'Basic ' . Redactor::MASK, 'password' => Redactor::MASK),
+			json_decode($attempt->response['body'], true)
+		);
+	}
+
+	public function test_webhook_custom_header_values_are_masked_whatever_their_name()
+	{
+		$this->respond(200, '');
+		$id = $this->webhook_delivery(array('custom_headers' => array(array('key' => 'X-Access-Key', 'value' => 'custom-credential-1'))));
+
+		Worker::get_instance()->process($id, 'queue');
+
+		$this->assertSame('custom-credential-1', $this->http[0][1]['headers']['X-Access-Key']);
+		$this->assertSame(Redactor::MASK, DeliveryAttempts::where('delivery_id', $id)->first()->request['headers']['X-Access-Key']);
+	}
+
+	public function test_webhook_payload_carries_the_submit_time_on_a_later_attempt()
+	{
+		$this->respond(200, '');
+		$id = $this->delivery(
+			'webhook',
+			array('url' => self::HOOK_URL),
+			array('submitted_at' => '2026-01-15T10:00:00+00:00')
+		);
+
+		Worker::get_instance()->process($id, 'queue');
+
+		$body = json_decode($this->http[0][1]['body'], true);
+		$this->assertSame('2026-01-15T10:00:00+00:00', $body['submitted_at']);
+	}
+
+	public function test_webhook_last_delivery_does_not_overwrite_a_feed_saved_meanwhile()
+	{
+		$id      = $this->webhook_delivery();
+		$feed_id = (int) Deliveries::find($id)->feed_id;
+
+		// The admin saves the feed while the request is on its way.
+		add_filter('pre_http_request', function () use ($feed_id) {
+			$feed             = Providers::find($feed_id);
+			$settings         = $feed->settings;
+			$settings['url']  = 'https://93.184.216.35/new';
+			$feed->settings   = $settings;
+			$feed->save();
+
+			return array('response' => array('code' => 200, 'message' => ''), 'headers' => array(), 'body' => '', 'cookies' => array());
+		});
+
+		Worker::get_instance()->process($id, 'queue');
+
+		$settings = Providers::find($feed_id)->settings;
+		$this->assertSame('https://93.184.216.35/new', $settings['url']);
+		$this->assertSame(200, $settings['last_delivery']['status']);
+	}
+
 	public function test_webhook_private_url_fails_without_a_request()
 	{
 		$this->respond(200, '');

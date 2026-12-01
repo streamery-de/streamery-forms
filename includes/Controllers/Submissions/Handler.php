@@ -97,10 +97,12 @@ class Handler
         }
 
         $required_failed = ! empty($errors);
-        $entry_id        = 0;
+        $inline          = array(); // Feeds that run in the request.
         $background      = array(); // Feeds to deliver via the deliveries table.
         $skipped         = array(); // Feeds skipped by their condition.
 
+        // Sort the feeds first, so the deliveries can be recorded as soon as
+        // the entry exists, whatever the position of the other feeds.
         foreach ($feeds as $feed) {
             $feed_id       = (int) $feed->id;
             $provider_slug = (string) ($feed->provider_type ?? '');
@@ -133,21 +135,37 @@ class Handler
                 }
             }
 
+            $item = array(
+                'feed'     => $feed,
+                'provider' => $provider,
+                'override' => $override,
+            );
+
             $action_type = isset($feed->action_type) ? (string) $feed->action_type : null;
 
             if (! $is_required && AbstractProvider::EXECUTION_ASYNC === $provider->get_execution_mode($action_type)) {
-                $background[] = array(
-                    'feed'     => $feed,
-                    'provider' => $provider,
-                    'override' => $override,
-                );
-                continue;
+                $background[] = $item;
+            } else {
+                $inline[] = $item;
             }
+        }
 
-            $settings = $this->build_settings($provider, $feed, $override, $config, $post_id, $feed_id, $form_identifier);
+        $entry_id   = 0;
+        $queued     = array(); // delivery_id => result key
+        $titles     = array(); // delivery_id => provider title
+        $dispatcher = Dispatcher::get_instance();
+        $mode       = null;
+
+        foreach ($inline as $item) {
+            $feed        = $item['feed'];
+            $provider    = $item['provider'];
+            $feed_id     = (int) $feed->id;
+            $is_required = $provider->is_required();
+
+            $settings = $this->build_settings($provider, $feed, $item['override'], $config, $post_id, $feed_id, $form_identifier);
             $outcome  = $this->run_now($provider, $submission_data, $settings, $form_identifier, $is_required);
 
-            $results[$result_key] = $outcome['result'];
+            $results[$provider->get_slug() . '_' . $feed_id] = $outcome['result'];
             if (null !== $outcome['error']) {
                 $errors[] = $outcome['error'];
                 if ($is_required) {
@@ -156,64 +174,68 @@ class Handler
             }
 
             // The deliveries of this submission hang off the first stored entry.
-            if (0 === $entry_id && $provider instanceof Database && $outcome['result']['success']) {
-                $entry_id = $provider->get_last_entry_id();
+            if (0 !== $entry_id || ! $provider instanceof Database || ! $outcome['result']['success']) {
+                continue;
             }
-        }
 
-        $queued = array(); // delivery_id => result key
-        $titles = array(); // delivery_id => provider title
+            $entry_id = $provider->get_last_entry_id();
+            if ($entry_id <= 0) {
+                continue;
+            }
 
-        if ($entry_id > 0) {
+            // Record (and queue) them now: a later feed in this request may
+            // die with a fatal error or time out.
             $context = $this->capture_context($config, $overrides, $post_id, $form_identifier);
 
-            foreach ($skipped as $feed) {
-                $this->create_delivery($entry_id, $feed, $context, Deliveries::STATUS_SKIPPED);
+            foreach ($skipped as $skipped_feed) {
+                $this->create_delivery($entry_id, $skipped_feed, $context, Deliveries::STATUS_SKIPPED);
             }
 
-            foreach ($background as $item) {
-                $feed        = $item['feed'];
-                $provider    = $item['provider'];
-                $result_key  = $provider->get_slug() . '_' . (int) $feed->id;
-                $delivery_id = $this->create_delivery($entry_id, $feed, $context, Deliveries::STATUS_PENDING);
+            $mode       = Dispatcher::effective_mode();
+            $unrecorded = array();
 
-                if ($delivery_id > 0) {
-                    $queued[$delivery_id] = $result_key;
-                    $titles[$delivery_id] = $provider->get_title();
-                    $results[$result_key] = array(
-                        'success'  => true,
-                        'provider' => $provider->get_title(),
-                        'required' => false,
-                        'queued'   => true,
-                    );
+            foreach ($background as $pending) {
+                $delivery_id = $this->create_delivery($entry_id, $pending['feed'], $context, Deliveries::STATUS_PENDING);
+
+                if ($delivery_id <= 0) {
+                    $unrecorded[] = $pending;
                     continue;
                 }
 
-                // Could not record the delivery: send it right away instead of dropping it.
-                $settings             = $this->build_settings($provider, $feed, $item['override'], $config, $post_id, (int) $feed->id, $form_identifier);
-                $outcome              = $this->run_now($provider, $submission_data, $settings, $form_identifier, false);
-                $results[$result_key] = $outcome['result'];
-                if (null !== $outcome['error']) {
-                    $errors[] = $outcome['error'];
-                }
+                $dispatcher->secure($delivery_id, $mode);
+
+                $result_key           = $pending['provider']->get_slug() . '_' . (int) $pending['feed']->id;
+                $queued[$delivery_id] = $result_key;
+                $titles[$delivery_id] = $pending['provider']->get_title();
+                $results[$result_key] = array(
+                    'success'  => true,
+                    'provider' => $pending['provider']->get_title(),
+                    'required' => false,
+                    'queued'   => true,
+                );
             }
-        } else {
-            // No entry (the database feed failed or is missing): no deliveries
-            // to attach to, so run the feeds in the request as before.
-            foreach ($background as $item) {
-                $feed                 = $item['feed'];
-                $provider             = $item['provider'];
-                $settings             = $this->build_settings($provider, $feed, $item['override'], $config, $post_id, (int) $feed->id, $form_identifier);
-                $outcome              = $this->run_now($provider, $submission_data, $settings, $form_identifier, false);
-                $results[$provider->get_slug() . '_' . (int) $feed->id] = $outcome['result'];
-                if (null !== $outcome['error']) {
-                    $errors[] = $outcome['error'];
-                }
+
+            // Whatever could not be recorded is sent right away below.
+            $background = $unrecorded;
+        }
+
+        // Feeds without a delivery record -- no entry (the database feed failed
+        // or is missing) or the row could not be inserted -- run in the
+        // request as before instead of being dropped.
+        foreach ($background as $item) {
+            $feed     = $item['feed'];
+            $provider = $item['provider'];
+            $settings = $this->build_settings($provider, $feed, $item['override'], $config, $post_id, (int) $feed->id, $form_identifier);
+            $outcome  = $this->run_now($provider, $submission_data, $settings, $form_identifier, false);
+
+            $results[$provider->get_slug() . '_' . (int) $feed->id] = $outcome['result'];
+            if (null !== $outcome['error']) {
+                $errors[] = $outcome['error'];
             }
         }
 
         if (! empty($queued)) {
-            $outcomes = Dispatcher::get_instance()->dispatch(array_keys($queued));
+            $outcomes = $dispatcher->dispatch(array_keys($queued), $mode);
 
             // Sync mode: report what happened, like the old in-request path.
             foreach ($outcomes as $delivery_id => $outcome) {
@@ -270,19 +292,29 @@ class Handler
                     $provider->get_title()
                 ),
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            // An \Error message can carry server paths: log it, do not show it.
+            $message = $e instanceof \Exception ? $e->getMessage() : '';
+            Debug::log('Streamery Forms Handler: provider "' . $provider->get_slug() . '" threw ' . get_class($e) . ': ' . $e->getMessage());
+
             return array(
                 'result' => array(
                     'success'  => false,
-                    'error'    => $e->getMessage(),
+                    'error'    => $message,
                     'required' => $is_required,
                 ),
-                'error'  => sprintf(
-                    /* translators: 1: provider title, 2: error message. */
-                    __('Error in Provider "%1$s": %2$s', 'streamery-forms'),
-                    $provider->get_title(),
-                    $e->getMessage()
-                ),
+                'error'  => '' === $message
+                    ? sprintf(
+                        /* translators: %s: provider title. */
+                        __('Provider "%s" could not process the submission.', 'streamery-forms'),
+                        $provider->get_title()
+                    )
+                    : sprintf(
+                        /* translators: 1: provider title, 2: error message. */
+                        __('Error in Provider "%1$s": %2$s', 'streamery-forms'),
+                        $provider->get_title(),
+                        $message
+                    ),
             );
         }
     }

@@ -36,9 +36,10 @@ final class HttpClassifier {
 	/**
 	 * @param array|\WP_Error $response Result of wp_remote_request().
 	 * @param array           $request  Request data to store with the attempt.
+	 * @param array           $secrets  Secret values to mask in the response.
 	 * @return DeliveryResult
 	 */
-	public static function classify( $response, array $request = array() ): DeliveryResult {
+	public static function classify( $response, array $request = array(), array $secrets = array() ): DeliveryResult {
 		if ( is_wp_error( $response ) ) {
 			$message = $response->get_error_message();
 			$code    = self::is_timeout_message( $message ) ? 'timeout' : 'network_error';
@@ -47,7 +48,7 @@ final class HttpClassifier {
 		}
 
 		$status = (int) wp_remote_retrieve_response_code( $response );
-		$data   = self::response_data( $response, $status );
+		$data   = self::response_data( $response, $status, $secrets );
 
 		if ( $status <= 0 ) {
 			return DeliveryResult::retry( 'network_error', __( 'No HTTP status received.', 'streamery-forms' ), $request, $data );
@@ -96,9 +97,10 @@ final class HttpClassifier {
 	 *
 	 * @param array $response wp_remote_request() result.
 	 * @param int   $status   HTTP status.
+	 * @param array $secrets  Secret values to mask.
 	 * @return array
 	 */
-	private static function response_data( $response, int $status ): array {
+	private static function response_data( $response, int $status, array $secrets ): array {
 		$headers = array();
 		foreach ( self::KEPT_HEADERS as $name ) {
 			$value = wp_remote_retrieve_header( $response, $name );
@@ -110,7 +112,8 @@ final class HttpClassifier {
 			}
 		}
 
-		$body      = (string) wp_remote_retrieve_body( $response );
+		// Mask before cutting, so no secret survives as a prefix at the limit.
+		$body      = Redactor::text( (string) wp_remote_retrieve_body( $response ), $secrets );
 		$truncated = strlen( $body ) > self::MAX_BODY_BYTES;
 
 		return array(

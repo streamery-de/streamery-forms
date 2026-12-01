@@ -67,6 +67,14 @@ class LoopbackTest extends TestCase
 		$this->assertSame('bad_signature', Loopback::verify($payload, self::KEY, self::NOW));
 	}
 
+	public function test_changed_token_breaks_the_signature(): void
+	{
+		$payload          = $this->payload();
+		$payload['token'] = str_repeat('c', 32);
+
+		$this->assertSame('bad_signature', Loopback::verify($payload, self::KEY, self::NOW));
+	}
+
 	public function test_changed_timestamp_breaks_the_signature(): void
 	{
 		$payload       = $this->payload();

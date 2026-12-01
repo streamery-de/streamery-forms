@@ -63,6 +63,19 @@ final class Dispatcher {
 	public const INLINE_BUDGET = 20;
 
 	/**
+	 * Delay in seconds of the safety action in sync mode, so the queue does
+	 * not take a delivery away from the request that is about to send it.
+	 */
+	public const SYNC_SAFETY_DELAY = 300;
+
+	/**
+	 * Deliveries secure() has queued and dispatch() has not started yet.
+	 *
+	 * @var array<int, bool>
+	 */
+	private $secured = array();
+
+	/**
 	 * Delivery IDs to start after the response of this request.
 	 *
 	 * @var array<int, int>
@@ -137,6 +150,22 @@ final class Dispatcher {
 	}
 
 	/**
+	 * Queues the safety action of a delivery as soon as its row exists, so it
+	 * is still sent if the request dies before dispatch().
+	 *
+	 * @param int    $id   Delivery ID.
+	 * @param string $mode background or sync.
+	 * @return void
+	 */
+	public function secure( int $id, string $mode ): void {
+		$timestamp = self::MODE_SYNC === $mode ? time() + self::SYNC_SAFETY_DELAY : null;
+
+		if ( Worker::enqueue( $id, $timestamp ) ) {
+			$this->secured[ $id ] = true;
+		}
+	}
+
+	/**
 	 * Starts freshly created deliveries.
 	 *
 	 * @param array<int, int> $ids  Delivery IDs.
@@ -161,7 +190,10 @@ final class Dispatcher {
 		}
 
 		foreach ( $ids as $id ) {
-			Worker::enqueue( $id );
+			if ( empty( $this->secured[ $id ] ) ) {
+				Worker::enqueue( $id );
+			}
+			unset( $this->secured[ $id ] );
 		}
 
 		foreach ( $ids as $id ) {
@@ -282,6 +314,7 @@ final class Dispatcher {
 	 */
 	public function reset(): void {
 		$this->after_response = array();
+		$this->secured        = array();
 		if ( $this->hooked ) {
 			remove_action( 'shutdown', array( $this, 'on_shutdown' ), 100 );
 			$this->hooked = false;
