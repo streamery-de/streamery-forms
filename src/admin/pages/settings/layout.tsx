@@ -1,3 +1,4 @@
+import { __ } from "@/lib/i18n"
 import { Separator } from "@/components/ui/separator"
 import { SidebarNav } from "@/components/settings/sidebar-nav"
 import { SupportCard } from "@/components/support/SupportCard"
@@ -26,6 +27,10 @@ const sidebarNavItems = [
   {
     title: "SMTP",
     href: "#/settings/smtp",
+  },
+  {
+    title: __("systemStatus", "System status"),
+    href: "#/settings/system-status",
   },
 ]
 

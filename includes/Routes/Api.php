@@ -123,6 +123,14 @@ Route::prefix(
 		$route->get('/settings/delete-data-on-uninstall', '\StreameryForms\Controllers\Settings\Actions@get_delete_data_on_uninstall', $manage_settings);
 		$route->post('/settings/delete-data-on-uninstall', '\StreameryForms\Controllers\Settings\Actions@update_delete_data_on_uninstall', $manage_settings);
 
+		// System status (checks, safe mode) -- see SystemStatus\Monitor.
+		$route->get('/system-status', '\StreameryForms\Controllers\SystemStatus\Actions@get', $manage_settings);
+		$route->post('/system-status/refresh', '\StreameryForms\Controllers\SystemStatus\Actions@refresh', $manage_settings);
+		$route->get('/system-status/broken-feeds', '\StreameryForms\Controllers\SystemStatus\Actions@broken_feeds', $manage_settings);
+		$route->post('/system-status/migrate', '\StreameryForms\Controllers\SystemStatus\Actions@migrate', $manage_settings);
+		$route->post('/system-status/test-mail', '\StreameryForms\Controllers\SystemStatus\Actions@test_mail', $manage_settings);
+		$route->post('/system-status/notifications', '\StreameryForms\Controllers\SystemStatus\Actions@update_notifications', $manage_settings);
+
 		// Email Logs routes (recipient/subject of every submission -- settings only).
 		$route->get('/email-logs/get', '\StreameryForms\Controllers\EmailLogs\Actions@get_email_logs', $manage_settings);
 		$route->get('/email-logs/get/{id}', '\StreameryForms\Controllers\EmailLogs\Actions@get_email_log', $manage_settings);
