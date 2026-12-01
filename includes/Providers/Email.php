@@ -11,8 +11,12 @@
 
 namespace StreameryForms\Providers;
 
+use StreameryForms\Core\EmailLogger;
 use StreameryForms\Core\EmailTemplates;
 use StreameryForms\Core\Debug;
+use StreameryForms\Delivery\DeliveryContext;
+use StreameryForms\Delivery\DeliveryResult;
+use StreameryForms\Delivery\Redactor;
 
 defined('ABSPATH') || exit;
 
@@ -45,6 +49,110 @@ class Email extends AbstractProvider
     }
 
     /**
+     * Mails run in the background (concept section 2, decision 5).
+     *
+     * @param string|null $action_type Unused.
+     * @return string
+     */
+    public function get_execution_mode(?string $action_type = null): string
+    {
+        return self::EXECUTION_ASYNC;
+    }
+
+    /**
+     * Background delivery: one wp_mail() call. A false result is retried by
+     * the queue (a duplicate mail is possible if the server sent it anyway);
+     * an invalid recipient or sender is final. The mail log entry of this
+     * attempt is linked to the delivery.
+     *
+     * @param DeliveryContext $ctx Delivery context.
+     * @return DeliveryResult
+     */
+    public function deliver(DeliveryContext $ctx): DeliveryResult
+    {
+        return $this->with_submission_meta($ctx->get_meta(), function () use ($ctx) {
+            $message = $this->build_message(
+                $ctx->get_submission_data(),
+                $this->settings_with_meta($ctx),
+                $ctx->get_form_identifier()
+            );
+
+            if (isset($message['error'])) {
+                return DeliveryResult::fail($message['error'], $message['message']);
+            }
+
+            $request = $this->describe_message($message);
+
+            $mail_error = '';
+            $on_failure = function ($error) use (&$mail_error) {
+                if ($error instanceof \WP_Error) {
+                    $mail_error = $error->get_error_message();
+                }
+            };
+
+            add_action('wp_mail_failed', $on_failure, 5, 1);
+            EmailLogger::set_delivery_id($ctx->get_delivery_id());
+
+            try {
+                $sent = wp_mail($message['to'], $message['subject'], $message['body'], $message['headers'], $message['attachments']);
+            } finally {
+                EmailLogger::set_delivery_id(0);
+                remove_action('wp_mail_failed', $on_failure, 5);
+            }
+
+            if ($sent) {
+                return DeliveryResult::ok('sent', '', $request);
+            }
+
+            return DeliveryResult::retry(
+                'wp_mail_failed',
+                '' !== $mail_error ? $mail_error : __('wp_mail() returned false. Check the mail configuration of the site.', 'streamery-forms'),
+                $request,
+                '' !== $mail_error ? array('error' => $mail_error) : array()
+            );
+        });
+    }
+
+    /**
+     * What is stored with the attempt: addresses, subject, headers, body
+     * (cut to 64 KB) and only name and size of attachments.
+     *
+     * @param array $message Result of build_message().
+     * @return array
+     */
+    private function describe_message(array $message): array
+    {
+        $headers = array();
+        foreach ($message['headers'] as $line) {
+            $parts = explode(':', (string) $line, 2);
+            if (2 === count($parts)) {
+                $headers[trim($parts[0])] = trim($parts[1]);
+            }
+        }
+
+        $files = array();
+        foreach ($message['attachments'] as $path) {
+            $files[] = array(
+                'name' => basename((string) $path),
+                'size' => is_file((string) $path) ? (int) filesize((string) $path) : 0,
+            );
+        }
+
+        $body = Redactor::body((string) $message['body']);
+
+        return array(
+            'to'             => $message['to'],
+            'from'           => $message['from_name'] . ' <' . $message['from_email'] . '>',
+            'subject'        => $message['subject'],
+            'headers'        => Redactor::headers($headers),
+            'body'           => $body['body'],
+            'body_truncated' => $body['truncated'],
+            'body_bytes'     => $body['bytes'],
+            'attachments'    => $files,
+        );
+    }
+
+    /**
      * Processes a form submission.
      *
      * @param array  $submission_data The form data
@@ -57,6 +165,46 @@ class Email extends AbstractProvider
         array $provider_settings,
         string $form_identifier
     ): bool {
+        $message = $this->build_message($submission_data, $provider_settings, $form_identifier);
+        if (isset($message['error'])) {
+            return false;
+        }
+
+        $to_email    = $message['to'];
+        $subject     = $message['subject'];
+        $body        = $message['body'];
+        $headers     = $message['headers'];
+        $attachments = $message['attachments'];
+
+        // 4. Send email
+        if (! empty($attachments)) {
+            Debug::log(sprintf(
+                'Streamery Forms Email Provider: Attaching %d file(s) to email',
+                count($attachments)
+            ));
+        }
+        $result = wp_mail($to_email, $subject, $body, $headers, $attachments);
+
+        if ($result) {
+                Debug::log(sprintf('Streamery Forms Email Provider: Email sent successfully to %s', $to_email));
+            } else {
+                Debug::log(sprintf('Streamery Forms Email Provider Error: wp_mail() failed for %s. Check WordPress mail configuration.', $to_email));
+            }
+
+        return $result;
+    }
+
+    /**
+     * Builds recipient, subject, body, headers and attachments of the mail.
+     *
+     * @param array  $submission_data   The form data.
+     * @param array  $provider_settings The provider settings.
+     * @param string $form_identifier   The form identifier.
+     * @return array Mail parts, or array{error: string, message: string} if
+     *               recipient or sender are invalid.
+     */
+    private function build_message(array $submission_data, array $provider_settings, string $form_identifier): array
+    {
         // 1. Replace placeholders in to_email BEFORE validation (plain text -- never escaped)
         $to_email_raw = $provider_settings['to_email'] ?? '';
         $to_email_replaced = $this->replace_placeholders(
@@ -170,7 +318,7 @@ class Email extends AbstractProvider
                         $to_email
                     ));
                 }
-            return false;
+            return array('error' => 'invalid_recipient', 'message' => __('The recipient address is missing or invalid.', 'streamery-forms'));
         }
 
         // Validate from_email after placeholder replacement
@@ -180,7 +328,7 @@ class Email extends AbstractProvider
                     $provider_settings['from_email'] ?? '',
                     $from_email_raw
                 ));
-            return false;
+            return array('error' => 'invalid_sender', 'message' => __('The sender address is missing or invalid.', 'streamery-forms'));
         }
 
         // 2. Create headers
@@ -194,22 +342,15 @@ class Email extends AbstractProvider
         // attachment_id/path/url before a provider ever sees submission_data).
         $attachments = $this->get_file_attachments($submission_data);
 
-        // 4. Send email
-        if (! empty($attachments)) {
-            Debug::log(sprintf(
-                'Streamery Forms Email Provider: Attaching %d file(s) to email',
-                count($attachments)
-            ));
-        }
-        $result = wp_mail($to_email, $subject, $body, $headers, $attachments);
-
-        if ($result) {
-                Debug::log(sprintf('Streamery Forms Email Provider: Email sent successfully to %s', $to_email));
-            } else {
-                Debug::log(sprintf('Streamery Forms Email Provider Error: wp_mail() failed for %s. Check WordPress mail configuration.', $to_email));
-            }
-
-        return $result;
+        return array(
+            'to'          => $to_email,
+            'subject'     => $subject,
+            'body'        => $body,
+            'headers'     => $headers,
+            'attachments' => $attachments,
+            'from_email'  => $from_email,
+            'from_name'   => $from_name,
+        );
     }
 
     /**

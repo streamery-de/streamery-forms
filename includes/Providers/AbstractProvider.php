@@ -95,11 +95,13 @@ abstract class AbstractProvider
      */
     public function deliver(DeliveryContext $ctx): DeliveryResult
     {
-        $success = $this->process_submission(
-            $ctx->get_submission_data(),
-            $ctx->get_settings(),
-            $ctx->get_form_identifier()
-        );
+        $success = $this->with_submission_meta($ctx->get_meta(), function () use ($ctx) {
+            return $this->process_submission(
+                $ctx->get_submission_data(),
+                $this->settings_with_meta($ctx),
+                $ctx->get_form_identifier()
+            );
+        });
 
         if ($success) {
             return DeliveryResult::ok();
@@ -113,6 +115,73 @@ abstract class AbstractProvider
                 $this->get_title()
             )
         );
+    }
+
+    /**
+     * Data captured when the form was submitted (submitted_at, ip, user_id,
+     * locale, page_url, ...), set while a delivery runs.
+     *
+     * Null outside a delivery: then placeholders fall back to the current
+     * request, as before.
+     *
+     * @var array|null
+     */
+    protected $submission_meta = null;
+
+    /**
+     * Runs a callback with the submit-time data in place, so placeholders
+     * like {date}, {time} and {ip_address} show the values of the
+     * submission, not those of a later retry or a cron request.
+     *
+     * @param array    $meta     Submit-time data from the delivery context.
+     * @param callable $callback Callback.
+     * @return mixed Return value of the callback.
+     */
+    protected function with_submission_meta(array $meta, callable $callback)
+    {
+        $previous              = $this->submission_meta;
+        $this->submission_meta = $meta;
+
+        try {
+            return $callback();
+        } finally {
+            $this->submission_meta = $previous;
+        }
+    }
+
+    /**
+     * Provider settings of a delivery plus the submit-time data under
+     * "_submission_meta", for providers that read it themselves.
+     *
+     * @param DeliveryContext $ctx Delivery context.
+     * @return array
+     */
+    protected function settings_with_meta(DeliveryContext $ctx): array
+    {
+        $settings                     = $ctx->get_settings();
+        $settings['_submission_meta'] = $ctx->get_meta();
+        $settings['_delivery_id']     = $ctx->get_delivery_id();
+        $settings['_attempt']         = $ctx->get_attempt();
+
+        return $settings;
+    }
+
+    /**
+     * Unix time of the submission: from the delivery context while a
+     * delivery runs, otherwise now.
+     *
+     * @return int
+     */
+    protected function get_submitted_timestamp(): int
+    {
+        if (is_array($this->submission_meta) && ! empty($this->submission_meta['submitted_at'])) {
+            $timestamp = strtotime((string) $this->submission_meta['submitted_at']);
+            if (false !== $timestamp) {
+                return $timestamp;
+            }
+        }
+
+        return time();
     }
 
     /**
@@ -333,9 +402,10 @@ abstract class AbstractProvider
         $replacements['{form_identifier}'] = $prepare($form_identifier);
         $replacements['{form_title}']     = $prepare($this->get_form_title($form_identifier));
         $replacements['{site_name}']      = $prepare(get_bloginfo('name'));
-        $replacements['{date}']           = current_time('Y-m-d');
-        $replacements['{time}']           = current_time('H:i:s');
-        $replacements['{ip_address}']    = $this->get_client_ip();
+        // Date, time and IP of the submission -- also when a delivery runs later.
+        $replacements['{date}']           = wp_date('Y-m-d', $this->get_submitted_timestamp());
+        $replacements['{time}']           = wp_date('H:i:s', $this->get_submitted_timestamp());
+        $replacements['{ip_address}']    = $this->get_submission_ip();
         $replacements['{all_fields}']    = $this->format_all_fields($submission_data);
 
         // Primary mail placeholder (already validated by is_email()/sanitize_email(), never escaped)
@@ -448,6 +518,22 @@ abstract class AbstractProvider
     }
 
     /**
+     * IP of the submitter: while a delivery runs, the one captured at submit
+     * time (empty if the form does not store IPs); otherwise the current
+     * request's.
+     *
+     * @return string
+     */
+    protected function get_submission_ip(): string
+    {
+        if (is_array($this->submission_meta)) {
+            return isset($this->submission_meta['ip']) ? (string) $this->submission_meta['ip'] : '';
+        }
+
+        return $this->get_client_ip();
+    }
+
+    /**
      * Gets the client IP address.
      *
      * Trusts only REMOTE_ADDR by default -- every X-Forwarded-For-style header
@@ -459,6 +545,17 @@ abstract class AbstractProvider
      * @return string The IP address.
      */
     protected function get_client_ip(): string
+    {
+        return self::detect_client_ip();
+    }
+
+    /**
+     * Client IP of the current request (see get_client_ip()). Static so the
+     * submission handler can capture it for background deliveries.
+     *
+     * @return string The IP address.
+     */
+    public static function detect_client_ip(): string
     {
         $remote_addr = isset($_SERVER['REMOTE_ADDR'])
             ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']))

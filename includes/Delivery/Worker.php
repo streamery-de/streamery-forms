@@ -214,7 +214,7 @@ final class Worker {
 				$result = $prepared;
 			} else {
 				list($provider, $ctx) = $prepared;
-				$result               = $provider->deliver( $ctx );
+				$result               = $this->deliver_in_locale( $provider, $ctx );
 			}
 		} catch ( \Throwable $e ) {
 			$result = DeliveryResult::retry( 'exception', get_class( $e ) . ': ' . $e->getMessage() );
@@ -235,6 +235,28 @@ final class Worker {
 		$this->apply_result( $delivery_id, $state['attempts'], $state['max_attempts'], $lock, $result, $ctx );
 
 		return $result;
+	}
+
+	/**
+	 * Runs the provider in the locale of the submission, so texts it
+	 * translates (subjects, labels) match what the visitor saw -- a cron
+	 * request otherwise runs in the site locale.
+	 *
+	 * @param AbstractProvider $provider Provider.
+	 * @param DeliveryContext  $ctx      Context.
+	 * @return DeliveryResult
+	 */
+	private function deliver_in_locale( AbstractProvider $provider, DeliveryContext $ctx ): DeliveryResult {
+		$locale   = (string) $ctx->get_meta( 'locale', '' );
+		$switched = '' !== $locale && function_exists( 'switch_to_locale' ) && $locale !== determine_locale() && switch_to_locale( $locale );
+
+		try {
+			return $provider->deliver( $ctx );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
 	}
 
 	/**

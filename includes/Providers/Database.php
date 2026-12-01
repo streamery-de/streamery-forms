@@ -70,6 +70,22 @@ class Database extends AbstractProvider
     }
 
     /**
+     * ID of the entry the last process_submission() call stored, 0 if it
+     * stored none. The submission handler attaches the deliveries to it.
+     *
+     * @var int
+     */
+    private $last_entry_id = 0;
+
+    /**
+     * @return int Entry ID of the last successful save, or 0.
+     */
+    public function get_last_entry_id(): int
+    {
+        return $this->last_entry_id;
+    }
+
+    /**
      * Processes a form submission.
      *
      * @param array  $submission_data The form data
@@ -82,6 +98,8 @@ class Database extends AbstractProvider
         array $provider_settings,
         string $form_identifier
     ): bool {
+        $this->last_entry_id = 0;
+
         try {
             // Replace placeholders in subject and from_email
             $subject = $this->replace_placeholders(
@@ -123,6 +141,8 @@ class Database extends AbstractProvider
             $result = $entry->save();
 
             if ($result) {
+                $this->last_entry_id = (int) $entry->id;
+
                     Debug::log(sprintf(
                         'Streamery Forms Database Provider: Entry saved successfully (ID: %d, Mailbox ID: %d) for form "%s"',
                         $entry->id,
