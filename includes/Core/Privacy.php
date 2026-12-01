@@ -131,7 +131,7 @@ class Privacy
 
 	/**
 	 * Export items for the deliveries of one entry: where the submission was
-	 * sent, the data captured with it, and the stored requests and responses
+	 * sent, the data captured with it, and the data that was sent
 	 * (as long as they are retained; secrets are stored masked).
 	 *
 	 * @param int $entry_id Entry ID.
@@ -170,20 +170,17 @@ class Privacy
 				}
 			}
 
+			// Only what was sent about the person. URL, headers, recipients and the
+			// receiver's answer belong to the site (and may carry credentials).
 			foreach ($delivery->attempts_log as $attempt) {
-				$details = array(
-					__('Sent data', 'streamery-forms') => $attempt->request,
-					__('Response', 'streamery-forms')  => $attempt->response,
-				);
+				$sent = array_intersect_key((array) $attempt->request, array('subject' => true, 'body' => true));
 
-				foreach ($details as $label => $value) {
-					if (! empty($value)) {
-						$data[] = array(
-							/* translators: 1: "Sent data" or "Response", 2: attempt number. */
-							'name'  => sprintf(__('%1$s (attempt %2$d)', 'streamery-forms'), $label, (int) $attempt->attempt),
-							'value' => (string) wp_json_encode($value),
-						);
-					}
+				if (! empty($sent)) {
+					$data[] = array(
+						/* translators: 1: "Sent data", 2: attempt number. */
+						'name'  => sprintf(__('%1$s (attempt %2$d)', 'streamery-forms'), __('Sent data', 'streamery-forms'), (int) $attempt->attempt),
+						'value' => (string) wp_json_encode($sent),
+					);
 				}
 			}
 

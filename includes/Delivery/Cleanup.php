@@ -130,6 +130,21 @@ final class Cleanup {
 	}
 
 	/**
+	 * Removes attempts and mail logs of one delivery whose row is gone.
+	 *
+	 * @param int $delivery_id Delivery ID.
+	 * @return void
+	 */
+	public static function delete_traces( int $delivery_id ): void {
+		global $wpdb;
+
+		foreach ( array( 'streamery_forms_delivery_attempts', 'streamery_forms_email_logs' ) as $table ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- privacy cleanup.
+			$wpdb->delete( $wpdb->prefix . $table, array( 'delivery_id' => $delivery_id ), array( '%d' ) );
+		}
+	}
+
+	/**
 	 * Empties request and response of attempts older than the retention
 	 * period. Status, code, error and duration stay.
 	 *

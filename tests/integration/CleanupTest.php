@@ -80,7 +80,8 @@ class CleanupTest extends \WP_UnitTestCase
 		$values = implode('|', array_column($export['data'][1]['data'], 'value'));
 		$this->assertStringContainsString('203.0.113.9', $values);
 		$this->assertStringContainsString('sent-payload', $values);
-		$this->assertStringContainsString('received-payload', $values);
+		// The receiver's answer is not personal data of the submitter.
+		$this->assertStringNotContainsString('received-payload', $values);
 	}
 
 	public function test_retention_deletes_delivery_data_with_expired_entries()

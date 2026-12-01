@@ -220,6 +220,18 @@ class ProviderDeliverTest extends \WP_UnitTestCase
 		$this->assertCount(0, $this->http);
 	}
 
+	public function test_webhook_unresolvable_host_is_retried()
+	{
+		$this->respond(200, '');
+		$id = $this->webhook_delivery(array('url' => 'https://does-not-exist.invalid/hook'));
+
+		$result = Worker::get_instance()->process($id, 'queue');
+
+		$this->assertSame('dns_error', $result->get_code());
+		$this->assertTrue($result->is_retryable());
+		$this->assertCount(0, $this->http);
+	}
+
 	public function test_webhook_uses_the_current_feed_url_on_each_attempt()
 	{
 		$this->respond(503, '');

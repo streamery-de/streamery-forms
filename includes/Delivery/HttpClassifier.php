@@ -41,7 +41,8 @@ final class HttpClassifier {
 	 */
 	public static function classify( $response, array $request = array(), array $secrets = array() ): DeliveryResult {
 		if ( is_wp_error( $response ) ) {
-			$message = $response->get_error_message();
+			// The text can quote the request URL, query parameters included.
+			$message = Redactor::url( $response->get_error_message(), $secrets );
 			$code    = self::is_timeout_message( $message ) ? 'timeout' : 'network_error';
 
 			return DeliveryResult::retry( $code, $message, $request, array( 'error' => $message ) );
@@ -108,7 +109,7 @@ final class HttpClassifier {
 				$value = implode( ', ', $value );
 			}
 			if ( '' !== (string) $value ) {
-				$headers[ $name ] = (string) $value;
+				$headers[ $name ] = 'location' === $name ? Redactor::url( (string) $value, $secrets ) : (string) $value;
 			}
 		}
 

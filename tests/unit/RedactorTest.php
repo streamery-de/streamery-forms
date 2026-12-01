@@ -69,6 +69,18 @@ class RedactorTest extends TestCase
 		$this->assertSame('token=' . Redactor::MASK, $masked);
 	}
 
+	public function test_credential_query_parameters_are_masked(): void
+	{
+		$this->assertSame(
+			'https://x.test/h?api_key=' . Redactor::MASK . '&page=2&access_token=' . Redactor::MASK,
+			Redactor::url('https://x.test/h?api_key=abc123456&page=2&access_token=zz99')
+		);
+		$this->assertSame(
+			'Failed to open https://x.test/h?sig=' . Redactor::MASK . ' (timeout)',
+			Redactor::url('Failed to open https://x.test/h?sig=deadbeef (timeout)')
+		);
+	}
+
 	public function test_url_password_is_masked(): void
 	{
 		$url = Redactor::url('https://user:hunter22@example.com/hook?key=topsecret1', array('topsecret1'));
