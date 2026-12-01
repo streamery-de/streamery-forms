@@ -53,6 +53,12 @@ Route::prefix(
 		// Exporting is reading, so it needs the view capability rather than manage.
 		$route->get('/entries/export', '\StreameryForms\Controllers\Entries\Export@export', $view_entries);
 
+		// Delivery routes (status of a submission's emails, webhooks, ...). Request
+		// and response details are limited further in the controller.
+		$route->get('/entries/{id}/deliveries', '\StreameryForms\Controllers\Deliveries\Actions@get_for_entry', $view_entries);
+		$route->post('/entries/{id}/deliveries/retry-failed', '\StreameryForms\Controllers\Deliveries\Actions@retry_failed', $manage_entries);
+		$route->post('/deliveries/{id}/retry', '\StreameryForms\Controllers\Deliveries\Actions@retry', $manage_entries);
+
 		// Inbox Folders routes.
 		$route->get('/inbox-folders/get', '\StreameryForms\Controllers\InboxFolders\Actions@get', $view_entries);
 		$route->post('/inbox-folders/create', '\StreameryForms\Controllers\InboxFolders\Actions@create', $manage_entries);

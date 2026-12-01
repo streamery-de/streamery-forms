@@ -323,6 +323,27 @@ function DynamicField({
 }
 
 
+// Last delivery and recent failures of a feed. The database feed stores the
+// entry itself and has no deliveries.
+function DeliveryStatsLine({ provider }: { provider: Provider }) {
+  const stats = provider.delivery_stats
+  if (!stats || provider.provider_type === 'database') return null
+
+  const last = stats.last_delivery
+
+  return (
+    <p className="mt-1 text-sm text-muted-foreground">
+      {last
+        ? `${__('providerLastDelivery').replace('%s', new Date(last.time).toLocaleString())} · ${__(last.success ? 'deliveryStatusSuccess' : 'deliveryStatusFailed')}${last.code ? ` (${last.code})` : ''}`
+        : __('providerNoDelivery')}
+      {' • '}
+      <span className={stats.failed_last_7_days > 0 ? 'font-medium text-red-600' : undefined}>
+        {__('providerFailedLast7Days').replace('%s', String(stats.failed_last_7_days))}
+      </span>
+    </p>
+  )
+}
+
 export default function ProvidersPage() {
   const { providers, loading, error, refetch } = useProviders()
   const { types: providerTypes, loading: typesLoading } = useProviderTypes()
@@ -738,6 +759,7 @@ export default function ProvidersPage() {
                       {' • ' + __('created') + ' '}
                       {new Date(provider.date_created).toLocaleDateString()}
                     </CardDescription>
+                    <DeliveryStatsLine provider={provider} />
                   </div>
                   <div className="flex gap-2">
                     <Button
