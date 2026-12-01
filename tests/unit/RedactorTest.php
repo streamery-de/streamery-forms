@@ -76,6 +76,41 @@ class RedactorTest extends TestCase
 		$this->assertSame('https://user:' . Redactor::MASK . '@example.com/hook?key=' . Redactor::MASK, $url);
 	}
 
+	public function test_url_userinfo_without_password_is_masked(): void
+	{
+		$this->assertSame(
+			'https://' . Redactor::MASK . '@example.com/h',
+			Redactor::url('https://TOKEN123456@example.com/h')
+		);
+	}
+
+	public function test_url_password_containing_an_at_sign_is_masked_whole(): void
+	{
+		$this->assertSame(
+			'https://u:' . Redactor::MASK . '@example.com/h',
+			Redactor::url('https://u:p@ss1234@example.com/h')
+		);
+	}
+
+	public function test_url_with_an_at_sign_outside_the_userinfo_is_kept(): void
+	{
+		foreach (array('https://example.com/h/@me', 'https://example.com?mail=a@b.com') as $url) {
+			$this->assertSame($url, Redactor::url($url));
+		}
+	}
+
+	public function test_non_ascii_secret_is_masked_in_both_json_escapings(): void
+	{
+		$secret = 'pässwörd/1';
+
+		foreach (array(0, JSON_UNESCAPED_UNICODE, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) as $flags) {
+			$this->assertSame(
+				'{"a":"' . Redactor::MASK . '"}',
+				Redactor::text(json_encode(array('a' => $secret), $flags), array($secret))
+			);
+		}
+	}
+
 	public function test_body_within_limit_is_kept(): void
 	{
 		$result = Redactor::body('{"a":1}', 64);

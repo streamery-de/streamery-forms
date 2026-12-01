@@ -19,7 +19,6 @@ use StreameryForms\Delivery\DeliveryContext;
 use StreameryForms\Delivery\DeliveryResult;
 use StreameryForms\Delivery\HttpClassifier;
 use StreameryForms\Delivery\Redactor;
-use StreameryForms\Models\Providers as ProviderModel;
 
 defined('ABSPATH') || exit;
 
@@ -173,19 +172,24 @@ class Webhook extends AbstractProvider
         );
 
         $api_key_header = $this->sanitize_header_name((string) ($settings['api_key_header'] ?? ''));
+
+        // Custom header values are masked regardless of their name: they often
+        // carry credentials (X-Access-Key, Ocp-Apim-Subscription-Key, ...).
+        $masked_names   = array_keys($this->parse_custom_headers($settings['custom_headers'] ?? array()));
+        $masked_names[] = $api_key_header;
         $stored_body    = Redactor::body(Redactor::text((string) $body, $secrets));
 
         $request = array(
             'method'         => $method,
             'url'            => Redactor::url($url, $secrets),
-            'headers'        => Redactor::headers($headers, $secrets, '' !== $api_key_header ? array($api_key_header) : array()),
+            'headers'        => Redactor::headers($headers, $secrets, $masked_names),
             'body'           => $stored_body['body'],
             'body_truncated' => $stored_body['truncated'],
             'body_bytes'     => $stored_body['bytes'],
             'timeout'        => $timeout,
         );
 
-        $result = HttpClassifier::classify(wp_remote_request($url, $args), $request);
+        $result = HttpClassifier::classify(wp_remote_request($url, $args), $request, $secrets);
 
         return $this->redact_response($result, $secrets);
     }
@@ -498,7 +502,7 @@ class Webhook extends AbstractProvider
                 'post_id'    => $post_id,
                 'url'        => $post_id > 0 ? get_permalink($post_id) : home_url('/'),
             ),
-            'submitted_at' => gmdate('c'),
+            'submitted_at' => gmdate('c', $this->get_submitted_timestamp()),
             'fields'       => (object) $fields,
             'files'        => $files,
         );
@@ -626,24 +630,39 @@ class Webhook extends AbstractProvider
             return;
         }
 
-        try {
-            $feed = ProviderModel::find($feed_id);
-            if (! $feed) {
+        $last_delivery = array(
+            'status'    => $status,
+            'error'     => $error,
+            'timestamp' => current_time('mysql'),
+        );
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'streamery_forms_providers';
+
+        // Only write if the settings are still the ones just read, so a feed
+        // saved in the admin meanwhile is never overwritten with older values.
+        for ($try = 0; $try < 3; $try++) {
+            $stored = $wpdb->get_var($wpdb->prepare('SELECT settings FROM %i WHERE id = %d', $table, $feed_id)); // phpcs:ignore WordPress.DB
+            if (null === $stored) {
                 return;
             }
 
-            $feed_settings = is_array($feed->settings) ? $feed->settings : array();
-            $feed_settings['last_delivery'] = array(
-                'status'    => $status,
-                'error'     => $error,
-                'timestamp' => current_time('mysql'),
+            $feed_settings                  = json_decode((string) $stored, true);
+            $feed_settings                  = is_array($feed_settings) ? $feed_settings : array();
+            $feed_settings['last_delivery'] = $last_delivery;
+
+            $updated = $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+                $table,
+                array('settings' => wp_json_encode($feed_settings)),
+                array('id' => $feed_id, 'settings' => $stored)
             );
 
-            $feed->settings = $feed_settings;
-            $feed->save();
-        } catch (\Exception $e) {
-            Debug::log('Streamery Forms Webhook: failed to record delivery status: ' . $e->getMessage());
+            if ($updated > 0) {
+                return;
+            }
         }
+
+        Debug::log('Streamery Forms Webhook: failed to record delivery status of feed ' . $feed_id . '.');
     }
 
     /**
