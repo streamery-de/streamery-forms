@@ -7,7 +7,7 @@
  * Author: Streamery
  * Author URI: https://streamery.de
  * License: GPL-2.0-or-later
- * Version: 1.0.13
+ * Version: 1.1.0
  * Requires at least: 6.9
  * Requires PHP: 7.4
  * Text Domain: streamery-forms

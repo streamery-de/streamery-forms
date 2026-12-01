@@ -119,6 +119,8 @@ Route::prefix(
 		$route->post('/settings/debug', '\StreameryForms\Controllers\Settings\Actions@update_debug_status', $manage_settings);
 		$route->get('/settings/delivery-mode', '\StreameryForms\Controllers\Settings\Actions@get_delivery_mode', $manage_settings);
 		$route->post('/settings/delivery-mode', '\StreameryForms\Controllers\Settings\Actions@update_delivery_mode', $manage_settings);
+		$route->get('/settings/delivery-details', '\StreameryForms\Controllers\Settings\Actions@get_delivery_details', $manage_settings);
+		$route->post('/settings/delivery-details', '\StreameryForms\Controllers\Settings\Actions@update_delivery_details', $manage_settings);
 		$route->get('/settings/skip-first-steps', '\StreameryForms\Controllers\Settings\Actions@get_skip_first_steps', $manage_settings);
 		$route->post('/settings/skip-first-steps', '\StreameryForms\Controllers\Settings\Actions@update_skip_first_steps', $manage_settings);
 		$route->get('/settings/charts-visible', '\StreameryForms\Controllers\Settings\Actions@get_charts_visible', $manage_settings);

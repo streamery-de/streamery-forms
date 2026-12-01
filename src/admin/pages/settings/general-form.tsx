@@ -25,7 +25,12 @@ export function GeneralForm() {
   const [deliveryLoading, setDeliveryLoading] = useState(true)
   const [deliverySaving, setDeliverySaving] = useState(false)
 
+  const [detailDays, setDetailDays] = useState("30")
+  const [detailLoading, setDetailLoading] = useState(true)
+  const [detailSaving, setDetailSaving] = useState(false)
+
   useEffect(() => {
+    loadDetailDays()
     loadDebugStatus()
     loadAdminBarStatus()
     loadDeliveryMode()
@@ -67,6 +72,42 @@ export function GeneralForm() {
       })
     } finally {
       setDeliverySaving(false)
+    }
+  }
+
+  const loadDetailDays = async () => {
+    try {
+      setDetailLoading(true)
+      const response = await apiGet<{ days: number }>("/settings/delivery-details")
+      if (response.days !== undefined) {
+        setDetailDays(String(response.days))
+      }
+    } catch (err: any) {
+      console.error("Failed to load delivery detail retention:", err)
+    } finally {
+      setDetailLoading(false)
+    }
+  }
+
+  const handleDetailDaysChange = async (days: string) => {
+    try {
+      setDetailSaving(true)
+      const response = await apiPost<{ days: number; message: string }>("/settings/delivery-details", {
+        days: Number(days),
+      })
+      setDetailDays(String(response.days))
+      toast({
+        title: __("settingsSaved"),
+        description: response.message || __("deliveryDetailsSaved"),
+      })
+    } catch (err: any) {
+      toast({
+        title: __("error"),
+        description: err.message || __("errorOccurred"),
+        variant: "destructive",
+      })
+    } finally {
+      setDetailSaving(false)
     }
   }
 
@@ -168,6 +209,32 @@ export function GeneralForm() {
             <SelectItem value="auto">{__('deliveryModeAuto')}</SelectItem>
             <SelectItem value="background">{__('deliveryModeBackground')}</SelectItem>
             <SelectItem value="sync">{__('deliveryModeSync')}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-row items-center justify-between gap-4 rounded-lg border p-4">
+        <div className="space-y-0.5">
+          <Label className="text-base" htmlFor="delivery-details">{__('deliveryDetails')}</Label>
+          <p className="text-[0.8rem] text-muted-foreground">
+            {__('deliveryDetailsDescription')}
+          </p>
+        </div>
+        <Select
+          value={detailDays}
+          onValueChange={handleDetailDaysChange}
+          disabled={detailLoading || detailSaving}
+        >
+          <SelectTrigger id="delivery-details" className="w-56 shrink-0">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="0">{__('deliveryDetailsNone')}</SelectItem>
+            {["7", "30", "90"].map((days) => (
+              <SelectItem key={days} value={days}>
+                {__('deliveryDetailsDays').replace("%s", days)}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>

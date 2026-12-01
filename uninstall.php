@@ -31,6 +31,8 @@ $streamery_forms_options = array(
 	'streamery_forms_admin_bar_enabled',
 	'streamery_forms_skin',
 	'streamery_forms_db_version',
+	'streamery_forms_delivery_mode',
+	'streamery_forms_delivery_detail_retention',
 	'streamery_forms_system_status',
 	'streamery_forms_system_report',
 	'streamery_forms_heartbeat',
@@ -60,6 +62,8 @@ global $wpdb;
 if ($streamery_forms_delete_data) {
 	// Tables, newest/most dependent first.
 	$streamery_forms_tables = array(
+		'streamery_forms_delivery_attempts',
+		'streamery_forms_deliveries',
 		'streamery_forms_forms',
 		'streamery_forms_email_logs',
 		'streamery_forms_entry_label_rel',
@@ -94,6 +98,17 @@ foreach ($streamery_forms_options as $streamery_forms_option) {
 	delete_option($streamery_forms_option);
 }
 
+// One "last failure mail" timestamp per feed (Delivery\FailureMailer).
+$streamery_forms_failmail_options = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- deleting this plugin's options on uninstall.
+	$wpdb->prepare(
+		"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+		$wpdb->esc_like('streamery_forms_failmail_') . '%'
+	)
+);
+foreach ($streamery_forms_failmail_options as $streamery_forms_option) {
+	delete_option($streamery_forms_option);
+}
+
 foreach ($streamery_forms_user_meta as $streamery_forms_meta_key) {
 	delete_metadata('user', 0, $streamery_forms_meta_key, '', true);
 }
@@ -115,7 +130,29 @@ foreach (array('administrator', 'editor') as $streamery_forms_role_name) {
 	}
 }
 
-// Scheduled jobs.
+// Scheduled jobs: queued, recurring (heartbeat) and finished Action Scheduler
+// actions of this plugin. The library is not loaded during uninstall and its
+// tables are shared with other plugins, so only the rows of our group go.
+$streamery_forms_as_actions = $wpdb->prefix . 'actionscheduler_actions';
+$streamery_forms_as_groups  = $wpdb->prefix . 'actionscheduler_groups';
+$streamery_forms_as_logs    = $wpdb->prefix . 'actionscheduler_logs';
+
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table names.
+if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($streamery_forms_as_groups))) === $streamery_forms_as_groups) {
+	// The slug is not unique: concurrent requests can create the group twice.
+	$streamery_forms_group_ids = $wpdb->get_col(
+		$wpdb->prepare("SELECT group_id FROM `{$streamery_forms_as_groups}` WHERE slug = %s", 'streamery-forms')
+	);
+
+	foreach ($streamery_forms_group_ids as $streamery_forms_group_id) {
+		$wpdb->query($wpdb->prepare("DELETE FROM `{$streamery_forms_as_logs}` WHERE action_id IN (SELECT action_id FROM `{$streamery_forms_as_actions}` WHERE group_id = %d)", $streamery_forms_group_id));
+		$wpdb->query($wpdb->prepare("DELETE FROM `{$streamery_forms_as_actions}` WHERE group_id = %d", $streamery_forms_group_id));
+		$wpdb->query($wpdb->prepare("DELETE FROM `{$streamery_forms_as_groups}` WHERE group_id = %d", $streamery_forms_group_id));
+	}
+}
+// phpcs:enable
+
+// WP-Cron jobs.
 $streamery_forms_timestamp = wp_next_scheduled('streamery_forms_purge_expired_entries');
 if ($streamery_forms_timestamp) {
 	wp_unschedule_event($streamery_forms_timestamp, 'streamery_forms_purge_expired_entries');

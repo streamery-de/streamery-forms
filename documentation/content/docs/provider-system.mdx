@@ -1,0 +1,123 @@
+---
+title: Provider-System
+description: Eigene Provider schreiben und asynchron zustellen
+---
+
+# Provider-System
+
+Ein Provider bestimmt, was mit einer Einsendung passiert. Jede Provider-Klasse erbt von
+`StreameryForms\Providers\AbstractProvider` und wird über den Filter
+`streamery-forms/available_providers` registriert.
+
+Pflicht sind `get_slug()`, `get_title()`, `process_submission()` und `get_settings_fields()`.
+Ein Provider, der nur diese vier Methoden implementiert, läuft wie bisher **synchron** im
+Absende-Request.
+
+## Asynchrone Zustellung (seit 1.1.0)
+
+Ablauf: Der Database-Provider speichert den Eintrag, der Besucher erhält die Antwort. Für jeden
+weiteren Feed legt das Plugin eine Zustellung an. Sie läuft nach der Antwort, über einen
+Loopback-Request, über den Action Scheduler (Hook `streamery_forms_deliver`, Gruppe
+`streamery-forms`) oder im Sicherheitsmodus synchron. Eine atomare Sperre sorgt dafür, dass nur
+ein Weg sendet.
+
+### Neue Member von `AbstractProvider`
+
+| Member | Zweck |
+|---|---|
+| `EXECUTION_SYNC`, `EXECUTION_ASYNC` | Werte für den Ausführungsmodus |
+| `get_execution_mode(?string $action_type = null): string` | Standard `sync`. `async` zurückgeben, um im Hintergrund zu laufen. Aktionen, die dem Besucher direkt antworten (Login, Registrierung), bleiben `sync` |
+| `deliver(DeliveryContext $ctx): DeliveryResult` | Ein Zustellversuch mit ausführlichem Ergebnis. Die Standardimplementierung ruft `process_submission()` auf: `true` wird `ok()`, `false` wird `retry('provider_failed')` |
+| `with_submission_meta(array $meta, callable $callback)` | Führt den Callback mit den beim Absenden festgehaltenen Daten aus, damit `{date}`, `{time}` und `{ip_address}` zur Einsendung passen. In einem eigenen `deliver()` verwenden |
+| `settings_with_meta(DeliveryContext $ctx): array` | Feed-Einstellungen plus `_submission_meta`, `_delivery_id` und `_attempt` |
+| `get_submitted_timestamp(): int` | Zeitpunkt der Einsendung, außerhalb einer Zustellung: jetzt |
+| `get_submission_ip(): string` | Beim Absenden festgehaltene IP. Leer, wenn das Formular keine IPs speichert. Außerhalb einer Zustellung die IP des Requests |
+| `static detect_client_ip(): string` | IP des aktuellen Requests (Filter `streamery-forms/client_ip/trusted_header`) |
+
+Im Hintergrund gibt es den Absende-Request nicht: `$_SERVER`, `$_POST`, der angemeldete Benutzer
+und der Referrer dürfen in `deliver()` nicht verwendet werden. Der Kontext liefert diese Daten
+(`$ctx->get_meta()`: `submitted_at`, `ip`, `user_id`, `locale`, `page_url`, `wp_post_id`,
+`form_title`, `overrides`). Die Zustellung läuft in der Sprache der Einsendung.
+
+Die **Feed-Einstellungen** werden bei jedem Versuch neu gelesen. Ist der Feed gelöscht oder
+deaktiviert, wird die Zustellung `cancelled`.
+
+### Beispiel
+
+```php
+public function get_execution_mode(?string $action_type = null): string
+{
+    return self::EXECUTION_ASYNC;
+}
+
+public function deliver(DeliveryContext $ctx): DeliveryResult
+{
+    return $this->with_submission_meta($ctx->get_meta(), function () use ($ctx) {
+        $response = wp_remote_post('https://api.example.com/leads', array(
+            'body'    => wp_json_encode($ctx->get_submission_data()),
+            'headers' => array('X-Idempotency-Key' => (string) $ctx->get_delivery_id()),
+        ));
+
+        if (is_wp_error($response)) {
+            return DeliveryResult::retry('network', $response->get_error_message());
+        }
+
+        $status = (int) wp_remote_retrieve_response_code($response);
+        if ($status >= 200 && $status < 300) {
+            return DeliveryResult::ok('http_' . $status);
+        }
+
+        return $status >= 500
+            ? DeliveryResult::retry('http_' . $status)
+            : DeliveryResult::fail('http_' . $status);
+    });
+}
+```
+
+### `DeliveryResult`
+
+- `ok($code, $message, $request, $response)`: zugestellt.
+- `retry($code, $message, $request, $response, $retry_after)`: später erneut versuchen.
+- `fail($code, $message, $request, $response)`: endgültiger Fehler.
+- Exceptions zählen als wiederholbarer Fehler.
+
+`$request` und `$response` werden am Versuch gespeichert und in der Inbox angezeigt. Das Plugin
+maskiert sie **nicht** automatisch: Zugangsdaten vorher entfernen
+(`StreameryForms\Delivery\Redactor`), große Bodies kürzen, von Dateien nur Name und Größe
+speichern.
+
+Standard sind höchstens 6 Versuche (der erste und 5 Wiederholungen) mit wachsendem Abstand
+(1 min, 5 min, 30 min, 2 h, 12 h, ±20 %). Eine Zustellung kann in seltenen Fällen doppelt
+ankommen, der Empfänger sollte Wiederholungen erkennen (Webhook:
+`X-Streamery-Delivery-Id`, `X-Streamery-Attempt`).
+
+## Hooks
+
+| Hook | Art | Parameter |
+|---|---|---|
+| `streamery-forms/delivery_succeeded` | Action | `$delivery_id, $result, $ctx` |
+| `streamery-forms/delivery_failed` | Action | `$delivery_id, $result, $ctx` (kann `null` sein) |
+| `streamery-forms/delivery/mode` | Filter | `$mode, $setting` |
+| `streamery-forms/delivery/context` | Filter | `$context, $form_identifier, $config` |
+| `streamery-forms/delivery/max_attempts` | Filter | `$max, $provider_type` |
+| `streamery-forms/delivery/time_budget` | Filter | `$seconds, $dispatch` |
+| `streamery-forms/delivery/can_finish_request` | Filter | `$available` |
+| `streamery-forms/delivery/failed_inbox_url` | Filter | `$url` |
+| `streamery-forms/system_status/mail_transport` | Filter | `$transport` |
+| `streamery-forms/system_status/scheduler_available` | Filter | `$available` |
+
+## Datenschutz
+
+Zustellungen, Versuche und die zugehörigen E-Mail-Logs werden mit dem Eintrag gelöscht
+(Papierkorb leeren, Aufbewahrungsfrist des Formulars, WordPress-Löschanfrage). Anfrage und
+Antwort verfallen nach 0, 7, 30 (Standard) oder 90 Tagen (Einstellungen → Allgemein); Status,
+Code und Fehler bleiben. Fehlermeldungen daher ohne unnötige personenbezogene Daten formulieren.
+
+Code, der Einträge selbst löscht, ruft vorher
+`\StreameryForms\Delivery\Cleanup::delete_for_entries($ids)` auf. Verwaiste Datensätze entfernt
+zusätzlich der tägliche Cron-Lauf.
+
+## Nicht mehr vorhanden
+
+Der Webhook schreibt kein `last_delivery` mehr in die Feed-Einstellungen. Der letzte Stand
+kommt aus den Zustellungs-Tabellen.

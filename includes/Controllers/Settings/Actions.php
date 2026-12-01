@@ -10,6 +10,7 @@
 namespace StreameryForms\Controllers\Settings;
 
 use StreameryForms\Core\Debug;
+use StreameryForms\Delivery\Cleanup;
 use StreameryForms\Delivery\Dispatcher;
 use StreameryForms\Core\Crypto;
 use StreameryForms\Admin\AdminBar;
@@ -653,6 +654,72 @@ class Actions
 			'message'   => __('Delivery mode saved.', 'streamery-forms'),
 			'mode'      => Dispatcher::get_mode(),
 			'effective' => Dispatcher::effective_mode(),
+		);
+	}
+
+	/**
+	 * Get how long request and response of deliveries are kept.
+	 *
+	 * @return array|\WP_Error
+	 */
+	public function get_delivery_details()
+	{
+		if (!current_user_can('manage_options')) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__('You do not have permission to view delivery settings.', 'streamery-forms'),
+				array('status' => 403)
+			);
+		}
+
+		return array(
+			'success' => true,
+			'days'    => Cleanup::details_days(),
+			'choices' => Cleanup::DETAILS_CHOICES,
+		);
+	}
+
+	/**
+	 * Update how long request and response of deliveries are kept. Older
+	 * details are removed by the daily cleanup.
+	 *
+	 * @param \WP_REST_Request $request
+	 * @return array|\WP_Error
+	 */
+	public function update_delivery_details(\WP_REST_Request $request)
+	{
+		$nonce = $request->get_header('X-WP-Nonce');
+		if (!$nonce || !wp_verify_nonce($nonce, 'wp_rest')) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__('Security check failed.', 'streamery-forms'),
+				array('status' => 403)
+			);
+		}
+
+		if (!current_user_can('manage_options')) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__('You do not have permission to manage delivery settings.', 'streamery-forms'),
+				array('status' => 403)
+			);
+		}
+
+		$params = $request->get_json_params();
+		$days   = isset($params['days']) && is_numeric($params['days']) ? (int) $params['days'] : -1;
+
+		if (!Cleanup::set_details_days($days)) {
+			return new \WP_Error(
+				'invalid_retention',
+				__('Unknown retention period.', 'streamery-forms'),
+				array('status' => 400)
+			);
+		}
+
+		return array(
+			'success' => true,
+			'message' => __('Retention period saved.', 'streamery-forms'),
+			'days'    => Cleanup::details_days(),
 		);
 	}
 

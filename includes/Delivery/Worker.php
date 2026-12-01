@@ -646,6 +646,9 @@ final class Worker {
 	 * @return void
 	 */
 	private function record_attempt( int $delivery_id, int $attempt, string $dispatch, string $started_at, int $duration_ms, DeliveryResult $result ): void {
+		// Retention of 0 days: request and response are never written.
+		$keep_details = Cleanup::details_days() > 0;
+
 		$this->insert_attempt(
 			array(
 				'delivery_id' => $delivery_id,
@@ -657,8 +660,8 @@ final class Worker {
 				'retryable'   => $result->is_retryable(),
 				'code'        => $result->get_code(),
 				'error'       => $result->is_success() ? null : $result->get_message(),
-				'request'     => self::storable( $result->get_request() ),
-				'response'    => self::storable( $result->get_response() ),
+				'request'     => $keep_details ? self::storable( $result->get_request() ) : array(),
+				'response'    => $keep_details ? self::storable( $result->get_response() ) : array(),
 			)
 		);
 	}
