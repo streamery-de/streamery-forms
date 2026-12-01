@@ -142,6 +142,56 @@ class ProviderDeliverTest extends \WP_UnitTestCase
 		$this->assertStringNotContainsString(self::TOKEN, wp_json_encode($attempt->response));
 	}
 
+	public function test_webhook_basic_auth_is_masked()
+	{
+		$this->respond(200, '');
+		$id = $this->webhook_delivery(array(
+			'auth_type'     => 'basic',
+			'auth_user'     => 'bob',
+			'auth_password' => Crypto::encrypt('hunter2-secret'),
+		));
+
+		Worker::get_instance()->process($id, 'queue');
+
+		$this->assertSame('Basic ' . base64_encode('bob:hunter2-secret'), $this->http[0][1]['headers']['Authorization']);
+
+		$stored = wp_json_encode(DeliveryAttempts::where('delivery_id', $id)->first()->request);
+		$this->assertStringNotContainsString('hunter2-secret', $stored);
+		$this->assertStringNotContainsString(base64_encode('bob:hunter2-secret'), $stored);
+	}
+
+	public function test_webhook_api_key_and_custom_header_values_are_masked()
+	{
+		$this->respond(200, '');
+		$id = $this->webhook_delivery(array(
+			'auth_type'      => 'api_key',
+			'api_key_header' => 'X-Access-Key',
+			'api_key'        => Crypto::encrypt('key-abcdef'),
+			'custom_headers' => array(array('key' => 'Ocp-Apim-Subscription-Key', 'value' => 'sub-998877')),
+		));
+
+		Worker::get_instance()->process($id, 'queue');
+
+		$sent = $this->http[0][1]['headers'];
+		$this->assertSame('key-abcdef', $sent['X-Access-Key']);
+		$this->assertSame('sub-998877', $sent['Ocp-Apim-Subscription-Key']);
+
+		$stored = DeliveryAttempts::where('delivery_id', $id)->first()->request['headers'];
+		$this->assertSame(Redactor::MASK, $stored['X-Access-Key']);
+		$this->assertSame(Redactor::MASK, $stored['Ocp-Apim-Subscription-Key']);
+	}
+
+	public function test_webhook_payload_carries_the_submit_time()
+	{
+		$this->respond(200, '');
+		$id = $this->delivery('webhook', array('url' => self::HOOK_URL), array('submitted_at' => '2026-01-15T10:00:00+00:00'));
+
+		Worker::get_instance()->process($id, 'queue');
+
+		$payload = json_decode($this->http[0][1]['body'], true);
+		$this->assertSame(gmdate('c', strtotime('2026-01-15T10:00:00+00:00')), $payload['submitted_at']);
+	}
+
 	public function test_webhook_private_url_fails_without_a_request()
 	{
 		$this->respond(200, '');

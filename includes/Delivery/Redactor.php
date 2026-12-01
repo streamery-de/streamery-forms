@@ -111,9 +111,12 @@ final class Redactor {
 			$needles[] = rawurlencode( $secret );
 			$needles[] = urlencode( $secret ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.urlencode_urlencode -- form-encoded bodies (http_build_query) use this encoding.
 
-			$json = json_encode( $secret, JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- pure class, no WordPress.
-			if ( is_string( $json ) && strlen( $json ) > 2 ) {
-				$needles[] = substr( $json, 1, -1 );
+			// JSON forms: wp_json_encode() escapes non-ASCII as \uXXXX and "/" as "\/" by default.
+			foreach ( array( 0, JSON_UNESCAPED_UNICODE, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) as $flags ) {
+				$json = json_encode( $secret, $flags ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- pure class, no WordPress.
+				if ( is_string( $json ) && strlen( $json ) > 2 ) {
+					$needles[] = substr( $json, 1, -1 );
+				}
 			}
 		}
 
@@ -138,8 +141,15 @@ final class Redactor {
 	 * @return string
 	 */
 	public static function url( string $url, array $secrets = array() ): string {
-		// scheme://user:password@host -> scheme://user:********@host
-		$url = (string) preg_replace( '#^([a-z][a-z0-9+.-]*://[^:/@\s]*):[^@/\s]*@#i', '$1:' . self::MASK . '@', $url );
+		// The userinfo runs up to the last "@" before the path: a raw "@" in a
+		// password must not leave a remainder. user:password keeps the user
+		// name; a lone user name is often a token itself and is masked whole.
+		if ( preg_match( '#^([a-z][a-z0-9+.-]*://)([^/?\#\s]*)@#i', $url, $match ) ) {
+			$userinfo = $match[2];
+			$colon    = strpos( $userinfo, ':' );
+			$masked   = false === $colon ? self::MASK : substr( $userinfo, 0, $colon ) . ':' . self::MASK;
+			$url      = $match[1] . $masked . '@' . substr( $url, strlen( $match[0] ) );
+		}
 
 		return self::text( $url, $secrets );
 	}

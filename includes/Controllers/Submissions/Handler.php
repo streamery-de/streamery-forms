@@ -100,6 +100,7 @@ class Handler
         $entry_id        = 0;
         $background      = array(); // Feeds to deliver via the deliveries table.
         $skipped         = array(); // Feeds skipped by their condition.
+        $sync_later      = array(); // Optional feeds that run in the request, after the deliveries exist.
 
         foreach ($feeds as $feed) {
             $feed_id       = (int) $feed->id;
@@ -137,6 +138,19 @@ class Handler
 
             if (! $is_required && AbstractProvider::EXECUTION_ASYNC === $provider->get_execution_mode($action_type)) {
                 $background[] = array(
+                    'feed'     => $feed,
+                    'provider' => $provider,
+                    'override' => $override,
+                );
+                continue;
+            }
+
+            // Optional sync feeds (third-party providers that have not opted in)
+            // run only after the deliveries are recorded and queued: a fatal
+            // error in one of them must not leave the entry without its
+            // webhook and mail deliveries.
+            if (! $is_required) {
+                $sync_later[] = array(
                     'feed'     => $feed,
                     'provider' => $provider,
                     'override' => $override,
@@ -236,6 +250,17 @@ class Handler
             }
         }
 
+        foreach ($sync_later as $item) {
+            $feed                 = $item['feed'];
+            $provider             = $item['provider'];
+            $settings             = $this->build_settings($provider, $feed, $item['override'], $config, $post_id, (int) $feed->id, $form_identifier);
+            $outcome              = $this->run_now($provider, $submission_data, $settings, $form_identifier, false);
+            $results[$provider->get_slug() . '_' . (int) $feed->id] = $outcome['result'];
+            if (null !== $outcome['error']) {
+                $errors[] = $outcome['error'];
+            }
+        }
+
         // Success means every *required* provider succeeded. An optional feed
         // (mail, webhook) failing is logged and surfaced in the admin, but the
         // visitor still gets a success response -- their submission is stored.
@@ -270,7 +295,7 @@ class Handler
                     $provider->get_title()
                 ),
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return array(
                 'result' => array(
                     'success'  => false,

@@ -172,48 +172,28 @@ class Webhook extends AbstractProvider
             'user-agent'  => 'StreameryForms/' . (defined('STREAMERY_FORMS_VERSION') ? STREAMERY_FORMS_VERSION : '1.0.0') . '; ' . home_url('/'),
         );
 
+        // Header values the operator configured (API-key header, custom
+        // headers such as X-Access-Key) are treated as credentials: their
+        // names stay visible, their values are masked.
+        $masked_headers = array_keys($this->parse_custom_headers($settings['custom_headers'] ?? array()));
         $api_key_header = $this->sanitize_header_name((string) ($settings['api_key_header'] ?? ''));
-        $stored_body    = Redactor::body(Redactor::text((string) $body, $secrets));
+        if ('' !== $api_key_header) {
+            $masked_headers[] = $api_key_header;
+        }
+
+        $stored_body = Redactor::body(Redactor::text((string) $body, $secrets));
 
         $request = array(
             'method'         => $method,
             'url'            => Redactor::url($url, $secrets),
-            'headers'        => Redactor::headers($headers, $secrets, '' !== $api_key_header ? array($api_key_header) : array()),
+            'headers'        => Redactor::headers($headers, $secrets, $masked_headers),
             'body'           => $stored_body['body'],
             'body_truncated' => $stored_body['truncated'],
             'body_bytes'     => $stored_body['bytes'],
             'timeout'        => $timeout,
         );
 
-        $result = HttpClassifier::classify(wp_remote_request($url, $args), $request);
-
-        return $this->redact_response($result, $secrets);
-    }
-
-    /**
-     * Masks secrets an endpoint may have echoed back in its response.
-     *
-     * @param DeliveryResult     $result  Result.
-     * @param array<int, string> $secrets Secret values.
-     * @return DeliveryResult
-     */
-    private function redact_response(DeliveryResult $result, array $secrets): DeliveryResult
-    {
-        $response = $result->get_response();
-        if (empty($secrets) || empty($response)) {
-            return $result;
-        }
-
-        foreach (array('body', 'error') as $key) {
-            if (isset($response[$key]) && is_string($response[$key])) {
-                $response[$key] = Redactor::text($response[$key], $secrets);
-            }
-        }
-        if (isset($response['headers']) && is_array($response['headers'])) {
-            $response['headers'] = Redactor::headers($response['headers'], $secrets);
-        }
-
-        return $result->with_response($response);
+        return HttpClassifier::classify(wp_remote_request($url, $args), $request, $secrets);
     }
 
     /**
@@ -498,7 +478,8 @@ class Webhook extends AbstractProvider
                 'post_id'    => $post_id,
                 'url'        => $post_id > 0 ? get_permalink($post_id) : home_url('/'),
             ),
-            'submitted_at' => gmdate('c'),
+            // Time of the submission, also when a retry sends it hours later.
+            'submitted_at' => gmdate('c', $this->get_submitted_timestamp()),
             'fields'       => (object) $fields,
             'files'        => $files,
         );

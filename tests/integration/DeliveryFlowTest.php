@@ -15,6 +15,7 @@ use StreameryForms\Models\Deliveries;
 use StreameryForms\Models\DeliveryAttempts;
 use StreameryForms\Models\Entries;
 use StreameryForms\Models\Providers;
+use StreameryForms\Tests\Integration\Fixtures\SyncTestProvider;
 use StreameryForms\Tests\Integration\Fixtures\TestProvider;
 
 /**
@@ -47,6 +48,7 @@ class DeliveryFlowTest extends \WP_UnitTestCase
 		global $wpdb;
 
 		TestProvider::reset();
+		SyncTestProvider::reset();
 		Dispatcher::get_instance()->reset();
 		delete_option(Dispatcher::MODE_OPTION);
 		delete_option(Dispatcher::STATUS_OPTION);
@@ -278,6 +280,73 @@ class DeliveryFlowTest extends \WP_UnitTestCase
 		// Refused by the signature check (403), not by a permission callback (401).
 		$this->assertSame(403, $response->get_status());
 		$this->assertSame('streamery_forms_loopback_refused', $response->as_error()->get_error_code());
+	}
+
+	public function test_third_party_sync_provider_runs_in_the_request_without_a_delivery()
+	{
+		$sync_feed = $this->create_feed(SyncTestProvider::SLUG, 'Sync feed', array());
+
+		$response = $this->submit(array('provider_ids' => array($this->test_feed_id, $sync_feed)));
+
+		$this->assertTrue($response['success']);
+		$this->assertSame(1, SyncTestProvider::$calls);
+		$this->assertSame(0, Deliveries::where('feed_id', $sync_feed)->count(), 'Sync providers get no delivery row.');
+		$this->assertSame(Deliveries::STATUS_PENDING, $this->only_delivery()->status);
+	}
+
+	public function test_error_in_a_sync_provider_does_not_cost_the_deliveries()
+	{
+		$sync_feed            = $this->create_feed(SyncTestProvider::SLUG, 'Sync feed', array());
+		SyncTestProvider::$throw = new \Error('fatal in third-party code');
+
+		// The sync feed comes first in the form, the async one second.
+		$response = $this->submit(array('provider_ids' => array($sync_feed, $this->test_feed_id)));
+
+		$this->assertTrue($response['success'], 'The entry is stored; an optional provider failing does not change that.');
+		$this->assertNotEmpty($response['errors']);
+		$this->assertSame(1, SyncTestProvider::$calls);
+
+		$delivery = $this->only_delivery();
+		$this->assertSame(Deliveries::STATUS_PENDING, $delivery->status, 'The delivery was recorded before the sync provider ran.');
+		if (function_exists('as_get_scheduled_actions')) {
+			$this->assertCount(1, as_get_scheduled_actions(array('hook' => Worker::HOOK, 'args' => array((int) $delivery->id), 'status' => 'pending'), 'ids'));
+		}
+	}
+
+	public function test_without_a_stored_entry_the_feeds_run_in_the_request()
+	{
+		global $wpdb;
+		$wpdb->update($wpdb->prefix . 'streamery_forms_providers', array('is_active' => 0), array('id' => $this->database_feed_id));
+
+		$response = $this->submit();
+
+		$this->assertFalse($response['success'], 'Without the required database feed the submission fails, as before.');
+		$this->assertSame(1, TestProvider::$process_calls, 'The feed still runs, in the request.');
+		$this->assertSame(0, Deliveries::where('feed_id', $this->test_feed_id)->count());
+	}
+
+	public function test_inline_run_leaves_nothing_for_the_queue_action()
+	{
+		add_filter('streamery-forms/delivery/can_finish_request', '__return_true');
+
+		$this->submit();
+		Dispatcher::get_instance()->on_shutdown();
+		$id = (int) $this->only_delivery()->id;
+
+		$this->assertNull(Worker::get_instance()->process($id, 'queue'), 'The queued action finds the delivery done.');
+		$this->assertCount(1, TestProvider::$calls, 'Sent exactly once.');
+	}
+
+	public function test_time_budget_stops_before_starting_another_delivery()
+	{
+		$first  = $this->create_pending_delivery();
+		$second = $this->create_pending_delivery();
+
+		$ran = Dispatcher::get_instance()->run(array($first, $second), 'inline', 0.0);
+
+		$this->assertSame(0, $ran);
+		$this->assertCount(0, TestProvider::$calls);
+		$this->assertSame(Deliveries::STATUS_PENDING, Deliveries::find($first)->status, 'Left for its queued action.');
 	}
 
 	/**

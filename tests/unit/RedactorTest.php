@@ -95,4 +95,29 @@ class RedactorTest extends TestCase
 		$this->assertLessThanOrEqual(5, strlen($result['body']));
 		$this->assertSame(1, preg_match('//u', $result['body']), 'The cut body must still be valid UTF-8.');
 	}
+
+	public function test_url_with_token_as_user_name_is_masked_whole(): void
+	{
+		$this->assertSame('https://' . Redactor::MASK . '@example.com/hook', Redactor::url('https://ghp_abcdef123@example.com/hook'));
+	}
+
+	public function test_url_password_containing_an_at_sign_leaves_no_remainder(): void
+	{
+		$url = Redactor::url('https://user:p@ss@word@example.com/hook');
+
+		$this->assertSame('https://user:' . Redactor::MASK . '@example.com/hook', $url);
+	}
+
+	public function test_url_without_userinfo_is_unchanged(): void
+	{
+		$this->assertSame('https://example.com/a@b', Redactor::url('https://example.com/a@b'));
+	}
+
+	public function test_non_ascii_secret_is_masked_in_default_json_encoding(): void
+	{
+		$secret = 'Schlüssel/ä-123';
+		$body   = json_encode(array('key' => $secret)); // \u00fc and \/ escapes, like wp_json_encode().
+
+		$this->assertStringNotContainsString('ssel', Redactor::text($body, array($secret)));
+	}
 }

@@ -34,20 +34,23 @@ final class HttpClassifier {
 	private const KEPT_HEADERS = array( 'content-type', 'retry-after', 'location', 'x-request-id' );
 
 	/**
-	 * @param array|\WP_Error $response Result of wp_remote_request().
-	 * @param array           $request  Request data to store with the attempt.
+	 * @param array|\WP_Error   $response Result of wp_remote_request().
+	 * @param array             $request  Request data to store with the attempt.
+	 * @param array<int,string> $secrets  Secret values to mask in the stored
+	 *                                    response (before it is cut, so a
+	 *                                    secret at the cut is not left half).
 	 * @return DeliveryResult
 	 */
-	public static function classify( $response, array $request = array() ): DeliveryResult {
+	public static function classify( $response, array $request = array(), array $secrets = array() ): DeliveryResult {
 		if ( is_wp_error( $response ) ) {
-			$message = $response->get_error_message();
+			$message = Redactor::text( $response->get_error_message(), $secrets );
 			$code    = self::is_timeout_message( $message ) ? 'timeout' : 'network_error';
 
 			return DeliveryResult::retry( $code, $message, $request, array( 'error' => $message ) );
 		}
 
 		$status = (int) wp_remote_retrieve_response_code( $response );
-		$data   = self::response_data( $response, $status );
+		$data   = self::response_data( $response, $status, $secrets );
 
 		if ( $status <= 0 ) {
 			return DeliveryResult::retry( 'network_error', __( 'No HTTP status received.', 'streamery-forms' ), $request, $data );
@@ -94,11 +97,12 @@ final class HttpClassifier {
 	/**
 	 * Builds the JSON-serializable response data stored with the attempt.
 	 *
-	 * @param array $response wp_remote_request() result.
-	 * @param int   $status   HTTP status.
+	 * @param array             $response wp_remote_request() result.
+	 * @param int               $status   HTTP status.
+	 * @param array<int,string> $secrets  Secret values to mask.
 	 * @return array
 	 */
-	private static function response_data( $response, int $status ): array {
+	private static function response_data( $response, int $status, array $secrets = array() ): array {
 		$headers = array();
 		foreach ( self::KEPT_HEADERS as $name ) {
 			$value = wp_remote_retrieve_header( $response, $name );
@@ -110,7 +114,8 @@ final class HttpClassifier {
 			}
 		}
 
-		$body      = (string) wp_remote_retrieve_body( $response );
+		$headers   = Redactor::headers( $headers, $secrets );
+		$body      = Redactor::text( (string) wp_remote_retrieve_body( $response ), $secrets );
 		$truncated = strlen( $body ) > self::MAX_BODY_BYTES;
 
 		return array(
