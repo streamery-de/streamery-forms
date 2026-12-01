@@ -2,10 +2,10 @@
 Contributors: streamery
 Donate link: https://ko-fi.com/streamery
 Tags: forms, contact form, form builder, block editor, webhook
-Requires at least: 6.5
+Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.13
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,6 +160,16 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 9. The email template editor with live preview
 
 == Changelog ==
+
+= 1.1.0 =
+* New: Emails and webhooks are sent in the background. Visitors get their confirmation as soon as the entry is stored, and failed deliveries are retried automatically. Where background sending is not possible, the plugin sends during the submission as before. The delivery mode can be set under Settings.
+* New: The inbox shows every delivery of an entry with its status, attempts, request and response, offers "Send again", and has a filter for failed deliveries. A summary email reports deliveries that failed for good and can be switched off.
+* New: System status under Settings and in Site Health.
+* Privacy: Deliveries are deleted together with their entry and are covered by the personal data export and erase tools. Request and response are removed after 30 days (0, 7, 30 or 90, configurable).
+* Changed: In emails and webhooks sent after a submission, {date}, {time} and {ip_address} show the values of the submission. {ip_address} is empty if the form does not store IP addresses.
+* Changed: The webhook no longer stores the last delivery in the feed settings. Webhook requests carry the headers X-Streamery-Delivery-Id and X-Streamery-Attempt.
+* Developers: Third-party providers keep running during the submission until they return "async" from get_execution_mode(). New: deliver() with DeliveryContext and DeliveryResult.
+* Uninstalling also removes the plugin's scheduled actions and new options. The delivery tables are removed if deleting data on uninstall is enabled.
 
 = 1.0.13 =
 * Fix: File upload fields showed as "[object Object]" in the inbox list preview and in reply templates. They now show the file names.

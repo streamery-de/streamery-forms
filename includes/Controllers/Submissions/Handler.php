@@ -13,8 +13,14 @@ namespace StreameryForms\Controllers\Submissions;
 
 use StreameryForms\Core\Debug;
 use StreameryForms\Core\FormRegistry;
+use StreameryForms\Delivery\DeliveryResult;
+use StreameryForms\Delivery\Dispatcher;
+use StreameryForms\Delivery\Worker;
+use StreameryForms\Models\Deliveries;
 use StreameryForms\Models\Mailboxes;
 use StreameryForms\Models\Providers;
+use StreameryForms\Providers\AbstractProvider;
+use StreameryForms\Providers\Database;
 use StreameryForms\Providers\Registry;
 
 defined('ABSPATH') || exit;
@@ -31,6 +37,17 @@ class Handler
 {
     /**
      * Processes a form submission.
+     *
+     * Required feeds (the database) and providers that run synchronously
+     * (third-party providers that have not opted in to background delivery)
+     * run in the request, as before. Every other active feed gets a row in
+     * the deliveries table and is started by the Dispatcher: in the
+     * background, or in the request when the delivery mode says sync. Feeds
+     * skipped by their condition are recorded as skipped.
+     *
+     * Deliveries hang off the stored entry. If no entry was stored (the
+     * database feed failed), the background feeds run in the request as
+     * before, so nothing that used to be sent is lost.
      *
      * @param array  $submission_data The form data.
      * @param string $form_identifier The form identifier.
@@ -80,7 +97,12 @@ class Handler
         }
 
         $required_failed = ! empty($errors);
+        $inline          = array(); // Feeds that run in the request.
+        $background      = array(); // Feeds to deliver via the deliveries table.
+        $skipped         = array(); // Feeds skipped by their condition.
 
+        // Sort the feeds first, so the deliveries can be recorded as soon as
+        // the entry exists, whatever the position of the other feeds.
         foreach ($feeds as $feed) {
             $feed_id       = (int) $feed->id;
             $provider_slug = (string) ($feed->provider_type ?? '');
@@ -108,48 +130,130 @@ class Handler
                         'skipped'  => true,
                         'reason'   => 'conditional_not_met',
                     );
+                    $skipped[] = $feed;
                     continue;
                 }
             }
 
-            $settings = $this->build_settings($provider, $feed, $override, $config, $post_id, $feed_id, $form_identifier);
+            $item = array(
+                'feed'     => $feed,
+                'provider' => $provider,
+                'override' => $override,
+            );
 
-            try {
-                $success = $provider->process_submission($submission_data, $settings, $form_identifier);
+            $action_type = isset($feed->action_type) ? (string) $feed->action_type : null;
 
-                $results[$result_key] = array(
-                    'success'  => $success,
-                    'provider' => $provider->get_title(),
-                    'required' => $is_required,
-                );
+            if (! $is_required && AbstractProvider::EXECUTION_ASYNC === $provider->get_execution_mode($action_type)) {
+                $background[] = $item;
+            } else {
+                $inline[] = $item;
+            }
+        }
 
-                if (! $success) {
-                    $message = sprintf(
-                        /* translators: %s: provider title. */
-                        __('Provider "%s" could not process the submission.', 'streamery-forms'),
-                        $provider->get_title()
-                    );
-                    $errors[] = $message;
+        $entry_id   = 0;
+        $queued     = array(); // delivery_id => result key
+        $titles     = array(); // delivery_id => provider title
+        $dispatcher = Dispatcher::get_instance();
+        $mode       = null;
 
-                    if ($is_required) {
-                        $required_failed = true;
-                    }
-                }
-            } catch (\Exception $e) {
-                $errors[] = sprintf(
-                    /* translators: 1: provider title, 2: error message. */
-                    __('Error in Provider "%1$s": %2$s', 'streamery-forms'),
-                    $provider->get_title(),
-                    $e->getMessage()
-                );
-                $results[$result_key] = array(
-                    'success'  => false,
-                    'error'    => $e->getMessage(),
-                    'required' => $is_required,
-                );
+        foreach ($inline as $item) {
+            $feed        = $item['feed'];
+            $provider    = $item['provider'];
+            $feed_id     = (int) $feed->id;
+            $is_required = $provider->is_required();
 
+            $settings = $this->build_settings($provider, $feed, $item['override'], $config, $post_id, $feed_id, $form_identifier);
+            $outcome  = $this->run_now($provider, $submission_data, $settings, $form_identifier, $is_required);
+
+            $results[$provider->get_slug() . '_' . $feed_id] = $outcome['result'];
+            if (null !== $outcome['error']) {
+                $errors[] = $outcome['error'];
                 if ($is_required) {
                     $required_failed = true;
+                }
+            }
+
+            // The deliveries of this submission hang off the first stored entry.
+            if (0 !== $entry_id || ! $provider instanceof Database || ! $outcome['result']['success']) {
+                continue;
+            }
+
+            $entry_id = $provider->get_last_entry_id();
+            if ($entry_id <= 0) {
+                continue;
+            }
+
+            // Record (and queue) them now: a later feed in this request may
+            // die with a fatal error or time out.
+            $context = $this->capture_context($config, $overrides, $post_id, $form_identifier);
+
+            foreach ($skipped as $skipped_feed) {
+                $this->create_delivery($entry_id, $skipped_feed, $context, Deliveries::STATUS_SKIPPED);
+            }
+
+            $mode       = Dispatcher::effective_mode();
+            $unrecorded = array();
+
+            foreach ($background as $pending) {
+                $delivery_id = $this->create_delivery($entry_id, $pending['feed'], $context, Deliveries::STATUS_PENDING);
+
+                if ($delivery_id <= 0) {
+                    $unrecorded[] = $pending;
+                    continue;
+                }
+
+                $dispatcher->secure($delivery_id, $mode);
+
+                $result_key           = $pending['provider']->get_slug() . '_' . (int) $pending['feed']->id;
+                $queued[$delivery_id] = $result_key;
+                $titles[$delivery_id] = $pending['provider']->get_title();
+                $results[$result_key] = array(
+                    'success'  => true,
+                    'provider' => $pending['provider']->get_title(),
+                    'required' => false,
+                    'queued'   => true,
+                );
+            }
+
+            // Whatever could not be recorded is sent right away below.
+            $background = $unrecorded;
+        }
+
+        // Feeds without a delivery record -- no entry (the database feed failed
+        // or is missing) or the row could not be inserted -- run in the
+        // request as before instead of being dropped.
+        foreach ($background as $item) {
+            $feed     = $item['feed'];
+            $provider = $item['provider'];
+            $settings = $this->build_settings($provider, $feed, $item['override'], $config, $post_id, (int) $feed->id, $form_identifier);
+            $outcome  = $this->run_now($provider, $submission_data, $settings, $form_identifier, false);
+
+            $results[$provider->get_slug() . '_' . (int) $feed->id] = $outcome['result'];
+            if (null !== $outcome['error']) {
+                $errors[] = $outcome['error'];
+            }
+        }
+
+        if (! empty($queued)) {
+            $outcomes = $dispatcher->dispatch(array_keys($queued), $mode);
+
+            // Sync mode: report what happened, like the old in-request path.
+            foreach ($outcomes as $delivery_id => $outcome) {
+                if (! $outcome instanceof DeliveryResult || ! isset($queued[$delivery_id])) {
+                    continue;
+                }
+
+                $result_key = $queued[$delivery_id];
+                $results[$result_key]['success'] = $outcome->is_success();
+                $results[$result_key]['queued']  = false;
+
+                if (! $outcome->is_success()) {
+                    $results[$result_key]['code'] = $outcome->get_code();
+                    $errors[] = sprintf(
+                        /* translators: %s: provider title. */
+                        __('Provider "%s" could not process the submission.', 'streamery-forms'),
+                        $titles[$delivery_id]
+                    );
                 }
             }
         }
@@ -158,6 +262,145 @@ class Handler
         // (mail, webhook) failing is logged and surfaced in the admin, but the
         // visitor still gets a success response -- their submission is stored.
         return $this->compile($submission_data, $form_identifier, $results, $errors, ! $required_failed);
+    }
+
+    /**
+     * Runs one feed in the request (required feeds, sync providers, and the
+     * fallback when no delivery can be recorded).
+     *
+     * @param AbstractProvider $provider        Provider.
+     * @param array            $submission_data Form data.
+     * @param array            $settings        Provider settings.
+     * @param string           $form_identifier Form identifier.
+     * @param bool             $is_required     Whether the provider is required.
+     * @return array{result: array, error: string|null}
+     */
+    private function run_now(AbstractProvider $provider, array $submission_data, array $settings, string $form_identifier, bool $is_required): array
+    {
+        try {
+            $success = $provider->process_submission($submission_data, $settings, $form_identifier);
+
+            return array(
+                'result' => array(
+                    'success'  => $success,
+                    'provider' => $provider->get_title(),
+                    'required' => $is_required,
+                ),
+                'error'  => $success ? null : sprintf(
+                    /* translators: %s: provider title. */
+                    __('Provider "%s" could not process the submission.', 'streamery-forms'),
+                    $provider->get_title()
+                ),
+            );
+        } catch (\Throwable $e) {
+            // An \Error message can carry server paths: log it, do not show it.
+            $message = $e instanceof \Exception ? $e->getMessage() : '';
+            Debug::log('Streamery Forms Handler: provider "' . $provider->get_slug() . '" threw ' . get_class($e) . ': ' . $e->getMessage());
+
+            return array(
+                'result' => array(
+                    'success'  => false,
+                    'error'    => $message,
+                    'required' => $is_required,
+                ),
+                'error'  => '' === $message
+                    ? sprintf(
+                        /* translators: %s: provider title. */
+                        __('Provider "%s" could not process the submission.', 'streamery-forms'),
+                        $provider->get_title()
+                    )
+                    : sprintf(
+                        /* translators: 1: provider title, 2: error message. */
+                        __('Error in Provider "%1$s": %2$s', 'streamery-forms'),
+                        $provider->get_title(),
+                        $message
+                    ),
+            );
+        }
+    }
+
+    /**
+     * Data of the submit request that a background delivery no longer has
+     * (concept section 3). Feed settings are deliberately not captured: they
+     * are read at the time of each attempt.
+     *
+     * @param array  $config          Form config.
+     * @param array  $overrides       Provider overrides of the form.
+     * @param int    $post_id         Post the form lives on.
+     * @param string $form_identifier Form identifier.
+     * @return array
+     */
+    public function capture_context(array $config, array $overrides, int $post_id, string $form_identifier): array
+    {
+        $form_settings = is_array($config['settings'] ?? null) ? $config['settings'] : array();
+        $store_ip      = ! isset($form_settings['privacy']['store_ip']) || (bool) $form_settings['privacy']['store_ip'];
+
+        $referer = wp_get_referer();
+
+        $context = array(
+            'submitted_at' => gmdate('c'),
+            'user_id'      => get_current_user_id(),
+            'locale'       => determine_locale(),
+            'page_url'     => $referer ? esc_url_raw($referer) : '',
+            'wp_post_id'   => $post_id,
+            'form_title'   => (string) ($config['form_title'] ?? $form_identifier),
+            'overrides'    => $overrides,
+        );
+
+        // GDPR: the IP is only kept if the form allows storing it.
+        if ($store_ip) {
+            $context['ip'] = AbstractProvider::detect_client_ip();
+        }
+
+        /**
+         * Filters the submit-time context stored with each delivery.
+         *
+         * @param array  $context         Context.
+         * @param string $form_identifier Form identifier.
+         * @param array  $config          Form config.
+         */
+        return apply_filters('streamery-forms/delivery/context', $context, $form_identifier, $config);
+    }
+
+    /**
+     * Inserts a delivery row.
+     *
+     * @param int    $entry_id Entry ID.
+     * @param object $feed     Feed row.
+     * @param array  $context  Submit-time context.
+     * @param string $status   pending or skipped.
+     * @return int Delivery ID, 0 on failure.
+     */
+    private function create_delivery(int $entry_id, $feed, array $context, string $status): int
+    {
+        $now = Worker::format_time(time());
+
+        $values = array(
+            'entry_id'        => $entry_id,
+            'feed_id'         => (int) $feed->id,
+            'provider_type'   => (string) $feed->provider_type,
+            'action_type'     => isset($feed->action_type) ? (string) $feed->action_type : null,
+            'feed_name'       => (string) ($feed->name ?? ''),
+            'status'          => $status,
+            'attempts'        => 0,
+            'context'         => $context,
+            'date_created'    => $now,
+        );
+
+        if (Deliveries::STATUS_SKIPPED === $status) {
+            $values['skip_reason']    = 'conditional_not_met';
+            $values['date_completed'] = $now;
+        } else {
+            $values['next_attempt_at'] = $now;
+        }
+
+        try {
+            $delivery = Deliveries::create($values);
+            return $delivery ? (int) $delivery->id : 0;
+        } catch (\Throwable $e) {
+            Debug::log('Streamery Forms Handler: could not record delivery for feed ' . (int) $feed->id . ': ' . $e->getMessage());
+            return 0;
+        }
     }
 
     /**
@@ -206,7 +449,7 @@ class Handler
      * @param string                                $form_identifier Form identifier.
      * @return array
      */
-    private function build_settings($provider, $feed, array $override, array $config, int $post_id, int $feed_id, string $form_identifier): array
+    public function build_settings($provider, $feed, array $override, array $config, int $post_id, int $feed_id, string $form_identifier): array
     {
         $settings = is_array($feed->settings) ? $feed->settings : array();
 

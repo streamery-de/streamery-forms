@@ -11,6 +11,7 @@ import ProvidersPage from "./pages/settings/providers";
 import LabelsPage from "./pages/settings/labels";
 import SmtpPage from "./pages/settings/smtp";
 import CaptchaPage from "./pages/settings/captcha";
+import SystemStatusPage from "./pages/settings/system-status";
 import WelcomePage from "./pages/welcome";
 import FormsUsagePage from "./pages/forms-usage";
 
@@ -61,6 +62,10 @@ export const router = createHashRouter([
           {
             path: "captcha",
             element: <CaptchaPage />,
+          },
+          {
+            path: "system-status",
+            element: <SystemStatusPage />,
           },
         ],
       },

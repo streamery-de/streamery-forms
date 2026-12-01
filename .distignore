@@ -79,6 +79,12 @@
 /provider-integration-plan.md
 /providersetup.md
 
+# Agent instructions bundled by Action Scheduler (vendor/woocommerce/action-scheduler).
+# Development-only; the library itself (action-scheduler.php, classes/, lib/,
+# deprecated/, functions.php) must ship.
+/vendor/woocommerce/action-scheduler/AGENTS.md
+/vendor/woocommerce/action-scheduler/CLAUDE.md
+
 # --- Build output that must not ship ---
 /release
 /artifacts

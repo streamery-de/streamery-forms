@@ -10,6 +10,13 @@ use StreameryForms\Core\Install;
 use StreameryForms\Core\Deactivate;
 use StreameryForms\Core\Smtp;
 use StreameryForms\Core\EmailLogger;
+use StreameryForms\Delivery\Worker;
+use StreameryForms\Delivery\FailureMailer;
+use StreameryForms\Delivery\Cleanup;
+use StreameryForms\SystemStatus\Heartbeat;
+use StreameryForms\SystemStatus\Monitor;
+use StreameryForms\SystemStatus\Notices;
+use StreameryForms\SystemStatus\SiteHealth;
 use StreameryForms\Admin\Menu;
 use StreameryForms\Admin\AdminBar;
 use StreameryForms\Admin\Support;
@@ -105,6 +112,20 @@ final class StreameryForms
 		API::get_instance()->init();
 		Smtp::get_instance()->init();
 		EmailLogger::get_instance()->init();
+
+		// Background delivery worker (Action Scheduler hook streamery_forms_deliver).
+		Worker::get_instance()->init();
+		// Expiry and orphan cleanup of the delivery records (daily).
+		Cleanup::get_instance()->init();
+
+		// System status: queue heartbeat, safe mode, failure mails.
+		Heartbeat::get_instance()->init();
+		Monitor::get_instance()->init();
+		FailureMailer::get_instance()->init();
+		SiteHealth::get_instance()->init();
+		if (is_admin()) {
+			Notices::get_instance()->init();
+		}
 
 		add_action('init', array($this, 'register_blocks'), 10);
 	}

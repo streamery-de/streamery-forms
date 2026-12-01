@@ -7,7 +7,8 @@
  *
  * Every route is deny-by-default (see Libs\API\Route) -- each one below carries an explicit
  * capability check or Route::ALLOW_PUBLIC. /submit and /upload are the only two routes meant
- * to be reachable by anonymous visitors.
+ * to be reachable by anonymous visitors; /deliveries/run is public for the site's own signed
+ * loopback request.
  *
  * @package StreameryForms\Routes
  */
@@ -52,6 +53,12 @@ Route::prefix(
 		// Exporting is reading, so it needs the view capability rather than manage.
 		$route->get('/entries/export', '\StreameryForms\Controllers\Entries\Export@export', $view_entries);
 
+		// Delivery routes (status of a submission's emails, webhooks, ...). Request
+		// and response details are limited further in the controller.
+		$route->get('/entries/{id}/deliveries', '\StreameryForms\Controllers\Deliveries\Actions@get_for_entry', $view_entries);
+		$route->post('/entries/{id}/deliveries/retry-failed', '\StreameryForms\Controllers\Deliveries\Actions@retry_failed', $manage_entries);
+		$route->post('/deliveries/{id}/retry', '\StreameryForms\Controllers\Deliveries\Actions@retry', $manage_entries);
+
 		// Inbox Folders routes.
 		$route->get('/inbox-folders/get', '\StreameryForms\Controllers\InboxFolders\Actions@get', $view_entries);
 		$route->post('/inbox-folders/create', '\StreameryForms\Controllers\InboxFolders\Actions@create', $manage_entries);
@@ -93,6 +100,12 @@ Route::prefix(
 		// See Controllers\FileUpload\Actions.
 		$route->post('/upload', '\StreameryForms\Controllers\FileUpload\Actions@upload', Route::ALLOW_PUBLIC);
 
+		// Loopback that starts deliveries right after a submission. Public on
+		// purpose: the site calls itself without a session. Every request
+		// must carry a valid HMAC signature and an unused one-time token,
+		// checked in Delivery\Loopback::handle() (concept section 5).
+		$route->post('/deliveries/run', '\StreameryForms\Delivery\Loopback@handle', Route::ALLOW_PUBLIC);
+
 		// Populated select options (public fallback when render-time filter did not run).
 		$route->get('/select/populated-options', '\StreameryForms\Controllers\Select\Actions@get_populated_options', Route::ALLOW_PUBLIC);
 
@@ -104,6 +117,10 @@ Route::prefix(
 		$route->post('/settings/captcha', '\StreameryForms\Controllers\Settings\Actions@save_captcha_settings', $manage_settings);
 		$route->get('/settings/debug', '\StreameryForms\Controllers\Settings\Actions@get_debug_status', $manage_settings);
 		$route->post('/settings/debug', '\StreameryForms\Controllers\Settings\Actions@update_debug_status', $manage_settings);
+		$route->get('/settings/delivery-mode', '\StreameryForms\Controllers\Settings\Actions@get_delivery_mode', $manage_settings);
+		$route->post('/settings/delivery-mode', '\StreameryForms\Controllers\Settings\Actions@update_delivery_mode', $manage_settings);
+		$route->get('/settings/delivery-details', '\StreameryForms\Controllers\Settings\Actions@get_delivery_details', $manage_settings);
+		$route->post('/settings/delivery-details', '\StreameryForms\Controllers\Settings\Actions@update_delivery_details', $manage_settings);
 		$route->get('/settings/skip-first-steps', '\StreameryForms\Controllers\Settings\Actions@get_skip_first_steps', $manage_settings);
 		$route->post('/settings/skip-first-steps', '\StreameryForms\Controllers\Settings\Actions@update_skip_first_steps', $manage_settings);
 		$route->get('/settings/charts-visible', '\StreameryForms\Controllers\Settings\Actions@get_charts_visible', $manage_settings);
@@ -113,6 +130,14 @@ Route::prefix(
 		$route->post('/settings/admin-bar', '\StreameryForms\Controllers\Settings\Actions@update_admin_bar_enabled', $manage_settings);
 		$route->get('/settings/delete-data-on-uninstall', '\StreameryForms\Controllers\Settings\Actions@get_delete_data_on_uninstall', $manage_settings);
 		$route->post('/settings/delete-data-on-uninstall', '\StreameryForms\Controllers\Settings\Actions@update_delete_data_on_uninstall', $manage_settings);
+
+		// System status (checks, safe mode) -- see SystemStatus\Monitor.
+		$route->get('/system-status', '\StreameryForms\Controllers\SystemStatus\Actions@get', $manage_settings);
+		$route->post('/system-status/refresh', '\StreameryForms\Controllers\SystemStatus\Actions@refresh', $manage_settings);
+		$route->get('/system-status/broken-feeds', '\StreameryForms\Controllers\SystemStatus\Actions@broken_feeds', $manage_settings);
+		$route->post('/system-status/migrate', '\StreameryForms\Controllers\SystemStatus\Actions@migrate', $manage_settings);
+		$route->post('/system-status/test-mail', '\StreameryForms\Controllers\SystemStatus\Actions@test_mail', $manage_settings);
+		$route->post('/system-status/notifications', '\StreameryForms\Controllers\SystemStatus\Actions@update_notifications', $manage_settings);
 
 		// Email Logs routes (recipient/subject of every submission -- settings only).
 		$route->get('/email-logs/get', '\StreameryForms\Controllers\EmailLogs\Actions@get_email_logs', $manage_settings);

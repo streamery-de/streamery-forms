@@ -4,9 +4,12 @@ import { __ } from "@/lib/i18n";
 import { useState, useEffect } from "react"
 
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/use-toast"
 import { apiGet, apiPost } from "@/lib/api"
+
+type DeliveryMode = "auto" | "background" | "sync"
 
 export function GeneralForm() {
   const [debugEnabled, setDebugEnabled] = useState(false)
@@ -17,10 +20,96 @@ export function GeneralForm() {
   const [adminBarLoading, setAdminBarLoading] = useState(true)
   const [adminBarSaving, setAdminBarSaving] = useState(false)
 
+  const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>("auto")
+  const [deliveryEffective, setDeliveryEffective] = useState<"background" | "sync">("background")
+  const [deliveryLoading, setDeliveryLoading] = useState(true)
+  const [deliverySaving, setDeliverySaving] = useState(false)
+
+  const [detailDays, setDetailDays] = useState("30")
+  const [detailLoading, setDetailLoading] = useState(true)
+  const [detailSaving, setDetailSaving] = useState(false)
+
   useEffect(() => {
+    loadDetailDays()
     loadDebugStatus()
     loadAdminBarStatus()
+    loadDeliveryMode()
   }, [])
+
+  const loadDeliveryMode = async () => {
+    try {
+      setDeliveryLoading(true)
+      const response = await apiGet<{ mode: DeliveryMode; effective: "background" | "sync" }>("/settings/delivery-mode")
+      if (response.mode) {
+        setDeliveryMode(response.mode)
+        setDeliveryEffective(response.effective)
+      }
+    } catch (err: any) {
+      console.error("Failed to load delivery mode:", err)
+    } finally {
+      setDeliveryLoading(false)
+    }
+  }
+
+  const handleDeliveryModeChange = async (mode: string) => {
+    try {
+      setDeliverySaving(true)
+      const response = await apiPost<{ mode: DeliveryMode; effective: "background" | "sync"; message: string }>(
+        "/settings/delivery-mode",
+        { mode }
+      )
+      setDeliveryMode(response.mode)
+      setDeliveryEffective(response.effective)
+      toast({
+        title: __("settingsSaved"),
+        description: response.message || __("deliveryModeSaved"),
+      })
+    } catch (err: any) {
+      toast({
+        title: __("error"),
+        description: err.message || __("errorOccurred"),
+        variant: "destructive",
+      })
+    } finally {
+      setDeliverySaving(false)
+    }
+  }
+
+  const loadDetailDays = async () => {
+    try {
+      setDetailLoading(true)
+      const response = await apiGet<{ days: number }>("/settings/delivery-details")
+      if (response.days !== undefined) {
+        setDetailDays(String(response.days))
+      }
+    } catch (err: any) {
+      console.error("Failed to load delivery detail retention:", err)
+    } finally {
+      setDetailLoading(false)
+    }
+  }
+
+  const handleDetailDaysChange = async (days: string) => {
+    try {
+      setDetailSaving(true)
+      const response = await apiPost<{ days: number; message: string }>("/settings/delivery-details", {
+        days: Number(days),
+      })
+      setDetailDays(String(response.days))
+      toast({
+        title: __("settingsSaved"),
+        description: response.message || __("deliveryDetailsSaved"),
+      })
+    } catch (err: any) {
+      toast({
+        title: __("error"),
+        description: err.message || __("errorOccurred"),
+        variant: "destructive",
+      })
+    } finally {
+      setDetailSaving(false)
+    }
+  }
 
   const loadDebugStatus = async () => {
     try {
@@ -96,6 +185,60 @@ export function GeneralForm() {
 
   return (
     <div className="space-y-8">
+      <div className="flex flex-row items-center justify-between gap-4 rounded-lg border p-4">
+        <div className="space-y-0.5">
+          <Label className="text-base" htmlFor="delivery-mode">{__('deliveryMode')}</Label>
+          <p className="text-[0.8rem] text-muted-foreground">
+            {__('deliveryModeDescription')}
+          </p>
+          {deliveryMode === "auto" && !deliveryLoading && (
+            <p className="text-[0.8rem] text-muted-foreground">
+              {deliveryEffective === "sync" ? __('deliveryModeAutoSync') : __('deliveryModeAutoBackground')}
+            </p>
+          )}
+        </div>
+        <Select
+          value={deliveryMode}
+          onValueChange={handleDeliveryModeChange}
+          disabled={deliveryLoading || deliverySaving}
+        >
+          <SelectTrigger id="delivery-mode" className="w-56 shrink-0">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="auto">{__('deliveryModeAuto')}</SelectItem>
+            <SelectItem value="background">{__('deliveryModeBackground')}</SelectItem>
+            <SelectItem value="sync">{__('deliveryModeSync')}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-row items-center justify-between gap-4 rounded-lg border p-4">
+        <div className="space-y-0.5">
+          <Label className="text-base" htmlFor="delivery-details">{__('deliveryDetails')}</Label>
+          <p className="text-[0.8rem] text-muted-foreground">
+            {__('deliveryDetailsDescription')}
+          </p>
+        </div>
+        <Select
+          value={detailDays}
+          onValueChange={handleDetailDaysChange}
+          disabled={detailLoading || detailSaving}
+        >
+          <SelectTrigger id="delivery-details" className="w-56 shrink-0">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="0">{__('deliveryDetailsNone')}</SelectItem>
+            {["7", "30", "90"].map((days) => (
+              <SelectItem key={days} value={days}>
+                {__('deliveryDetailsDays').replace("%s", days)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
       <div className="flex flex-row items-center justify-between rounded-lg border p-4">
         <div className="space-y-0.5">
           <Label className="text-base">{__('debugMode')}</Label>

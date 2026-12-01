@@ -1,6 +1,6 @@
 import { MailComp } from "@/components/inbox/mail"
 import { StatusCount, useEntries, useEntryLabels, useFormIdentifiers, useStatuses, useBulkEntryOperations, useMarkEntryRead, useDeleteEntry, useUpdateEntry, useMailboxes } from "@/hooks";
-import { Inbox, ArchiveX, Trash2, Archive } from "lucide-react";
+import { Inbox, ArchiveX, Trash2, Archive, AlertTriangle } from "lucide-react";
 import { apiPost } from "@/lib/api";
 import { useStore } from "@nanostores/react";
 import { $inboxFilters, setInboxFilters } from "./stores";
@@ -21,7 +21,7 @@ const sidebarCount = (n: number) => (n > 0 ? n.toString() : undefined);
 export default function MailPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filter = useStore($inboxFilters);
-  const { entries, loading: entriesLoading, refetch: refetchEntries } = useEntries();
+  const { entries, loading: entriesLoading, deliveryFailedCount, refetch: refetchEntries } = useEntries();
   const { mailboxes } = useMailboxes();
 
   // Sync URL ?mailbox= id with store on load and when URL changes (runs first)
@@ -38,21 +38,34 @@ export default function MailPage() {
     }
   }, [searchParams]);
 
+  // "?delivery=failed" opens the failed deliveries, e.g. from a notification.
+  useEffect(() => {
+    if (searchParams.get("delivery") === "failed" && !$inboxFilters.get().delivery_failed) {
+      setInboxFilters({ delivery_failed: true, folder_id: null });
+    }
+  }, [searchParams]);
+
   // Keep URL in sync when mailbox is changed in the UI (e.g. account switcher).
   // Read mailbox_id from store so we don't overwrite URL on reload (first effect
   // updates store from URL; we must use store value here, not stale filter from closure).
   useEffect(() => {
     const wanted = $inboxFilters.get().mailbox_id.toString();
     const existing = searchParams.get("mailbox");
-    if (existing === wanted) return;
+    const wantedDelivery = $inboxFilters.get().delivery_failed ? "failed" : null;
+    if (existing === wanted && searchParams.get("delivery") === wantedDelivery) return;
     const next = new URLSearchParams(searchParams);
+    if (wantedDelivery) {
+      next.set("delivery", wantedDelivery);
+    } else {
+      next.delete("delivery");
+    }
     if (Number(wanted) > 0) {
       next.set("mailbox", wanted);
     } else {
       next.delete("mailbox");
     }
     setSearchParams(next, { replace: true });
-  }, [filter.mailbox_id, searchParams]);
+  }, [filter.mailbox_id, filter.delivery_failed, searchParams]);
   const { formIdentifiers, refetch: refetchFormIdentifiers } = useFormIdentifiers();
   const {statuses, refetch: refetchStatuses} = useStatuses(); 
   const { labels, refetch: refetchLabels } = useEntryLabels();
@@ -135,8 +148,16 @@ export default function MailPage() {
     }
   }) || [];
 
+  // The URL effect above removes "?delivery=failed" once the store changes.
+  const leaveDeliveryFailed = () => {
+    if (!$inboxFilters.get().delivery_failed) return;
+    setInboxFilters({ delivery_failed: false });
+  }
+
   const setStatus = (nextStatus: string) => {
-    if(filter.status === nextStatus) {
+    const wasDeliveryFailed = filter.delivery_failed;
+    leaveDeliveryFailed();
+    if(!wasDeliveryFailed && filter.status === nextStatus) {
       setInboxFilters({ status: 'inbox', folder_id: null });
     } else {
       setInboxFilters({ status: nextStatus, folder_id: null });
@@ -182,8 +203,9 @@ export default function MailPage() {
       title: __('inbox'),
       label: sidebarCount(getStatusCount(statuses, 'inbox')),
       icon: Inbox,
-      variant: filter.status === 'inbox' && filter.folder_id == null ? "default" : "ghost",
+      variant: !filter.delivery_failed && filter.status === 'inbox' && filter.folder_id == null ? "default" : "ghost",
       onClick: () => {
+        leaveDeliveryFailed();
         setInboxFilters({ labels: [], is_read: undefined, status: 'inbox', folder_id: null });
       },
       onDrop: (entryId) => handleDropOnStatus(entryId, 'inbox'),
@@ -194,7 +216,7 @@ export default function MailPage() {
       title: __('junk'),
       label: sidebarCount(getStatusCount(statuses, 'junk')),
       icon: ArchiveX,
-      variant: filter.status === 'junk' && filter.folder_id == null ? "default" : "ghost",
+      variant: !filter.delivery_failed && filter.status === 'junk' && filter.folder_id == null ? "default" : "ghost",
       onClick: () => {
         setStatus('junk');
       },
@@ -206,7 +228,7 @@ export default function MailPage() {
       title: __('archive'),
       label: sidebarCount(getStatusCount(statuses, 'archive')),
       icon: Archive,
-      variant: filter.status === 'archive' && filter.folder_id == null ? "default" : "ghost",
+      variant: !filter.delivery_failed && filter.status === 'archive' && filter.folder_id == null ? "default" : "ghost",
       onClick: () => {
         setStatus('archive');
       },
@@ -218,13 +240,26 @@ export default function MailPage() {
       title: __('trash'),
       label: sidebarCount(getStatusCount(statuses, 'trash')),
       icon: Trash2,
-      variant: filter.status === 'trash' && filter.folder_id == null ? "default" : "ghost",
+      variant: !filter.delivery_failed && filter.status === 'trash' && filter.folder_id == null ? "default" : "ghost",
       onClick: () => {
         setStatus('trash');
       },
       onDrop: (entryId) => handleDropOnStatus(entryId, 'trash'),
       dropType: 'status',
       dropValue: 'trash',
+    },
+    {
+      title: __('deliveryFailedFilter'),
+      label: sidebarCount(deliveryFailedCount),
+      icon: AlertTriangle,
+      variant: filter.delivery_failed ? "default" : "ghost",
+      onClick: () => {
+        if (filter.delivery_failed) {
+          leaveDeliveryFailed();
+        } else {
+          setInboxFilters({ delivery_failed: true, folder_id: null, form_identifier: '', labels: [], is_read: undefined });
+        }
+      },
     },
   ]
 
@@ -257,7 +292,10 @@ export default function MailPage() {
           labelNavLinks={labelNavLinks}
           foldersTree={foldersTree}
           activeFolderId={filter.folder_id}
-          onSelectFolder={(folderId) => setInboxFilters({ folder_id: folderId })}
+          onSelectFolder={(folderId) => {
+            leaveDeliveryFailed();
+            setInboxFilters({ folder_id: folderId });
+          }}
           onCreateFolder={async (params) => {
             try {
               const folder = await createFolder(params);
