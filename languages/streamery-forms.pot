@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Streamery Forms 1.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/async-p5-c432f9\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/async-final-review\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T08:47:28+00:00\n"
+"POT-Creation-Date: 2026-12-01T08:54:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: streamery-forms\n"
@@ -1068,7 +1068,7 @@ msgstr ""
 #: includes/Assets/Strings.php:291
 #: includes/Assets/Strings.php:668
 #: includes/Providers/AbstractProvider.php:496
-#: includes/Providers/Webhook.php:714
+#: includes/Providers/Webhook.php:736
 msgid "Value"
 msgstr ""
 
@@ -3323,7 +3323,6 @@ msgid "Request"
 msgstr ""
 
 #: includes/Assets/Strings.php:937
-#: includes/Core/Privacy.php:176
 msgid "Response"
 msgstr ""
 
@@ -4059,7 +4058,7 @@ msgstr ""
 
 #. translators: %s: provider slug.
 #: includes/Controllers/Submissions/Handler.php:115
-#: includes/Delivery/Worker.php:448
+#: includes/Delivery/Worker.php:449
 msgid "Provider \"%s\" not found."
 msgstr ""
 
@@ -4180,21 +4179,22 @@ msgstr ""
 msgid "Page URL"
 msgstr ""
 
-#: includes/Core/Privacy.php:175
-msgid "Sent data"
-msgstr ""
-
-#. translators: 1: "Sent data" or "Response", 2: attempt number.
-#: includes/Core/Privacy.php:183
+#. translators: 1: "Sent data", 2: attempt number.
+#: includes/Core/Privacy.php:181
 msgid "%1$s (attempt %2$d)"
 msgstr ""
 
-#: includes/Core/Privacy.php:192
+#. translators: 1: "Sent data", 2: attempt number.
+#: includes/Core/Privacy.php:181
+msgid "Sent data"
+msgstr ""
+
+#: includes/Core/Privacy.php:189
 msgid "Form submission deliveries"
 msgstr ""
 
 #. translators: %d: submission ID that could not be deleted.
-#: includes/Core/Privacy.php:224
+#: includes/Core/Privacy.php:221
 msgid "Could not delete form submission %d."
 msgstr ""
 
@@ -4236,12 +4236,12 @@ msgstr ""
 msgid "You receive this e-mail at most once per hour and feed. You can switch it off under Settings → System status."
 msgstr ""
 
-#: includes/Delivery/HttpClassifier.php:54
+#: includes/Delivery/HttpClassifier.php:55
 msgid "No HTTP status received."
 msgstr ""
 
 #. translators: %d: HTTP status code returned by the receiving endpoint.
-#: includes/Delivery/HttpClassifier.php:64
+#: includes/Delivery/HttpClassifier.php:65
 msgid "Endpoint returned HTTP %d."
 msgstr ""
 
@@ -4249,7 +4249,7 @@ msgstr ""
 msgid "Request refused."
 msgstr ""
 
-#: includes/Delivery/Worker.php:326
+#: includes/Delivery/Worker.php:327
 msgid "The attempt did not finish within 10 minutes."
 msgstr ""
 
@@ -4313,131 +4313,135 @@ msgstr ""
 msgid "Template name (internal use)."
 msgstr ""
 
-#: includes/Providers/Webhook.php:57
+#: includes/Providers/Webhook.php:64
 msgid "Webhook"
 msgstr ""
 
-#: includes/Providers/Webhook.php:257
+#: includes/Providers/Webhook.php:274
 msgid "No webhook URL configured."
 msgstr ""
 
-#: includes/Providers/Webhook.php:262
+#: includes/Providers/Webhook.php:279
 msgid "Webhook URL is not a valid absolute URL."
 msgstr ""
 
-#: includes/Providers/Webhook.php:266
+#: includes/Providers/Webhook.php:283
 msgid "Webhook URL must use http or https."
 msgstr ""
 
-#: includes/Providers/Webhook.php:282
+#: includes/Providers/Webhook.php:300
+msgid "The host name of the webhook URL could not be resolved."
+msgstr ""
+
+#: includes/Providers/Webhook.php:303
 msgid "Webhook URL points at a private or local address, which is not allowed."
 msgstr ""
 
-#: includes/Providers/Webhook.php:605
+#: includes/Providers/Webhook.php:627
 msgid "Endpoint URL"
 msgstr ""
 
-#: includes/Providers/Webhook.php:609
+#: includes/Providers/Webhook.php:631
 msgid "The https URL that submissions are sent to. Private and local addresses are blocked."
 msgstr ""
 
-#: includes/Providers/Webhook.php:614
+#: includes/Providers/Webhook.php:636
 msgid "HTTP Method"
 msgstr ""
 
-#: includes/Providers/Webhook.php:626
+#: includes/Providers/Webhook.php:648
 msgid "Content Type"
 msgstr ""
 
-#: includes/Providers/Webhook.php:637
+#: includes/Providers/Webhook.php:659
 msgid "Authentication"
 msgstr ""
 
-#: includes/Providers/Webhook.php:642
+#: includes/Providers/Webhook.php:664
 msgid "None"
 msgstr ""
 
-#: includes/Providers/Webhook.php:643
+#: includes/Providers/Webhook.php:665
 msgid "Bearer token"
 msgstr ""
 
-#: includes/Providers/Webhook.php:644
+#: includes/Providers/Webhook.php:666
 msgid "API key header"
 msgstr ""
 
-#: includes/Providers/Webhook.php:645
+#: includes/Providers/Webhook.php:667
 msgid "Basic auth"
 msgstr ""
 
-#: includes/Providers/Webhook.php:650
+#: includes/Providers/Webhook.php:672
 msgid "Bearer Token"
 msgstr ""
 
-#: includes/Providers/Webhook.php:655
+#: includes/Providers/Webhook.php:677
 msgid "Sent as an Authorization: Bearer header."
 msgstr ""
 
-#: includes/Providers/Webhook.php:659
+#: includes/Providers/Webhook.php:681
 msgid "API Key Header Name"
 msgstr ""
 
-#: includes/Providers/Webhook.php:663
+#: includes/Providers/Webhook.php:685
 msgid "Letters, digits and hyphens only."
 msgstr ""
 
-#: includes/Providers/Webhook.php:667
+#: includes/Providers/Webhook.php:689
 msgid "API Key"
 msgstr ""
 
-#: includes/Providers/Webhook.php:675
+#: includes/Providers/Webhook.php:697
 msgid "Basic Auth Username"
 msgstr ""
 
-#: includes/Providers/Webhook.php:682
+#: includes/Providers/Webhook.php:704
 msgid "Basic Auth Password"
 msgstr ""
 
-#: includes/Providers/Webhook.php:690
+#: includes/Providers/Webhook.php:712
 msgid "Sign payload (HMAC)"
 msgstr ""
 
-#: includes/Providers/Webhook.php:694
+#: includes/Providers/Webhook.php:716
 msgid "Adds X-Streamery-Forms-Timestamp and X-Streamery-Forms-Signature headers so the receiver can verify the payload."
 msgstr ""
 
-#: includes/Providers/Webhook.php:698
+#: includes/Providers/Webhook.php:720
 msgid "Signing Secret"
 msgstr ""
 
-#: includes/Providers/Webhook.php:703
+#: includes/Providers/Webhook.php:725
 msgid "Used for the HMAC signature: sha256 over \"<timestamp>.<body>\"."
 msgstr ""
 
-#: includes/Providers/Webhook.php:707
+#: includes/Providers/Webhook.php:729
 msgid "Custom Headers"
 msgstr ""
 
-#: includes/Providers/Webhook.php:711
+#: includes/Providers/Webhook.php:733
 msgid "Additional headers sent with every request."
 msgstr ""
 
-#: includes/Providers/Webhook.php:713
+#: includes/Providers/Webhook.php:735
 msgid "Header"
 msgstr ""
 
-#: includes/Providers/Webhook.php:719
+#: includes/Providers/Webhook.php:741
 msgid "Timeout (seconds)"
 msgstr ""
 
-#: includes/Providers/Webhook.php:723
+#: includes/Providers/Webhook.php:745
 msgid "Maximum 15 seconds."
 msgstr ""
 
-#: includes/Providers/Webhook.php:727
+#: includes/Providers/Webhook.php:749
 msgid "Field Mapping"
 msgstr ""
 
-#: includes/Providers/Webhook.php:731
+#: includes/Providers/Webhook.php:753
 msgid "Map form fields to payload keys. Dot paths create nested objects (e.g. contact.email). Leave empty to send all fields unchanged."
 msgstr ""
 

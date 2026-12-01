@@ -5058,3 +5058,7 @@ msgstr "Sie haben keine Berechtigung dazu."
 #: includes/SystemStatus/Notices.php:273
 msgid "System status: problems found"
 msgstr "Systemstatus: Probleme gefunden"
+
+#: includes/Providers/Webhook.php
+msgid "The host name of the webhook URL could not be resolved."
+msgstr "Der Hostname der Webhook-URL konnte nicht aufgelöst werden."

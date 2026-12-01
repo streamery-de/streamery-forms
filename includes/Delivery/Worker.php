@@ -233,6 +233,7 @@ final class Worker {
 
 		$this->record_attempt( $delivery_id, $state['attempts'], $dispatch, $lock, $duration_ms, $result );
 		$this->apply_result( $delivery_id, $state['attempts'], $state['max_attempts'], $lock, $result, $ctx );
+		$this->drop_traces_if_erased( $delivery_id );
 
 		return $result;
 	}
@@ -664,6 +665,24 @@ final class Worker {
 				'response'    => $keep_details ? self::storable( $result->get_response() ) : array(),
 			)
 		);
+	}
+
+	/**
+	 * The entry may have been erased while the delivery ran: the attempt (and
+	 * mail log) written afterwards must not outlive it.
+	 *
+	 * @param int $delivery_id Delivery ID.
+	 * @return void
+	 */
+	private function drop_traces_if_erased( int $delivery_id ): void {
+		try {
+			if ( ! Deliveries::find( $delivery_id ) ) {
+				Cleanup::delete_traces( $delivery_id );
+			}
+		} catch ( \Throwable $e ) {
+			// The daily orphan cleanup removes them later.
+			self::log( 'Could not clean up after delivery ' . $delivery_id . ': ' . $e->getMessage() );
+		}
 	}
 
 	/**

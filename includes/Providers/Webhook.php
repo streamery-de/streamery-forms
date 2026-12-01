@@ -27,6 +27,13 @@ defined('ABSPATH') || exit;
 class Webhook extends AbstractProvider
 {
     /**
+     * Set by validate_url() when the host name did not resolve.
+     *
+     * @var bool
+     */
+    private $host_unresolved = false;
+
+    /**
      * Hard ceiling on the request timeout, so a misconfigured endpoint can't
      * hold a visitor's submission request open indefinitely.
      */
@@ -129,6 +136,14 @@ class Webhook extends AbstractProvider
         $url     = isset($settings['url']) ? trim((string) $settings['url']) : '';
 
         $url_error = $this->validate_url($url);
+        if (null !== $url_error && $this->host_unresolved) {
+            // The resolver may only be down for a moment.
+            return DeliveryResult::retry(
+                'dns_error',
+                $url_error,
+                array('url' => Redactor::url($url, $secrets))
+            );
+        }
         if (null !== $url_error) {
             return DeliveryResult::fail(
                 'invalid_url',
@@ -253,6 +268,8 @@ class Webhook extends AbstractProvider
      */
     private function validate_url(string $url): ?string
     {
+        $this->host_unresolved = false;
+
         if ('' === $url) {
             return __('No webhook URL configured.', 'streamery-forms');
         }
@@ -279,6 +296,10 @@ class Webhook extends AbstractProvider
         }
 
         if ($this->is_private_host($parts['host'])) {
+            if ($this->host_unresolved) {
+                return __('The host name of the webhook URL could not be resolved.', 'streamery-forms');
+            }
+
             return __('Webhook URL points at a private or local address, which is not allowed.', 'streamery-forms');
         }
 
@@ -307,6 +328,7 @@ class Webhook extends AbstractProvider
                 $ips = $resolved;
             } else {
                 // Can't resolve -- treat as unsafe rather than firing blind.
+                $this->host_unresolved = true;
                 return true;
             }
         }

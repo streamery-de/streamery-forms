@@ -48,6 +48,8 @@ final class Redactor {
 	/**
 	 * Header names that carry credentials.
 	 */
+	private const SENSITIVE_QUERY_PATTERN = '/(token|secret|signature|passw|auth|api[-_]?key|access[-_]?key|session|^key$|^sig$|^pwd$)/i';
+
 	private const SENSITIVE_HEADER_PATTERN = '/(authorization|auth|token|secret|signature|password|passwd|api[-_]?key|cookie|session)/i';
 
 	/**
@@ -159,7 +161,26 @@ final class Redactor {
 			$url
 		);
 
-		return self::text( $url, $secrets );
+		return self::text( self::query_values( $url ), $secrets );
+	}
+
+	/**
+	 * Masks the values of query parameters that look like credentials
+	 * (?api_key=..., &token=...). Also works on URLs inside a longer text.
+	 *
+	 * @param string $text URL or text.
+	 * @return string
+	 */
+	private static function query_values( string $text ): string {
+		return (string) preg_replace_callback(
+			'/([?&])([^=&#?\s"\']+)=([^&#\s"\'<>]+)/',
+			function ( $matches ) {
+				return 1 === preg_match( self::SENSITIVE_QUERY_PATTERN, rawurldecode( $matches[2] ) )
+					? $matches[1] . $matches[2] . '=' . self::MASK
+					: $matches[0];
+			},
+			$text
+		);
 	}
 
 	/**
