@@ -17,7 +17,7 @@ import {
   ContextMenuSubTrigger,
 } from "@/components/ui/context-menu"
 
-import { Loader2, Inbox, ArchiveX, Archive, Trash2, Folder } from "lucide-react"
+import { AlertTriangle, Loader2, Inbox, ArchiveX, Archive, Trash2, Folder } from "lucide-react"
 import { useMail } from "@/admin/pages/inbox/use-mail"
 import { Mail as MailType } from "@/components/inbox/mail-display"
 import { __ } from "@/lib/i18n"
@@ -218,6 +218,12 @@ const MailItem = ({ item, mail, isSelected, isChecked, onSelect, setMail, onDrag
         <div className="flex items-center">
           <div className="flex items-center gap-2">
             <div className="font-semibold">{item.name}</div>
+            {(item.entry?.failed_deliveries ?? 0) > 0 && (
+              <span title={__('deliveryFailedWarning')}>
+                <AlertTriangle className="h-4 w-4 text-red-600" aria-hidden="true" />
+                <span className="sr-only">{__('deliveryFailedWarning')}</span>
+              </span>
+            )}
             {!item.read && (
               <span className="flex h-2 w-2 rounded-full bg-blue-600" />
             )}

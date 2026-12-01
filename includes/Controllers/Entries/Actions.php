@@ -11,6 +11,8 @@
 
 namespace StreameryForms\Controllers\Entries;
 
+use StreameryForms\Delivery\Overview;
+use StreameryForms\Models\Deliveries;
 use StreameryForms\Models\Entries;
 use StreameryForms\Models\InboxFolder;
 
@@ -72,8 +74,23 @@ class Actions
 		try {
 			$query = Entries::query();
 
+			// "Delivery failed" is a view of its own: every entry outside the
+			// trash with a failed delivery, whatever its mailbox, status or
+			// folder -- the same set the counter at the admin menu counts.
+			$delivery_failed = filter_var($request->get_param('delivery_failed'), FILTER_VALIDATE_BOOLEAN);
+			if ($delivery_failed) {
+				$query->whereIn('id', function ($q) {
+					$q->select('entry_id')
+						->from((new Deliveries())->getTable())
+						->where('status', Deliveries::STATUS_FAILED);
+				});
+				$query->where(function ($q) {
+					$q->whereNull('status')->orWhere('status', '!=', 'trash');
+				});
+			}
+
 			// Filter by mailbox_id.
-			if ($request->get_param('mailbox_id')) {
+			if (!$delivery_failed && $request->get_param('mailbox_id')) {
 				$mailbox_id = absint($request->get_param('mailbox_id'));
 				if ($mailbox_id > 0) {
 					$query->where('mailbox_id', $mailbox_id);
@@ -99,7 +116,9 @@ class Actions
 			}
 
 			// Filter by folder_id: when viewing a user folder, show only its entries; when viewing system folders (Inbox/Junk/Archive/Trash), show only entries not in any user folder.
-			if ($request->has_param('folder_id')) {
+			if ($delivery_failed) {
+				// No folder restriction in this view.
+			} elseif ($request->has_param('folder_id')) {
 				$folder_id = absint($request->get_param('folder_id'));
 				if ($folder_id > 0) {
 					$query->where('folder_id', $folder_id);
@@ -112,7 +131,7 @@ class Actions
 			}
 
 			// Filter by status (ignored when folder_id is set).
-			if (!$request->has_param('folder_id') || absint($request->get_param('folder_id')) <= 0) {
+			if (!$delivery_failed && (!$request->has_param('folder_id') || absint($request->get_param('folder_id')) <= 0)) {
 				if ($request->get_param('status')) {
 					$status = sanitize_text_field($request->get_param('status'));
 					if (!empty($status)) {
@@ -158,12 +177,19 @@ class Actions
 				->with('labels')
 				->get();
 
+			// Warning symbol in the list.
+			$failed = Overview::failed_per_entry($entries->pluck('id')->all());
+			foreach ($entries as $entry) {
+				$entry->setAttribute('failed_deliveries', $failed[(int) $entry->id] ?? 0);
+			}
+
 			return array(
 				'success' => true,
 				'data'    => $entries,
 				'total'   => $total,
 				'page'    => $page,
 				'per_page' => $per_page,
+				'delivery_failed_count' => Overview::failed_entry_count(),
 			);
 		} catch (\Exception $e) {
 			return new \WP_Error(

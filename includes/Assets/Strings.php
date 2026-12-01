@@ -888,6 +888,46 @@ class Strings
 			'sponsorOnGithub' => __('Sponsor on GitHub', 'streamery-forms'),
 			'leaveReview' => __('Leave a review', 'streamery-forms'),
 			'dismissSupport' => __('Don\'t show again', 'streamery-forms'),
+
+			// Deliveries (inbox and provider settings)
+			'deliveries' => __('Deliveries', 'streamery-forms'),
+			'deliveryFailedFilter' => __('Delivery failed', 'streamery-forms'),
+			'deliveryFailedWarning' => __('A delivery of this entry failed', 'streamery-forms'),
+			'deliveryStatusPending' => __('Pending', 'streamery-forms'),
+			'deliveryStatusRunning' => __('Sending', 'streamery-forms'),
+			'deliveryStatusSuccess' => __('Delivered', 'streamery-forms'),
+			'deliveryStatusFailed' => __('Failed', 'streamery-forms'),
+			'deliveryStatusSkipped' => __('Skipped', 'streamery-forms'),
+			'deliveryStatusCancelled' => __('Cancelled', 'streamery-forms'),
+			'deliverySkippedCondition' => __('Condition not met', 'streamery-forms'),
+			'deliveryCancelledFeedDeleted' => __('The feed was deleted', 'streamery-forms'),
+			'deliveryCancelledFeedInactive' => __('The feed is inactive', 'streamery-forms'),
+			'deliveryCancelledEntryDeleted' => __('The entry was deleted', 'streamery-forms'),
+			/* translators: placeholders are filled in by the admin app. */
+			'deliveryAttemptsCount' => __('%1$s of %2$s attempts', 'streamery-forms'),
+			/* translators: placeholders are filled in by the admin app. */
+			'deliveryNextAttempt' => __('Next attempt %s', 'streamery-forms'),
+			/* translators: placeholders are filled in by the admin app. */
+			'deliveryAttemptNumber' => __('Attempt %s', 'streamery-forms'),
+			'deliveryNoAttempts' => __('No attempt yet.', 'streamery-forms'),
+			'deliveryRequest' => __('Request', 'streamery-forms'),
+			'deliveryResponse' => __('Response', 'streamery-forms'),
+			'deliveryDetailsRestricted' => __('Only administrators can see request and response.', 'streamery-forms'),
+			'deliveryRetry' => __('Send again', 'streamery-forms'),
+			'deliveryRetryAllFailed' => __('Send all failed again', 'streamery-forms'),
+			'deliveryRetrying' => __('Sending…', 'streamery-forms'),
+			'deliveryLoadError' => __('The deliveries could not be loaded.', 'streamery-forms'),
+			'deliveryRetryError' => __('Sending again failed.', 'streamery-forms'),
+			'deliveryDispatchInline' => __('after the response', 'streamery-forms'),
+			'deliveryDispatchLoopback' => __('in the background', 'streamery-forms'),
+			'deliveryDispatchQueue' => __('from the queue', 'streamery-forms'),
+			'deliveryDispatchSync' => __('during submission', 'streamery-forms'),
+			'deliveryDispatchManual' => __('manually', 'streamery-forms'),
+			/* translators: placeholders are filled in by the admin app. */
+			'providerLastDelivery' => __('Last delivery: %s', 'streamery-forms'),
+			'providerNoDelivery' => __('No delivery yet', 'streamery-forms'),
+			/* translators: placeholders are filled in by the admin app. */
+			'providerFailedLast7Days' => __('Failures in the last 7 days: %s', 'streamery-forms'),
 		);
 	}
 }
