@@ -102,3 +102,4 @@ register_activation_hook(__FILE__, array(\StreameryForms\Core\Install::get_insta
 
 // Clear our scheduled jobs on deactivation so they don't linger in wp_cron.
 register_deactivation_hook(__FILE__, array(\StreameryForms\Core\Retention::class, 'unschedule'));
+register_deactivation_hook(__FILE__, array(\StreameryForms\SystemStatus\Heartbeat::class, 'unschedule'));

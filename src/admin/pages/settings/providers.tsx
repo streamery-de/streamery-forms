@@ -351,6 +351,7 @@ export default function ProvidersPage() {
   const { updateProvider, loading: updating } = useUpdateProvider()
   const { deleteProvider, loading: deleting } = useDeleteProvider()
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [brokenFeedIds, setBrokenFeedIds] = useState<number[]>([])
   const [editingProvider, setEditingProvider] = useState<Provider | null>(null)
   const [selectedProviderType, setSelectedProviderType] = useState<string>('')
   const [settings, setSettings] = useState<Record<string, any>>({})
@@ -382,6 +383,12 @@ export default function ProvidersPage() {
   }
 
   // When provider type is selected, initialize settings with default values (only for new providers)
+  useEffect(() => {
+    apiGet<{ feed_ids: number[] }>('/system-status/broken-feeds')
+      .then((response) => setBrokenFeedIds(response.feed_ids || []))
+      .catch(() => setBrokenFeedIds([]))
+  }, [])
+
   useEffect(() => {
     // Only set defaults when creating a new provider, not when editing
     if (selectedProviderType && !editingProvider) {
@@ -752,6 +759,11 @@ export default function ProvidersPage() {
                         </span>
                       )}
                     </CardTitle>
+                    {brokenFeedIds.includes(Number(provider.id)) && (
+                      <p className="text-sm font-medium text-red-600" role="status">
+                        {__('feedSeemsBroken')}
+                      </p>
+                    )}
                     <CardDescription>
                       {__('type')} {provider.provider_type}
                       {provider.form_identifier && ` • ${__('form')} ${provider.form_identifier}`}

@@ -31,6 +31,11 @@ $streamery_forms_options = array(
 	'streamery_forms_admin_bar_enabled',
 	'streamery_forms_skin',
 	'streamery_forms_db_version',
+	'streamery_forms_system_status',
+	'streamery_forms_system_report',
+	'streamery_forms_heartbeat',
+	'streamery_forms_sweep_cursor',
+	'streamery_forms_failure_emails',
 	'streamery_forms_capabilities_version',
 	'streamery_forms_delete_data_on_uninstall',
 	// Removed in 1.0.0, cleaned up here for sites upgrading from an older build.
@@ -45,6 +50,7 @@ $streamery_forms_options = array(
 $streamery_forms_user_meta = array(
 	'streamery_forms_skip_first_steps',
 	'streamery_forms_charts_visible',
+	'streamery_forms_dismissed_notices',
 );
 
 $streamery_forms_delete_data = (bool) get_option('streamery_forms_delete_data_on_uninstall', false);
