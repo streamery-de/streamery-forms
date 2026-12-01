@@ -220,7 +220,7 @@ final class Monitor {
 		$test   = self::loopback_result();
 		$reason = FallbackRule::reason(
 			self::scheduler_available(),
-			FallbackRule::is_heartbeat_stale( $beat['last_run'], $beat['since'], $now ),
+			FallbackRule::is_queue_unproven( $beat['last_run'], $beat['since'], $now ),
 			$inline,
 			null === $test ? null : (bool) $test['ok']
 		);
@@ -292,7 +292,7 @@ final class Monitor {
 	private function needs_loopback_test( int $now ): bool {
 		$beat = Heartbeat::data();
 
-		if ( ! FallbackRule::is_heartbeat_stale( $beat['last_run'], $beat['since'], $now ) ) {
+		if ( ! FallbackRule::is_queue_unproven( $beat['last_run'], $beat['since'], $now ) ) {
 			return false;
 		}
 

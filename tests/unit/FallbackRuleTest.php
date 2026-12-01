@@ -40,6 +40,14 @@ class FallbackRuleTest extends TestCase
 		$this->assertSame($stale, FallbackRule::is_heartbeat_stale($last_run, $since, self::NOW));
 	}
 
+	public function test_queue_that_never_ran_is_unproven_without_grace_period()
+	{
+		$this->assertTrue(FallbackRule::is_queue_unproven(0, self::NOW - 60, self::NOW));
+		$this->assertTrue(FallbackRule::is_queue_unproven(0, 0, self::NOW));
+		$this->assertTrue(FallbackRule::is_queue_unproven(self::NOW - 1801, 0, self::NOW));
+		$this->assertFalse(FallbackRule::is_queue_unproven(self::NOW - 60, 0, self::NOW));
+	}
+
 	/**
 	 * @return array<string, array{bool, bool, ?bool, ?bool, string}>
 	 */

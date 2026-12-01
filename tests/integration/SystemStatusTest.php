@@ -137,15 +137,38 @@ class SystemStatusTest extends \WP_UnitTestCase
 		$this->assertSame(Dispatcher::MODE_SYNC, Dispatcher::effective_mode());
 	}
 
-	public function test_fresh_installation_has_a_grace_period()
+	public function test_queue_that_never_ran_without_any_instant_path_is_safe_mode_at_once()
 	{
 		$this->no_instant_path();
 		update_option(Heartbeat::OPTION, array('last_run' => 0, 'since' => time() - 600));
 
+		$this->assertSame(FallbackRule::REASON_NO_PATH, $this->monitor->evaluate());
+	}
+
+	public function test_queue_that_never_ran_is_fine_while_an_instant_path_works()
+	{
+		update_option(Heartbeat::OPTION, array('last_run' => 0, 'since' => time() - 600));
+
+		$this->set_stored_inline(true);
+		$this->store_loopback(false);
 		$this->assertSame('', $this->monitor->evaluate());
 
-		update_option(Heartbeat::OPTION, array('last_run' => 0, 'since' => time() - 2000));
-		$this->assertSame(FallbackRule::REASON_NO_PATH, $this->monitor->evaluate());
+		$this->set_stored_inline(false);
+		$this->store_loopback(true);
+		$this->assertSame('', $this->monitor->evaluate());
+
+		// Not tested yet: unknown does not trigger safe mode.
+		$this->set_stored_inline(false);
+		update_option(Dispatcher::STATUS_OPTION, array('inline' => false));
+		$this->assertSame('', $this->monitor->evaluate());
+	}
+
+	public function test_running_queue_gets_the_grace_period_of_30_minutes()
+	{
+		$this->no_instant_path();
+		$this->heartbeat_age(10 * MINUTE_IN_SECONDS);
+
+		$this->assertSame('', $this->monitor->evaluate());
 	}
 
 	public function test_explicit_delivery_mode_is_not_overridden_by_safe_mode()

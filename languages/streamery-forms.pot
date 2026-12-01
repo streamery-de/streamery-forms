@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Streamery Forms 1.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/async-final-review\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/async-fallback\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T08:54:36+00:00\n"
+"POT-Creation-Date: 2026-12-01T10:02:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: streamery-forms\n"
@@ -4802,7 +4802,7 @@ msgid "the Action Scheduler is not available"
 msgstr ""
 
 #: includes/SystemStatus/Notices.php:75
-msgid "the queue has not run for more than 30 minutes and neither sending after the response nor the loopback request works"
+msgid "the queue is not running (no run for more than 30 minutes, or none yet) and neither sending after the response nor the loopback request works"
 msgstr ""
 
 #. translators: %s: reason.

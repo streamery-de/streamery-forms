@@ -72,7 +72,7 @@ final class Notices {
 
 		$reason = FallbackRule::REASON_NO_SCHEDULER === ( Monitor::status()['safe_mode_reason'] ?? '' )
 			? __( 'the Action Scheduler is not available', 'streamery-forms' )
-			: __( 'the queue has not run for more than 30 minutes and neither sending after the response nor the loopback request works', 'streamery-forms' );
+			: __( 'the queue is not running (no run for more than 30 minutes, or none yet) and neither sending after the response nor the loopback request works', 'streamery-forms' );
 
 		return sprintf(
 			/* translators: %s: reason. */
