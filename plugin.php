@@ -12,6 +12,7 @@ use StreameryForms\Core\Smtp;
 use StreameryForms\Core\EmailLogger;
 use StreameryForms\Delivery\Worker;
 use StreameryForms\Delivery\FailureMailer;
+use StreameryForms\Delivery\Cleanup;
 use StreameryForms\SystemStatus\Heartbeat;
 use StreameryForms\SystemStatus\Monitor;
 use StreameryForms\SystemStatus\Notices;
@@ -114,6 +115,8 @@ final class StreameryForms
 
 		// Background delivery worker (Action Scheduler hook streamery_forms_deliver).
 		Worker::get_instance()->init();
+		// Expiry and orphan cleanup of the delivery records (daily).
+		Cleanup::get_instance()->init();
 
 		// System status: queue heartbeat, safe mode, failure mails.
 		Heartbeat::get_instance()->init();

@@ -196,27 +196,16 @@ class ProviderDeliverTest extends \WP_UnitTestCase
 		$this->assertSame('2026-01-15T10:00:00+00:00', $body['submitted_at']);
 	}
 
-	public function test_webhook_last_delivery_does_not_overwrite_a_feed_saved_meanwhile()
+	public function test_webhook_no_longer_writes_into_the_feed_settings()
 	{
+		$this->respond(200, '');
 		$id      = $this->webhook_delivery();
 		$feed_id = (int) Deliveries::find($id)->feed_id;
-
-		// The admin saves the feed while the request is on its way.
-		add_filter('pre_http_request', function () use ($feed_id) {
-			$feed             = Providers::find($feed_id);
-			$settings         = $feed->settings;
-			$settings['url']  = 'https://93.184.216.35/new';
-			$feed->settings   = $settings;
-			$feed->save();
-
-			return array('response' => array('code' => 200, 'message' => ''), 'headers' => array(), 'body' => '', 'cookies' => array());
-		});
+		$before  = Providers::find($feed_id)->settings;
 
 		Worker::get_instance()->process($id, 'queue');
 
-		$settings = Providers::find($feed_id)->settings;
-		$this->assertSame('https://93.184.216.35/new', $settings['url']);
-		$this->assertSame(200, $settings['last_delivery']['status']);
+		$this->assertSame($before, Providers::find($feed_id)->settings);
 	}
 
 	public function test_webhook_private_url_fails_without_a_request()

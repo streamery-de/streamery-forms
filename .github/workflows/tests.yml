@@ -78,11 +78,14 @@ jobs:
           vendor/bin/phpcs
           includes/Delivery
           includes/Controllers/Deliveries
+          includes/SystemStatus
+          includes/Controllers/SystemStatus
           includes/Models/Deliveries.php
           includes/Models/DeliveryAttempts.php
           database/Migrations/Deliveries.php
           database/Migrations/DeliveryAttempts.php
           database/Migrations/AddDeliveryIdToEmailLogs.php
+          database/Migrations/RemoveWebhookLastDelivery.php
 
   integration:
     name: Integration tests (wp-env)

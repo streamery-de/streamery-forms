@@ -14,7 +14,6 @@
 namespace StreameryForms\Providers;
 
 use StreameryForms\Core\Crypto;
-use StreameryForms\Core\Debug;
 use StreameryForms\Delivery\DeliveryContext;
 use StreameryForms\Delivery\DeliveryResult;
 use StreameryForms\Delivery\HttpClassifier;
@@ -80,20 +79,15 @@ class Webhook extends AbstractProvider
     public function deliver(DeliveryContext $ctx): DeliveryResult
     {
         return $this->with_submission_meta($ctx->get_meta(), function () use ($ctx) {
-            $settings = $this->settings_with_meta($ctx);
-            $result   = $this->send(
+            return $this->send(
                 $ctx->get_submission_data(),
-                $settings,
+                $this->settings_with_meta($ctx),
                 $ctx->get_form_identifier(),
                 array(
                     'X-Streamery-Delivery-Id' => (string) $ctx->get_delivery_id(),
                     'X-Streamery-Attempt'     => (string) $ctx->get_attempt(),
                 )
             );
-
-            $this->record_delivery($settings, $this->status_of($result), $result->is_success() ? '' : $result->get_message());
-
-            return $result;
         });
     }
 
@@ -116,8 +110,6 @@ class Webhook extends AbstractProvider
         if (! $result->is_success() && $result->is_retryable()) {
             $result = $this->send($submission_data, $provider_settings, $form_identifier);
         }
-
-        $this->record_delivery($provider_settings, $this->status_of($result), $result->is_success() ? '' : $result->get_message());
 
         return $result->is_success();
     }
@@ -250,20 +242,6 @@ class Webhook extends AbstractProvider
         }
 
         return $values;
-    }
-
-    /**
-     * HTTP status of a result (0 for transport errors), for the feed's
-     * last_delivery record.
-     *
-     * @param DeliveryResult $result Result.
-     * @return int
-     */
-    private function status_of(DeliveryResult $result): int
-    {
-        $response = $result->get_response();
-
-        return isset($response['status']) ? (int) $response['status'] : 0;
     }
 
     /**
@@ -612,57 +590,6 @@ class Webhook extends AbstractProvider
     private function reveal($stored): string
     {
         return '' === (string) $stored ? '' : Crypto::decrypt((string) $stored);
-    }
-
-    /**
-     * Stores the outcome of the last delivery attempt on the feed, so a failing
-     * webhook is diagnosable from the admin instead of being silent.
-     *
-     * @param array  $settings Provider settings (carries the feed id).
-     * @param int    $status   HTTP status code (0 for a transport error).
-     * @param string $error    Error message, empty on success.
-     * @return void
-     */
-    private function record_delivery(array $settings, int $status, string $error): void
-    {
-        $feed_id = isset($settings['_feed_id']) ? absint($settings['_feed_id']) : 0;
-        if ($feed_id <= 0) {
-            return;
-        }
-
-        $last_delivery = array(
-            'status'    => $status,
-            'error'     => $error,
-            'timestamp' => current_time('mysql'),
-        );
-
-        global $wpdb;
-        $table = $wpdb->prefix . 'streamery_forms_providers';
-
-        // Only write if the settings are still the ones just read, so a feed
-        // saved in the admin meanwhile is never overwritten with older values.
-        for ($try = 0; $try < 3; $try++) {
-            $stored = $wpdb->get_var($wpdb->prepare('SELECT settings FROM %i WHERE id = %d', $table, $feed_id)); // phpcs:ignore WordPress.DB
-            if (null === $stored) {
-                return;
-            }
-
-            $feed_settings                  = json_decode((string) $stored, true);
-            $feed_settings                  = is_array($feed_settings) ? $feed_settings : array();
-            $feed_settings['last_delivery'] = $last_delivery;
-
-            $updated = $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-                $table,
-                array('settings' => wp_json_encode($feed_settings)),
-                array('id' => $feed_id, 'settings' => $stored)
-            );
-
-            if ($updated > 0) {
-                return;
-            }
-        }
-
-        Debug::log('Streamery Forms Webhook: failed to record delivery status of feed ' . $feed_id . '.');
     }
 
     /**

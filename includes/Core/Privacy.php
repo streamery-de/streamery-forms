@@ -15,6 +15,8 @@
 
 namespace StreameryForms\Core;
 
+use StreameryForms\Delivery\Cleanup;
+use StreameryForms\Models\Deliveries;
 use StreameryForms\Models\Entries;
 use StreameryForms\Traits\Base;
 
@@ -117,12 +119,83 @@ class Privacy
 				'item_id'     => 'streamery-forms-entry-' . (int) $entry->id,
 				'data'        => $data,
 			);
+
+			$export_items = array_merge($export_items, $this->export_deliveries((int) $entry->id));
 		}
 
 		return array(
 			'data' => $export_items,
 			'done' => count($entries) < self::PER_PAGE,
 		);
+	}
+
+	/**
+	 * Export items for the deliveries of one entry: where the submission was
+	 * sent, the data captured with it, and the stored requests and responses
+	 * (as long as they are retained; secrets are stored masked).
+	 *
+	 * @param int $entry_id Entry ID.
+	 * @return array
+	 */
+	private function export_deliveries(int $entry_id): array
+	{
+		$items = array();
+
+		foreach (Deliveries::where('entry_id', $entry_id)->with('attempts_log')->orderBy('id', 'ASC')->get() as $delivery) {
+			$context = is_array($delivery->context) ? $delivery->context : array();
+			$data    = array(
+				array(
+					'name'  => __('Recipient integration', 'streamery-forms'),
+					'value' => trim($delivery->feed_name . ' (' . $delivery->provider_type . ')'),
+				),
+				array(
+					'name'  => __('Delivery status', 'streamery-forms'),
+					'value' => (string) $delivery->status,
+				),
+			);
+
+			$captured = array(
+				'submitted_at' => __('Submitted on', 'streamery-forms'),
+				'ip'           => __('IP address', 'streamery-forms'),
+				'user_id'      => __('User ID', 'streamery-forms'),
+				'page_url'     => __('Page URL', 'streamery-forms'),
+			);
+
+			foreach ($captured as $key => $label) {
+				if (! empty($context[$key])) {
+					$data[] = array(
+						'name'  => $label,
+						'value' => (string) $context[$key],
+					);
+				}
+			}
+
+			foreach ($delivery->attempts_log as $attempt) {
+				$details = array(
+					__('Sent data', 'streamery-forms') => $attempt->request,
+					__('Response', 'streamery-forms')  => $attempt->response,
+				);
+
+				foreach ($details as $label => $value) {
+					if (! empty($value)) {
+						$data[] = array(
+							/* translators: 1: "Sent data" or "Response", 2: attempt number. */
+							'name'  => sprintf(__('%1$s (attempt %2$d)', 'streamery-forms'), $label, (int) $attempt->attempt),
+							'value' => (string) wp_json_encode($value),
+						);
+					}
+				}
+			}
+
+			$items[] = array(
+				'group_id'    => 'streamery-forms-deliveries',
+				'group_label' => __('Form submission deliveries', 'streamery-forms'),
+				'item_id'     => 'streamery-forms-delivery-' . (int) $delivery->id,
+				'data'        => $data,
+			);
+		}
+
+		return $items;
 	}
 
 	/**
@@ -142,6 +215,7 @@ class Privacy
 
 		foreach ($entries as $entry) {
 			try {
+				Cleanup::delete_for_entries(array((int) $entry->id));
 				$entry->delete();
 				++$removed;
 			} catch (\Exception $e) {

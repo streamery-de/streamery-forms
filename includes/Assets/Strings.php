@@ -135,6 +135,12 @@ class Strings
 			'deliveryModeAutoBackground' => __('Currently sending in the background.', 'streamery-forms'),
 			'deliveryModeAutoSync' => __('Currently sending immediately (safe mode), because background sending is not available.', 'streamery-forms'),
 			'deliveryModeSaved' => __('Delivery mode saved.', 'streamery-forms'),
+			'deliveryDetails' => __('Keep delivery details', 'streamery-forms'),
+			'deliveryDetailsDescription' => __('How long the sent data and the response of each delivery attempt are stored. Older details are removed once a day; status, code and error remain. Everything is deleted together with its entry.', 'streamery-forms'),
+			'deliveryDetailsNone' => __('Do not store', 'streamery-forms'),
+			/* translators: placeholders are filled in by the admin app. */
+			'deliveryDetailsDays' => __('%s days', 'streamery-forms'),
+			'deliveryDetailsSaved' => __('Retention period saved.', 'streamery-forms'),
 
 			// System status
 			'systemStatus' => __('System status', 'streamery-forms'),

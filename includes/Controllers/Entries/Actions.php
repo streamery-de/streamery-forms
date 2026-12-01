@@ -530,7 +530,14 @@ class Actions
 		}
 
 		try {
-			$deleted_count = Entries::where('status', 'trash')->delete();
+			$ids           = Entries::where('status', 'trash')->pluck('id')->all();
+			$deleted_count = count($ids);
+
+			foreach (array_chunk($ids, 500) as $chunk) {
+				// Deliveries first: they must not outlive their entry.
+				\StreameryForms\Delivery\Cleanup::delete_for_entries($chunk);
+				Entries::whereIn('id', $chunk)->delete();
+			}
 
 			return array(
 				'success' => true,
