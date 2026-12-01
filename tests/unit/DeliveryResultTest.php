@@ -106,11 +106,15 @@ class DeliveryResultTest extends TestCase
 		$result   = $provider->deliver($this->context());
 
 		$this->assertTrue($result->is_success());
-		$this->assertSame(
-			array(array('name' => 'Ada'), array('to' => 'x@example.com'), 'contact'),
-			$provider->calls[0],
-			'The adapter must pass data, settings and form identifier through unchanged.'
-		);
+		$this->assertSame(array('name' => 'Ada'), $provider->calls[0][0], 'Submission data passes through unchanged.');
+		$this->assertSame('contact', $provider->calls[0][2], 'The form identifier passes through unchanged.');
+
+		// Settings pass through, plus the submit-time data for providers that read it themselves.
+		$settings = $provider->calls[0][1];
+		$this->assertSame('x@example.com', $settings['to']);
+		$this->assertArrayHasKey('_submission_meta', $settings);
+		$this->assertSame(1, $settings['_delivery_id']);
+		$this->assertSame(1, $settings['_attempt']);
 	}
 
 	public function test_adapter_maps_false_to_retry(): void
