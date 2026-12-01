@@ -10,6 +10,7 @@
 namespace StreameryForms\Controllers\Settings;
 
 use StreameryForms\Core\Debug;
+use StreameryForms\Delivery\Dispatcher;
 use StreameryForms\Core\Crypto;
 use StreameryForms\Admin\AdminBar;
 
@@ -585,6 +586,73 @@ class Actions
 			'update_failed',
 			__('Failed to update debug mode.', 'streamery-forms'),
 			array('status' => 500)
+		);
+	}
+
+	/**
+	 * Get the delivery mode setting.
+	 *
+	 * @return array|\WP_Error
+	 */
+	public function get_delivery_mode()
+	{
+		if (!current_user_can('manage_options')) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__('You do not have permission to view delivery settings.', 'streamery-forms'),
+				array('status' => 403)
+			);
+		}
+
+		return array(
+			'success'   => true,
+			'mode'      => Dispatcher::get_mode(),
+			'effective' => Dispatcher::effective_mode(),
+			'modes'     => Dispatcher::modes(),
+		);
+	}
+
+	/**
+	 * Update the delivery mode setting (auto, background or sync).
+	 *
+	 * @param \WP_REST_Request $request
+	 * @return array|\WP_Error
+	 */
+	public function update_delivery_mode(\WP_REST_Request $request)
+	{
+		$nonce = $request->get_header('X-WP-Nonce');
+		if (!$nonce || !wp_verify_nonce($nonce, 'wp_rest')) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__('Security check failed.', 'streamery-forms'),
+				array('status' => 403)
+			);
+		}
+
+		if (!current_user_can('manage_options')) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__('You do not have permission to manage delivery settings.', 'streamery-forms'),
+				array('status' => 403)
+			);
+		}
+
+		$params = $request->get_json_params();
+		$mode   = isset($params['mode']) && is_string($params['mode']) ? sanitize_key($params['mode']) : '';
+
+		if (!Dispatcher::set_mode($mode)) {
+			return new \WP_Error(
+				'invalid_mode',
+				__('Unknown delivery mode.', 'streamery-forms'),
+				array('status' => 400)
+			);
+		}
+
+		return array(
+			'success'   => true,
+			'message'   => __('Delivery mode saved.', 'streamery-forms'),
+			'mode'      => Dispatcher::get_mode(),
+			'effective' => Dispatcher::effective_mode(),
 		);
 	}
 

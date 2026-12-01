@@ -7,7 +7,8 @@
  *
  * Every route is deny-by-default (see Libs\API\Route) -- each one below carries an explicit
  * capability check or Route::ALLOW_PUBLIC. /submit and /upload are the only two routes meant
- * to be reachable by anonymous visitors.
+ * to be reachable by anonymous visitors; /deliveries/run is public for the site's own signed
+ * loopback request.
  *
  * @package StreameryForms\Routes
  */
@@ -93,6 +94,12 @@ Route::prefix(
 		// See Controllers\FileUpload\Actions.
 		$route->post('/upload', '\StreameryForms\Controllers\FileUpload\Actions@upload', Route::ALLOW_PUBLIC);
 
+		// Loopback that starts deliveries right after a submission. Public on
+		// purpose: the site calls itself without a session. Every request
+		// must carry a valid HMAC signature and an unused one-time token,
+		// checked in Delivery\Loopback::handle() (concept section 5).
+		$route->post('/deliveries/run', '\StreameryForms\Delivery\Loopback@handle', Route::ALLOW_PUBLIC);
+
 		// Populated select options (public fallback when render-time filter did not run).
 		$route->get('/select/populated-options', '\StreameryForms\Controllers\Select\Actions@get_populated_options', Route::ALLOW_PUBLIC);
 
@@ -104,6 +111,8 @@ Route::prefix(
 		$route->post('/settings/captcha', '\StreameryForms\Controllers\Settings\Actions@save_captcha_settings', $manage_settings);
 		$route->get('/settings/debug', '\StreameryForms\Controllers\Settings\Actions@get_debug_status', $manage_settings);
 		$route->post('/settings/debug', '\StreameryForms\Controllers\Settings\Actions@update_debug_status', $manage_settings);
+		$route->get('/settings/delivery-mode', '\StreameryForms\Controllers\Settings\Actions@get_delivery_mode', $manage_settings);
+		$route->post('/settings/delivery-mode', '\StreameryForms\Controllers\Settings\Actions@update_delivery_mode', $manage_settings);
 		$route->get('/settings/skip-first-steps', '\StreameryForms\Controllers\Settings\Actions@get_skip_first_steps', $manage_settings);
 		$route->post('/settings/skip-first-steps', '\StreameryForms\Controllers\Settings\Actions@update_skip_first_steps', $manage_settings);
 		$route->get('/settings/charts-visible', '\StreameryForms\Controllers\Settings\Actions@get_charts_visible', $manage_settings);

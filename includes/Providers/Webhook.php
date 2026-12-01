@@ -15,6 +15,10 @@ namespace StreameryForms\Providers;
 
 use StreameryForms\Core\Crypto;
 use StreameryForms\Core\Debug;
+use StreameryForms\Delivery\DeliveryContext;
+use StreameryForms\Delivery\DeliveryResult;
+use StreameryForms\Delivery\HttpClassifier;
+use StreameryForms\Delivery\Redactor;
 use StreameryForms\Models\Providers as ProviderModel;
 
 defined('ABSPATH') || exit;
@@ -56,7 +60,47 @@ class Webhook extends AbstractProvider
     }
 
     /**
-     * Processes a form submission by delivering it to the configured endpoint.
+     * Webhooks run in the background (concept section 2).
+     *
+     * @param string|null $action_type Unused.
+     * @return string
+     */
+    public function get_execution_mode(?string $action_type = null): string
+    {
+        return self::EXECUTION_ASYNC;
+    }
+
+    /**
+     * Background delivery: one attempt, no immediate retry -- the queue
+     * retries with backoff. The request (secrets masked, body cut to 64 KB)
+     * and the response are stored with the attempt.
+     *
+     * @param DeliveryContext $ctx Delivery context.
+     * @return DeliveryResult
+     */
+    public function deliver(DeliveryContext $ctx): DeliveryResult
+    {
+        return $this->with_submission_meta($ctx->get_meta(), function () use ($ctx) {
+            $settings = $this->settings_with_meta($ctx);
+            $result   = $this->send(
+                $ctx->get_submission_data(),
+                $settings,
+                $ctx->get_form_identifier(),
+                array(
+                    'X-Streamery-Delivery-Id' => (string) $ctx->get_delivery_id(),
+                    'X-Streamery-Attempt'     => (string) $ctx->get_attempt(),
+                )
+            );
+
+            $this->record_delivery($settings, $this->status_of($result), $result->is_success() ? '' : $result->get_message());
+
+            return $result;
+        });
+    }
+
+    /**
+     * Synchronous path (no delivery record, e.g. when the entry could not be
+     * stored): as before, with one immediate retry on a retryable failure.
      *
      * @param array  $submission_data   The form data.
      * @param array  $provider_settings The individual settings for this provider.
@@ -68,28 +112,54 @@ class Webhook extends AbstractProvider
         array $provider_settings,
         string $form_identifier
     ): bool {
-        $url = isset($provider_settings['url']) ? trim((string) $provider_settings['url']) : '';
+        $result = $this->send($submission_data, $provider_settings, $form_identifier);
+
+        if (! $result->is_success() && $result->is_retryable()) {
+            $result = $this->send($submission_data, $provider_settings, $form_identifier);
+        }
+
+        $this->record_delivery($provider_settings, $this->status_of($result), $result->is_success() ? '' : $result->get_message());
+
+        return $result->is_success();
+    }
+
+    /**
+     * Builds and sends one request.
+     *
+     * @param array                 $submission_data Form data.
+     * @param array                 $settings        Provider settings.
+     * @param string                $form_identifier Form identifier.
+     * @param array<string, string> $extra_headers   Headers added for this attempt.
+     * @return DeliveryResult
+     */
+    private function send(array $submission_data, array $settings, string $form_identifier, array $extra_headers = array()): DeliveryResult
+    {
+        $secrets = $this->secret_values($settings);
+        $url     = isset($settings['url']) ? trim((string) $settings['url']) : '';
 
         $url_error = $this->validate_url($url);
         if (null !== $url_error) {
-            $this->record_delivery($provider_settings, 0, $url_error);
-            return false;
+            return DeliveryResult::fail(
+                'invalid_url',
+                $url_error,
+                array('url' => Redactor::url($url, $secrets))
+            );
         }
 
-        $payload = $this->build_payload($submission_data, $provider_settings, $form_identifier);
-        $method  = $this->normalize_method($provider_settings['method'] ?? 'POST');
+        $payload = $this->build_payload($submission_data, $settings, $form_identifier);
+        $method  = $this->normalize_method($settings['method'] ?? 'POST');
 
-        $content_type = $provider_settings['content_type'] ?? 'application/json';
+        $content_type = $settings['content_type'] ?? 'application/json';
         if ('application/x-www-form-urlencoded' === $content_type) {
             $body = http_build_query($this->flatten_for_form_encoding($payload));
         } else {
             $content_type = 'application/json';
-            $body         = wp_json_encode($payload);
+            $body         = (string) wp_json_encode($payload);
         }
 
-        $headers = $this->build_headers($provider_settings, $content_type, (string) $body);
+        $headers = array_merge($this->build_headers($settings, $content_type, (string) $body), $extra_headers);
 
-        $timeout = isset($provider_settings['timeout']) ? (int) $provider_settings['timeout'] : self::DEFAULT_TIMEOUT;
+        $timeout = isset($settings['timeout']) ? (int) $settings['timeout'] : self::DEFAULT_TIMEOUT;
         $timeout = max(1, min($timeout, self::MAX_TIMEOUT));
 
         $args = array(
@@ -102,55 +172,94 @@ class Webhook extends AbstractProvider
             'user-agent'  => 'StreameryForms/' . (defined('STREAMERY_FORMS_VERSION') ? STREAMERY_FORMS_VERSION : '1.0.0') . '; ' . home_url('/'),
         );
 
-        $response = wp_remote_request($url, $args);
-        $result   = $this->evaluate_response($response);
+        $api_key_header = $this->sanitize_header_name((string) ($settings['api_key_header'] ?? ''));
+        $stored_body    = Redactor::body(Redactor::text((string) $body, $secrets));
 
-        // One immediate retry on a network error or 5xx -- deliberately no queue
-        // (see the release plan); the database feed has already stored the
-        // submission, so a permanently failing endpoint never costs a lead.
-        if (! $result['success'] && $result['retryable']) {
-            $response = wp_remote_request($url, $args);
-            $result   = $this->evaluate_response($response);
-        }
+        $request = array(
+            'method'         => $method,
+            'url'            => Redactor::url($url, $secrets),
+            'headers'        => Redactor::headers($headers, $secrets, '' !== $api_key_header ? array($api_key_header) : array()),
+            'body'           => $stored_body['body'],
+            'body_truncated' => $stored_body['truncated'],
+            'body_bytes'     => $stored_body['bytes'],
+            'timeout'        => $timeout,
+        );
 
-        $this->record_delivery($provider_settings, $result['status'], $result['error']);
+        $result = HttpClassifier::classify(wp_remote_request($url, $args), $request);
 
-        return $result['success'];
+        return $this->redact_response($result, $secrets);
     }
 
     /**
-     * Classifies a wp_remote_request() result.
+     * Masks secrets an endpoint may have echoed back in its response.
      *
-     * @param array|\WP_Error $response Response.
-     * @return array{success: bool, retryable: bool, status: int, error: string}
+     * @param DeliveryResult     $result  Result.
+     * @param array<int, string> $secrets Secret values.
+     * @return DeliveryResult
      */
-    private function evaluate_response($response): array
+    private function redact_response(DeliveryResult $result, array $secrets): DeliveryResult
     {
-        if (is_wp_error($response)) {
-            return array(
-                'success'   => false,
-                'retryable' => true,
-                'status'    => 0,
-                'error'     => $response->get_error_message(),
-            );
+        $response = $result->get_response();
+        if (empty($secrets) || empty($response)) {
+            return $result;
         }
 
-        $status = (int) wp_remote_retrieve_response_code($response);
-
-        if ($status >= 200 && $status < 300) {
-            return array('success' => true, 'retryable' => false, 'status' => $status, 'error' => '');
+        foreach (array('body', 'error') as $key) {
+            if (isset($response[$key]) && is_string($response[$key])) {
+                $response[$key] = Redactor::text($response[$key], $secrets);
+            }
+        }
+        if (isset($response['headers']) && is_array($response['headers'])) {
+            $response['headers'] = Redactor::headers($response['headers'], $secrets);
         }
 
-        return array(
-            'success'   => false,
-            'retryable' => $status >= 500,
-            'status'    => $status,
-            'error'     => sprintf(
-                /* translators: %d: HTTP status code returned by the webhook endpoint. */
-                __('Endpoint returned HTTP %d.', 'streamery-forms'),
-                $status
-            ),
-        );
+        return $result->with_response($response);
+    }
+
+    /**
+     * Decrypted values of every setting marked is_secret, to mask them
+     * wherever they end up in the stored request.
+     *
+     * @param array $settings Provider settings.
+     * @return array<int, string>
+     */
+    private function secret_values(array $settings): array
+    {
+        $values = array();
+
+        foreach ($this->get_settings_fields() as $field) {
+            if (empty($field['is_secret']) || empty($field['name'])) {
+                continue;
+            }
+
+            $value = $this->reveal($settings[$field['name']] ?? '');
+            if ('' !== $value) {
+                $values[] = $value;
+            }
+        }
+
+        // Basic auth also travels base64-encoded in the Authorization header.
+        $user = (string) ($settings['auth_user'] ?? '');
+        $pass = $this->reveal($settings['auth_password'] ?? '');
+        if ('' !== $user && '' !== $pass) {
+            $values[] = base64_encode($user . ':' . $pass); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- masking the Basic auth credential.
+        }
+
+        return $values;
+    }
+
+    /**
+     * HTTP status of a result (0 for transport errors), for the feed's
+     * last_delivery record.
+     *
+     * @param DeliveryResult $result Result.
+     * @return int
+     */
+    private function status_of(DeliveryResult $result): int
+    {
+        $response = $result->get_response();
+
+        return isset($response['status']) ? (int) $response['status'] : 0;
     }
 
     /**

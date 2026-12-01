@@ -130,6 +130,17 @@ final class DeliveryResult {
 	}
 
 	/**
+	 * Copy with different response data, e.g. after masking secrets an
+	 * endpoint echoed back.
+	 *
+	 * @param array $response Response data.
+	 * @return self
+	 */
+	public function with_response( array $response ): self {
+		return new self( $this->success, $this->retryable, $this->code, $this->message, $this->request, $response, $this->retry_after );
+	}
+
+	/**
 	 * @return bool
 	 */
 	public function is_success(): bool {

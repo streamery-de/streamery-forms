@@ -32,6 +32,25 @@ class EmailLogger
     private static $current_email_data = array();
 
     /**
+     * Delivery that is sending the current mail, 0 if none.
+     *
+     * @var int
+     */
+    private static $delivery_id = 0;
+
+    /**
+     * Links the mails sent from now on to a delivery (0 = none). Set by the
+     * Email provider around its wp_mail() call.
+     *
+     * @param int $delivery_id Delivery ID.
+     * @return void
+     */
+    public static function set_delivery_id(int $delivery_id): void
+    {
+        self::$delivery_id = max(0, $delivery_id);
+    }
+
+    /**
      * Initialize email logging
      *
      * @return void
@@ -157,6 +176,7 @@ class EmailLogger
             'error_message' => !empty($error_message) ? sanitize_text_field($error_message) : null,
             'date_sent' => current_time('mysql'),
             'date_created' => current_time('mysql'),
+            'delivery_id' => self::$delivery_id > 0 ? self::$delivery_id : null,
         );
 
         // Create log entry
