@@ -5017,8 +5017,8 @@ msgid "the Action Scheduler is not available"
 msgstr "der Action Scheduler nicht verfügbar ist"
 
 #: includes/SystemStatus/Notices.php:75
-msgid "the queue has not run for more than 30 minutes and neither sending after the response nor the loopback request works"
-msgstr "die Warteschlange seit mehr als 30 Minuten nicht gelaufen ist und weder der Versand nach der Antwort noch die Loopback-Anfrage funktioniert"
+msgid "the queue is not running (no run for more than 30 minutes, or none yet) and neither sending after the response nor the loopback request works"
+msgstr "die Warteschlange nicht läuft (seit mehr als 30 Minuten oder noch gar nicht gelaufen) und weder der Versand nach der Antwort noch die Loopback-Anfrage funktioniert"
 
 #. translators: %s: reason.
 #: includes/SystemStatus/Notices.php:79

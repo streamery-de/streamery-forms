@@ -59,6 +59,22 @@ final class FallbackRule {
 	}
 
 	/**
+	 * Whether the queue has not proven that it runs: the heartbeat is stale,
+	 * or it has never run at all. Only for the decision about safe mode, where
+	 * waiting out the grace period would leave submissions unsent if no
+	 * instant path works either. The checks in the settings keep using
+	 * is_heartbeat_stale() and its grace period.
+	 *
+	 * @param int $last_run Time of the last heartbeat run, 0 if none.
+	 * @param int $since    Time the heartbeat was first scheduled, 0 if never.
+	 * @param int $now      Current time.
+	 * @return bool
+	 */
+	public static function is_queue_unproven( int $last_run, int $since, int $now ): bool {
+		return $last_run <= 0 || self::is_heartbeat_stale( $last_run, $since, $now );
+	}
+
+	/**
 	 * Whether something can start deliveries right after a submission.
 	 *
 	 * @param bool|null $inline   Response can be finished early; null = unknown.
