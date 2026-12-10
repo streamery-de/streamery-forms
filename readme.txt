@@ -5,7 +5,7 @@ Tags: forms, contact form, form builder, block editor, webhook
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.13
+Stable tag: 1.0.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -234,6 +234,9 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.14 =
+Fixes form submissions failing with "Cookie check failed" on sites that use a full-page cache.
 
 = 1.0.13 =
 Fixes file upload fields in the inbox, reply templates and email placeholders, and a PHP error on forms with a file field. Tested with WordPress 7.2.
