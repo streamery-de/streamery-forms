@@ -161,6 +161,9 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 
 == Changelog ==
 
+= 1.0.14 =
+* Fix: Form submissions failed with "Cookie check failed" (rest_cookie_invalid_nonce) on pages served from a full-page cache. Logged-out visitors no longer send a REST nonce, and a submit with an expired nonce is retried once without it.
+
 = 1.0.13 =
 * Fix: File upload fields showed as "[object Object]" in the inbox list preview and in reply templates. They now show the file names.
 * Fix: {field} placeholders for file upload fields in notification email subjects and bodies were empty. They now resolve to the file names.

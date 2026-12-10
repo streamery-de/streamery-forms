@@ -49,15 +49,11 @@ class Actions {
 	 * @return array|\WP_Error
 	 */
 	public function submit( \WP_REST_Request $request ) {
-		// 1. Nonce verification
-		$nonce = $request->get_header( 'X-WP-Nonce' );
-		if ( ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new \WP_Error(
-				'invalid_nonce',
-				__( 'Invalid nonce.', 'streamery-forms' ),
-				array( 'status' => 403 )
-			);
-		}
+		// 1. No nonce check here on purpose. This is a public route used by
+		// logged-out visitors on pages that may come from a full-page cache, so
+		// a nonce in the HTML can be expired. For logged-in users WordPress core
+		// still validates X-WP-Nonce during cookie authentication. Spam is
+		// handled by SpamProtection below (honeypot, timing, rate limit, captcha).
 
 		// 2. Extract and sanitize data
 		$raw_submission_data = $request->get_param( 'submission_data' );
