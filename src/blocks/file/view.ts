@@ -5,6 +5,8 @@
  * for the file upload field block.
  */
 
+import { getPublicRestNonce } from '../../lib/public-rest';
+
 /**
  * Frontend strings for this view script.
  *
@@ -165,7 +167,6 @@ function initFileUploadField(field: HTMLElement) {
 		}
 
 		const apiUrl = (window as any).streamery_forms?.apiUrl || '';
-		const nonce = (window as any).streamery_forms?.nonce || '';
 		const namespace = (window as any).streamery_forms?.namespace || 'streamery-forms/v1';
 
 		const xhr = new XMLHttpRequest();
@@ -226,7 +227,10 @@ function initFileUploadField(field: HTMLElement) {
 		});
 
 		xhr.open('POST', `${apiUrl}${namespace}/upload`);
-		xhr.setRequestHeader('X-WP-Nonce', nonce);
+		const nonce = getPublicRestNonce();
+		if (nonce) {
+			xhr.setRequestHeader('X-WP-Nonce', nonce);
+		}
 		xhr.send(formData);
 	}
 

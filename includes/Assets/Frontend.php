@@ -60,9 +60,13 @@ class Frontend
 			return;
 		}
 
-		// Get REST API URL and nonce
+		// Get REST API URL and nonce.
+		// Logged-out visitors get no nonce: the public form routes do not need
+		// one, and a nonce baked into full-page-cached HTML expires while the
+		// page is still served. WordPress then rejects the request with
+		// rest_cookie_invalid_nonce (403).
 		$api_url = rest_url();
-		$nonce = wp_create_nonce('wp_rest');
+		$nonce = is_user_logged_in() ? wp_create_nonce('wp_rest') : '';
 		$captcha = $this->get_public_captcha_config();
 
 		// reCAPTCHA stays a third-party *service* call (documented in readme.txt), but

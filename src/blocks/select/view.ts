@@ -1,3 +1,5 @@
+import { getPublicRestHeaders } from '../../lib/public-rest';
+
 /**
  * Populated select fields: client-side fallback when render-time injection
  * did not run (e.g. cached HTML). Primary population happens server-side via
@@ -12,7 +14,6 @@ type PopulatedOption = {
 type StreameryFormsWindow = {
 	apiUrl?: string;
 	namespace?: string;
-	nonce?: string;
 	postId?: number;
 };
 
@@ -30,10 +31,10 @@ function appendOptions(select: HTMLSelectElement, options: PopulatedOption[]): v
 }
 
 async function fetchPopulatedOptions(fieldName: string, postId: number): Promise<PopulatedOption[]> {
-	const { apiUrl = '', namespace = 'streamery-forms/v1', nonce = '' } = getStreameryForms();
+	const { apiUrl = '', namespace = 'streamery-forms/v1' } = getStreameryForms();
 	const params = new URLSearchParams({ field_name: fieldName, post_id: String(postId) });
 	const response = await fetch(`${apiUrl}${namespace}/select/populated-options?${params.toString()}`, {
-		headers: { 'X-WP-Nonce': nonce },
+		headers: getPublicRestHeaders(),
 	});
 
 	if (!response.ok) {
