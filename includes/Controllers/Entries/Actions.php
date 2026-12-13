@@ -535,6 +535,8 @@ class Actions
 			$deleted_count = count($ids);
 
 			foreach (array_chunk($ids, 500) as $chunk) {
+				// Uploaded files are public by URL: they go with the entry.
+				\StreameryForms\Core\EntryFiles::delete_for_entries($chunk);
 				// Deliveries first: they must not outlive their entry.
 				Cleanup::delete_for_entries($chunk);
 				Entries::whereIn('id', $chunk)->delete();

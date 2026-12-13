@@ -27,6 +27,7 @@ export type FormSettings = {
 	};
 	privacy?: {
 		storeIp?: boolean;
+		/** Days; undefined uses the global setting, 0 keeps entries forever. */
 		retentionDays?: number;
 	};
 	advanced?: {
@@ -48,4 +49,6 @@ export type FormAttributes = {
 	errorMessage?: string;
 	redirectUrl?: string;
 	formSettings?: FormSettings;
+	/** Reference to an entry of the server-side recipient list (Core\Recipients). */
+	recipientRef?: string;
 };

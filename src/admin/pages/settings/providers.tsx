@@ -108,6 +108,7 @@ function DynamicField({
                 onChange={onChange}
                 placeholder={field.placeholder}
                 required={field.required}
+                multiple={field.name === 'to_email'}
               />
             </FormControl>
             {field.description && (

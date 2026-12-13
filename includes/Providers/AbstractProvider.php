@@ -129,6 +129,26 @@ abstract class AbstractProvider
     }
 
     /**
+     * Lets a background provider fix values at submit time that must not be
+     * worked out again when the delivery runs (e.g. recipients that depend
+     * on the page). The returned context is stored with the delivery and
+     * comes back as DeliveryContext::get_meta().
+     *
+     * Runs in the submit request. The default changes nothing.
+     *
+     * @param array  $context         Submit-time context of the submission.
+     * @param array  $settings        Feed settings (with form overrides and
+     *                                "_submission_meta" = $context).
+     * @param array  $submission_data Form data.
+     * @param string $form_identifier Form identifier.
+     * @return array Context to store with this feed's delivery.
+     */
+    public function capture_delivery_context(array $context, array $settings, array $submission_data, string $form_identifier): array
+    {
+        return $context;
+    }
+
+    /**
      * Runs a callback with the submit-time data in place, so placeholders
      * like {date}, {time} and {ip_address} show the values of the
      * submission, not those of a later retry or a cron request.

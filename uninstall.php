@@ -40,6 +40,8 @@ $streamery_forms_options = array(
 	'streamery_forms_failure_emails',
 	'streamery_forms_capabilities_version',
 	'streamery_forms_delete_data_on_uninstall',
+	'streamery_forms_recipients',
+	'streamery_forms_entry_retention_days',
 	// Removed in 1.0.0, cleaned up here for sites upgrading from an older build.
 	'streamery_forms_use_provider_system',
 );

@@ -2,10 +2,13 @@
  * Privacy section: IP storage opt-out and an automatic retention period.
  *
  * Both are enforced server-side -- see Providers\Database (IP) and
- * Core\Retention (the daily purge job).
+ * Core\Retention (the daily purge job). An empty retention period uses the
+ * global setting (Settings > General).
  */
+import { useEffect, useState } from '@wordpress/element';
 import { ToggleControl, TextControl, Notice } from '@wordpress/components';
 import { __ } from '@/lib/i18n';
+import { apiGet } from '@/lib/api';
 import { type FormSettings } from '@/blockTypes/form';
 
 type Props = {
@@ -16,10 +19,44 @@ type Props = {
 	) => void;
 };
 
+/** Global retention period; null while unknown (e.g. no permission). */
+function useGlobalRetention() {
+	const [days, setDays] = useState<number | null>(null);
+	const [suggested, setSuggested] = useState(365);
+
+	useEffect(() => {
+		let active = true;
+		apiGet<{ days: number; suggested: number }>('/settings/entry-retention')
+			.then((response) => {
+				if (active) {
+					setDays(typeof response.days === 'number' ? response.days : null);
+					if (response.suggested) {
+						setSuggested(response.suggested);
+					}
+				}
+			})
+			.catch(() => undefined);
+		return () => {
+			active = false;
+		};
+	}, []);
+
+	return { days, suggested };
+}
+
 export function PrivacySection({ formSettings, setFormSettings }: Props) {
 	const privacy = formSettings.privacy || {};
 	const storeIp = privacy.storeIp !== false;
-	const retentionDays = privacy.retentionDays ?? 0;
+	const ownDays = typeof privacy.retentionDays === 'number' ? privacy.retentionDays : null;
+	const global = useGlobalRetention();
+	const effective = ownDays !== null ? ownDays : global.days;
+
+	const globalText =
+		global.days === null
+			? __('retentionGlobalUnknown', 'the global setting')
+			: global.days === 0
+				? __('retentionForever', 'keep forever')
+				: __('retentionDaysValue', '%s days').replace('%s', String(global.days));
 
 	return (
 		<>
@@ -51,21 +88,28 @@ export function PrivacySection({ formSettings, setFormSettings }: Props) {
 					label={__('retentionDays', 'Delete entries after (days)')}
 					type="number"
 					min={0}
-					value={String(retentionDays)}
+					value={ownDays === null ? '' : String(ownDays)}
+					placeholder={global.days !== null ? String(global.days) : ''}
 					onChange={(value) => {
+						if (value.trim() === '') {
+							setFormSettings('privacy', { retentionDays: undefined });
+							return;
+						}
 						const parsed = parseInt(value, 10);
 						setFormSettings('privacy', { retentionDays: isNaN(parsed) || parsed < 0 ? 0 : parsed });
 					}}
 					help={__(
-						'retentionDaysHelp',
-						'0 keeps entries forever. Otherwise a daily job permanently deletes entries of this form once they are older than this.'
-					)}
+						'retentionDaysFormHelp',
+						'Empty uses the global setting (currently: %1$s). 0 keeps entries forever. Otherwise a daily job permanently deletes entries of this form, with their deliveries, once they are older than this. Suggested: %2$d days.'
+					)
+						.replace('%1$s', globalText)
+						.replace('%2$d', String(global.suggested))}
 					__next40pxDefaultSize={true}
 					__nextHasNoMarginBottom={true}
 				/>
 			</div>
 
-			{retentionDays > 0 && (
+			{effective !== null && effective > 0 && (
 				<Notice status="warning" isDismissible={false}>
 					{__(
 						'retentionWarning',

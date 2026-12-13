@@ -989,6 +989,50 @@ class Strings
 			'providerNoDelivery' => __('No delivery yet', 'streamery-forms'),
 			/* translators: placeholders are filled in by the admin app. */
 			'providerFailedLast7Days' => __('Failures in the last 7 days: %s', 'streamery-forms'),
+			// Recipients, Reply-To and CC (1.2.0).
+			'formSettingsRecipient' => __('Recipient', 'streamery-forms'),
+			'formSettingsRecipientDescription' => __('Send the notifications of this form to a recipient from the list under Settings > Recipients, e.g. the contact person of this page. Visitors cannot change it.', 'streamery-forms'),
+			'recipient' => __('Recipient', 'streamery-forms'),
+			'recipientNone' => __('None (addresses of the e-mail providers)', 'streamery-forms'),
+			'recipientMissing' => __('no longer in the list', 'streamery-forms'),
+			'recipientHelp' => __('Only used by e-mail providers whose option "Recipient chosen by the page" is not "Ignore" (Settings > Providers).', 'streamery-forms'),
+			'recipientListEmpty' => __('The recipient list is empty. Add recipients under Settings > Recipients.', 'streamery-forms'),
+			'recipientThemeHint' => __('Themes can pick the recipient per page with the filter streamery-forms/form/recipient_ref.', 'streamery-forms'),
+			'recipientModeIgnore' => __('Ignore', 'streamery-forms'),
+			'recipientModeReplace' => __('Send to it instead of the address of the provider', 'streamery-forms'),
+			'recipientModeAdd' => __('Send to it in addition', 'streamery-forms'),
+			'asInProvider' => __('As in the provider', 'streamery-forms'),
+			'replyTo' => __('Reply-To', 'streamery-forms'),
+			'replyToHelp' => __('Replies to the notification go to this address. Left out if the field is empty or not a valid address.', 'streamery-forms'),
+			'noReplyTo' => __('No Reply-To', 'streamery-forms'),
+			'primaryMailField' => __('Primary e-mail field', 'streamery-forms'),
+			/* translators: 1: recipient mode, 2: CC addresses (filled in by the editor). */
+			'recipientModeFeedOnly' => __('Recipient chosen by the page: %1$s. CC: %2$s. Set in the provider (Settings > Providers).', 'streamery-forms'),
+			'recipientsTitle' => __('Recipients', 'streamery-forms'),
+			'recipientsDescription' => __('Addresses a form can send its notifications to, e.g. the contact person of a page. Pick one per form under Form settings > Recipient. Visitors cannot enter an address of their own: forms only carry the key, signed for the form.', 'streamery-forms'),
+			'recipientLabel' => __('Name', 'streamery-forms'),
+			'recipientEmail' => __('E-mail address', 'streamery-forms'),
+			'recipientKey' => __('Key', 'streamery-forms'),
+			'recipientLabelPlaceholder' => __('Sales Munich', 'streamery-forms'),
+			'recipientKeyPlaceholder' => __('generated from the name', 'streamery-forms'),
+			'recipientKeyHelp' => __('Changing a key disconnects the forms that use it. Letters, digits and _ . : - only.', 'streamery-forms'),
+			'recipientsEmpty' => __('No recipients yet.', 'streamery-forms'),
+			'recipientAdd' => __('Add recipient', 'streamery-forms'),
+			'deliveryRecipientRejected' => __('Recipient of the page rejected (invalid key)', 'streamery-forms'),
+			'recipientsFromFilter' => __('Added by the theme or a plugin', 'streamery-forms'),
+
+			// Retention period of entries (1.2.0).
+			'entryRetention' => __('Delete entries after', 'streamery-forms'),
+			/* translators: %d: suggested number of days (filled in by the admin app). */
+			'entryRetentionDescription' => __('Days after which a daily job permanently deletes entries, with their deliveries and mail logs, for all forms without a period of their own (Form settings > Privacy). 0 keeps entries forever. Suggested: %d days.', 'streamery-forms'),
+			/* translators: 1: current global setting, 2: suggested number of days (filled in by the editor). */
+			'retentionDaysFormHelp' => __('Empty uses the global setting (currently: %1$s). 0 keeps entries forever. Otherwise a daily job permanently deletes entries of this form, with their deliveries, once they are older than this. Suggested: %2$d days.', 'streamery-forms'),
+			'retentionGlobalUnknown' => __('the global setting', 'streamery-forms'),
+			'retentionForever' => __('keep forever', 'streamery-forms'),
+			/* translators: %s: number of days (filled in by the admin app). */
+			'retentionDaysValue' => __('%s days', 'streamery-forms'),
+			'retentionColumn' => __('Deleted after', 'streamery-forms'),
+			'retentionGlobal' => __('global setting', 'streamery-forms'),
 		);
 	}
 }

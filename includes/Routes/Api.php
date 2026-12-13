@@ -128,6 +128,13 @@ Route::prefix(
 		$route->post('/settings/support-dismissed', '\StreameryForms\Controllers\Settings\Actions@update_support_dismissed', $manage_settings);
 		$route->get('/settings/admin-bar', '\StreameryForms\Controllers\Settings\Actions@get_admin_bar_enabled', $manage_settings);
 		$route->post('/settings/admin-bar', '\StreameryForms\Controllers\Settings\Actions@update_admin_bar_enabled', $manage_settings);
+		// Recipient list and global retention period of entries (1.2.0).
+		$route->get('/settings/recipients', '\StreameryForms\Controllers\Recipients\Actions@get_list', $manage_settings);
+		$route->post('/settings/recipients', '\StreameryForms\Controllers\Recipients\Actions@save_list', $manage_settings);
+		$route->get('/settings/entry-retention', '\StreameryForms\Controllers\Recipients\Actions@get_retention', $manage_settings);
+		$route->post('/settings/entry-retention', '\StreameryForms\Controllers\Recipients\Actions@save_retention', $manage_settings);
+		// Choices for the form block's recipient option (block editor).
+		$route->get('/recipients/choices', '\StreameryForms\Controllers\Recipients\Actions@get_choices', '\StreameryForms\Core\Capabilities::can_edit_forms');
 		$route->get('/settings/delete-data-on-uninstall', '\StreameryForms\Controllers\Settings\Actions@get_delete_data_on_uninstall', $manage_settings);
 		$route->post('/settings/delete-data-on-uninstall', '\StreameryForms\Controllers\Settings\Actions@update_delete_data_on_uninstall', $manage_settings);
 

@@ -212,6 +212,8 @@ class Privacy
 
 		foreach ($entries as $entry) {
 			try {
+				// Uploaded files are public by URL: they go with the entry.
+				EntryFiles::delete_for_data(is_array($entry->data) ? $entry->data : array());
 				Cleanup::delete_for_entries(array((int) $entry->id));
 				$entry->delete();
 				++$removed;

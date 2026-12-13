@@ -150,8 +150,24 @@ class Actions
 					$provider_names[] = isset($provider_map[(string) $pid]) ? $provider_map[(string) $pid] : (string) $pid;
 				}
 
+				$privacy   = $attrs['formSettings']['privacy'] ?? array();
+				$retention = \StreameryForms\Core\Retention::for_config(array(
+					'settings' => array(
+						'privacy' => array(
+							'retention_days' => (is_array($privacy) && isset($privacy['retentionDays']) && is_numeric($privacy['retentionDays']) && (int) $privacy['retentionDays'] >= 0)
+								? (int) $privacy['retentionDays']
+								: null,
+						),
+					),
+				));
+				$recipient_ref = isset($attrs['recipientRef']) ? (string) $attrs['recipientRef'] : '';
+				$recipient     = '' !== $recipient_ref ? \StreameryForms\Core\Recipients::resolve($recipient_ref, (string) $form_id) : null;
+
 				$by_post_type[$post_type]['posts'][] = array(
 					'post_id'        => $post->ID,
+					'retention_days'   => $retention['days'],
+					'retention_source' => $retention['source'],
+					'recipient'        => $recipient ? $recipient['label'] : '',
 					'post_title'     => $post->post_title,
 					'form_id'        => $form_id,
 					'form_title'     => $form_title,

@@ -3,6 +3,8 @@
 import { __ } from "@/lib/i18n";
 import { useState, useEffect } from "react"
 
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
@@ -31,7 +33,14 @@ export function GeneralForm() {
   const [detailLoading, setDetailLoading] = useState(true)
   const [detailSaving, setDetailSaving] = useState(false)
 
+  const [entryDays, setEntryDays] = useState("")
+  const [entryDaysSaved, setEntryDaysSaved] = useState("")
+  const [entrySuggested, setEntrySuggested] = useState(365)
+  const [entryLoading, setEntryLoading] = useState(true)
+  const [entrySaving, setEntrySaving] = useState(false)
+
   useEffect(() => {
+    loadEntryDays()
     loadDetailDays()
     loadDebugStatus()
     loadAdminBarStatus()
@@ -74,6 +83,47 @@ export function GeneralForm() {
       })
     } finally {
       setDeliverySaving(false)
+    }
+  }
+
+  const loadEntryDays = async () => {
+    try {
+      setEntryLoading(true)
+      const response = await apiGet<{ days: number; suggested: number }>("/settings/entry-retention")
+      if (response.days !== undefined) {
+        setEntryDays(String(response.days))
+        setEntryDaysSaved(String(response.days))
+      }
+      if (response.suggested) {
+        setEntrySuggested(response.suggested)
+      }
+    } catch (err: any) {
+      console.error("Failed to load entry retention:", err)
+    } finally {
+      setEntryLoading(false)
+    }
+  }
+
+  const saveEntryDays = async () => {
+    try {
+      setEntrySaving(true)
+      const response = await apiPost<{ days: number; message: string }>("/settings/entry-retention", {
+        days: entryDays.trim() === "" ? 0 : Number(entryDays),
+      })
+      setEntryDays(String(response.days))
+      setEntryDaysSaved(String(response.days))
+      toast({
+        title: __("settingsSaved"),
+        description: response.message || __("deliveryDetailsSaved"),
+      })
+    } catch (err: any) {
+      toast({
+        title: __("error"),
+        description: err.message || __("errorOccurred"),
+        variant: "destructive",
+      })
+    } finally {
+      setEntrySaving(false)
     }
   }
 
@@ -187,6 +237,35 @@ export function GeneralForm() {
 
   return (
     <div className="space-y-8">
+      <div className="flex flex-row items-center justify-between gap-4 rounded-lg border p-4">
+        <div className="space-y-0.5">
+          <Label className="text-base" htmlFor="entry-retention">{__('entryRetention', 'Delete entries after')}</Label>
+          <p className="text-[0.8rem] text-muted-foreground">
+            {__('entryRetentionDescription', 'Days after which a daily job permanently deletes entries, with their deliveries and mail logs, for all forms without a period of their own (Form settings > Privacy). 0 keeps entries forever. Suggested: %d days.').replace('%d', String(entrySuggested))}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <Input
+            id="entry-retention"
+            type="number"
+            min={0}
+            max={3650}
+            className="w-28"
+            value={entryDays}
+            onChange={(e) => setEntryDays(e.target.value)}
+            disabled={entryLoading || entrySaving}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={saveEntryDays}
+            disabled={entryLoading || entrySaving || entryDays === entryDaysSaved}
+          >
+            {__('save', 'Save')}
+          </Button>
+        </div>
+      </div>
+
       <div className="flex flex-row items-center justify-between gap-4 rounded-lg border p-4">
         <div className="space-y-0.5">
           <Label className="text-base" htmlFor="delivery-mode">{__('deliveryMode')}</Label>

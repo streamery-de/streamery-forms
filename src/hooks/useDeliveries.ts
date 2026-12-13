@@ -37,6 +37,8 @@ export interface Delivery {
   date_completed: string | null;
   can_retry: boolean;
   attempts_log: DeliveryAttempt[];
+  /** The recipient token of the page was not valid; the feed address was used. */
+  recipient_rejected?: boolean;
 }
 
 /**

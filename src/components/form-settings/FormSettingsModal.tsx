@@ -23,12 +23,14 @@ import { ProvidersSection } from './sections/ProvidersSection';
 import { SpamSection } from './sections/SpamSection';
 import { AfterSubmitSection } from './sections/AfterSubmitSection';
 import { PrivacySection } from './sections/PrivacySection';
+import { RecipientSection } from './sections/RecipientSection';
 
-export type SectionId = 'storage' | 'providers' | 'spam' | 'after-submit' | 'privacy';
+export type SectionId = 'storage' | 'providers' | 'recipient' | 'spam' | 'after-submit' | 'privacy';
 
 const SECTIONS: Array<{ id: SectionId; label: string }> = [
 	{ id: 'storage', label: __('formSettingsStorage') },
 	{ id: 'providers', label: __('formSettingsProviders') },
+	{ id: 'recipient', label: __('formSettingsRecipient', 'Recipient') },
 	{ id: 'spam', label: __('formSettingsSpam') },
 	{ id: 'after-submit', label: __('formSettingsAfterSubmit') },
 	{ id: 'privacy', label: __('formSettingsPrivacy') },
@@ -120,6 +122,9 @@ export function FormSettingsModal({ formClientId, onClose }: FormSettingsModalPr
 								setAttributes={setAttributes}
 								setProviderOverride={setProviderOverride}
 							/>
+						)}
+						{activeSection === 'recipient' && (
+							<RecipientSection attributes={attributes} setAttributes={setAttributes} />
 						)}
 						{activeSection === 'spam' && (
 							<SpamSection

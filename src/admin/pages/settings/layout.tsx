@@ -21,6 +21,10 @@ const sidebarNavItems = [
     href: "#/settings/labels",
   },
   {
+    title: __("recipientsTitle", "Recipients"),
+    href: "#/settings/recipients",
+  },
+  {
     title: "CAPTCHA",
     href: "#/settings/captcha",
   },

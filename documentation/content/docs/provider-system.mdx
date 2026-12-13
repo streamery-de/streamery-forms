@@ -27,6 +27,7 @@ ein Weg sendet.
 |---|---|
 | `EXECUTION_SYNC`, `EXECUTION_ASYNC` | Werte für den Ausführungsmodus |
 | `get_execution_mode(?string $action_type = null): string` | Standard `sync`. `async` zurückgeben, um im Hintergrund zu laufen. Aktionen, die dem Besucher direkt antworten (Login, Registrierung), bleiben `sync` |
+| `capture_delivery_context(array $context, array $settings, array $submission_data, string $form_identifier): array` | Seit 1.2.0. Läuft beim Absenden; was der Provider in den Kontext schreibt, wird mit der Zustellung gespeichert und kommt als `DeliveryContext::get_meta()` zurück (z. B. die Empfänger des E-Mail-Providers) |
 | `deliver(DeliveryContext $ctx): DeliveryResult` | Ein Zustellversuch mit ausführlichem Ergebnis. Die Standardimplementierung ruft `process_submission()` auf: `true` wird `ok()`, `false` wird `retry('provider_failed')` |
 | `with_submission_meta(array $meta, callable $callback)` | Führt den Callback mit den beim Absenden festgehaltenen Daten aus, damit `{date}`, `{time}` und `{ip_address}` zur Einsendung passen. In einem eigenen `deliver()` verwenden |
 | `settings_with_meta(DeliveryContext $ctx): array` | Feed-Einstellungen plus `_submission_meta`, `_delivery_id` und `_attempt` |
@@ -105,11 +106,14 @@ ankommen, der Empfänger sollte Wiederholungen erkennen (Webhook:
 | `streamery-forms/delivery/failed_inbox_url` | Filter | `$url` |
 | `streamery-forms/system_status/mail_transport` | Filter | `$transport` |
 | `streamery-forms/system_status/scheduler_available` | Filter | `$available` |
+| `streamery-forms/email/recipients` | Filter | `$to, $form_identifier, $submission_data, $page` (seit 1.2.0, siehe [Empfänger](./email-recipients)) |
+| `streamery-forms/email/recipient_choices` | Filter | `$choices, $form_identifier` (seit 1.2.0) |
+| `streamery-forms/form/recipient_ref` | Filter | `$ref, $form_identifier, $post_id, $attrs` (seit 1.2.0) |
 
 ## Datenschutz
 
 Zustellungen, Versuche und die zugehörigen E-Mail-Logs werden mit dem Eintrag gelöscht
-(Papierkorb leeren, Aufbewahrungsfrist des Formulars, WordPress-Löschanfrage). Anfrage und
+(Papierkorb leeren, Löschfrist des Formulars oder globale Löschfrist, WordPress-Löschanfrage). Anfrage und
 Antwort verfallen nach 0, 7, 30 (Standard) oder 90 Tagen (Einstellungen → Allgemein); Status,
 Code und Fehler bleiben. Fehlermeldungen daher ohne unnötige personenbezogene Daten formulieren.
 

@@ -1,0 +1,137 @@
+---
+title: Empfänger, Reply-To, CC und Löschfristen
+description: Empfänger je Seite, Kopf-Felder der E-Mail-Benachrichtigung und Löschfrist je Formular (seit 1.2.0)
+---
+
+# Empfänger, Reply-To, CC und Löschfristen
+
+## Überblick
+
+- **Empfänger je Seite:** Ein Formular kann seine Benachrichtigungen an einen Empfänger aus einer
+  serverseitigen Liste schicken, z. B. an den Ansprechpartner der Seite, auf der ein
+  Footer-Formular steht. Der Browser sendet nie eine Adresse, nur eine für das Formular signierte
+  Referenz. Das Formular taugt damit nicht als Spam-Relay.
+- **Reply-To und CC** je E-Mail-Feed, mit Platzhaltern. Jede Adresse wird geprüft.
+- **Löschfrist je Formular** mit globaler Vorgabe.
+
+## Empfängerliste
+
+Einstellungen → Empfänger: Name, E-Mail-Adresse und Schlüssel (Referenz). Ohne Schlüssel wird er
+aus dem Namen erzeugt. Erlaubt sind Buchstaben, Ziffern und `_ . : -`, höchstens 64 Zeichen.
+
+Themes und Plugins ergänzen die Liste mit einem Filter, z. B. um Ansprechpartner aus einem
+eigenen Beitragstyp:
+
+```php
+add_filter('streamery-forms/email/recipient_choices', function ($choices, $form_identifier) {
+    foreach (get_posts(array('post_type' => 'contact', 'numberposts' => -1)) as $contact) {
+        $choices['contact:' . $contact->ID] = array(
+            'label' => $contact->post_title,
+            'email' => get_post_meta($contact->ID, 'email', true),
+        );
+    }
+    return $choices;
+}, 10, 2);
+```
+
+Einträge mit ungültigem Schlüssel oder ungültiger Adresse werden verworfen.
+
+## Empfänger wählen
+
+- **Im Block:** Formulareinstellungen → Empfänger (Attribut `recipientRef`).
+- **Je Seite im Theme:** Filter `streamery-forms/form/recipient_ref`. Er läuft beim Rendern des
+  Formular-Blocks und gilt auch, wenn das Formular in einem Pattern oder Template-Teil steckt.
+
+```php
+add_filter('streamery-forms/form/recipient_ref', function ($ref, $form_identifier, $post_id) {
+    if ('kontakt-footer' !== $form_identifier) {
+        return $ref;
+    }
+    $contact_id = (int) get_post_meta($post_id, 'ansprechpartner', true);
+    return $contact_id ? 'contact:' . $contact_id : $ref;
+}, 10, 3);
+```
+
+Das Plugin schreibt dann `data-recipient="<ref>.<signatur>"` auf das `<form>`-Element. Die
+Signatur ist ein HMAC über Formular und Referenz mit dem Salt der Seite; sie ist für alle
+Besucher gleich und verträgt Full-Page-Caches. Beim Absenden prüft der Server die Signatur und
+schlägt die Referenz erneut in der Liste nach. Ein ungültiger Token wird ignoriert; die
+Benachrichtigung geht dann an die Adresse des Feeds, und der Posteingang zeigt bei der Zustellung
+„Empfänger der Seite abgelehnt“ (`context.recipient_rejected`).
+
+## E-Mail-Feed
+
+| Einstellung | Bedeutung |
+|---|---|
+| `to_email` | Wie bisher; mehrere Adressen durch Kommas getrennt. Ein Platzhalter muss genau eine gültige Adresse ergeben. |
+| `recipient_mode` | `ignore` (Standard), `replace` (statt `to_email`) oder `add` (zusätzlich) |
+| `reply_to` | Eine Adresse, z. B. `{form_primary_mail}` oder `{email}`. Entfällt, wenn sie nicht aufgelöst werden kann. |
+| `cc` | Bis zu 10 Adressen, Platzhalter erlaubt. Ungültige und bereits in To enthaltene entfallen. |
+
+Je Formular (Formulareinstellungen → Anbieter & Aktionen) lässt sich nur `reply_to` überschreiben,
+und nur mit dem Platzhalter eines Felds (z. B. `{email}`) oder leer. `recipient_mode`, `cc` und
+`to_email` bleiben beim Feed: Block-Attribute schreiben Autoren, nicht Admins, und ein Autor soll
+Benachrichtigungen weder umleiten noch sich in Kopie setzen können. Bestätigungen an den Absender
+bleiben auf `ignore`.
+
+Ein Beitrag übernimmt die `formId` eines anderen Beitrags nur, wenn der ursprüngliche Beitrag das
+Formular nicht mehr enthält, gelöscht ist oder der speichernde Benutzer ihn bearbeiten darf
+(`FormRegistry::may_take_over()`).
+
+Neue Platzhalter: `{recipient_name}`, `{recipient_email}`.
+
+Zum Schluss läuft der Filter `streamery-forms/email/recipients`:
+
+```php
+add_filter('streamery-forms/email/recipients', function ($to, $form_identifier, $submission_data, $page) {
+    // $page: post_id, page_url, recipient (ref, label, email oder null), feed_id
+    return $to;
+}, 10, 4);
+```
+
+### Zeitpunkt
+
+Empfänger werden **beim Absenden** festgelegt. Für den Hintergrundversand speichert das Plugin den
+gewählten Empfänger (`context.recipient`) und die fertige To-Liste (`context.email_recipients`) mit
+der Zustellung. Spätere Versuche und „Erneut senden“ nutzen diese Werte, auch wenn sich Liste,
+Filter oder Seite inzwischen geändert haben. Ergab sich beim Absenden keine gültige Adresse, wird
+nichts gespeichert; ein erneuter Versuch nach Korrektur des Feeds greift dann die neuen Werte.
+
+Andere Provider können dasselbe mit `AbstractProvider::capture_delivery_context()` tun.
+
+## Löschfrist
+
+- **Global:** Einstellungen → Allgemein → „Einträge löschen nach“ (Option
+  `streamery_forms_entry_retention_days`, Standard 0 = unbegrenzt, höchstens 3650, Vorschlag 365).
+- **Je Formular:** Formulareinstellungen → Datenschutz. Leer = globale Einstellung, 0 = unbegrenzt.
+
+Der tägliche Cron-Job `streamery_forms_purge_expired_entries` löscht abgelaufene Einträge samt
+hochgeladener Dateien (`uploads/streamery-forms/`), Zustellungen, Versuchen und verknüpften
+E-Mail-Logs. Einträge von Formularen, die nicht mehr im Index stehen (Seite oder Formular gelöscht),
+fallen unter die globale Frist. Gerechnet wird in der Zeitzone der Website, wie `date_created`
+gespeichert ist. Ein negativer Wert gilt als „global“.
+
+Hochgeladene Dateien werden auch bei der Datenschutz-Löschung und beim Leeren des Papierkorbs
+entfernt (`Core\EntryFiles`). „Formular-Verwendung“ zeigt die wirksame
+Frist und ob sie vom Formular oder global kommt. Formular-Indexzeilen älterer Versionen werden vor
+dem Löschen neu indiziert (`FormRegistry::INDEX_VERSION`), damit ein leeres Feld als „global“ und
+nicht als „unbegrenzt“ gilt.
+
+## REST
+
+| Route | Recht |
+|---|---|
+| `GET/POST settings/recipients` | Einstellungen verwalten |
+| `GET/POST settings/entry-retention` | Einstellungen verwalten |
+| `GET recipients/choices` | `edit_posts` (Block-Editor); Adressen nur mit dem Recht „Einstellungen verwalten“ |
+| `POST submit` | öffentlich; neuer optionaler Parameter `recipient` (Token) |
+
+## Wichtige Dateien
+
+- `includes/Core/Recipients.php` – Liste, Signatur, Render-Filter
+- `includes/Providers/Email.php` – Empfänger, Reply-To, CC
+- `includes/Controllers/Submissions/Handler.php` – Kontext beim Absenden
+- `includes/Core/Retention.php` – Löschfrist
+- `includes/Controllers/Recipients/Actions.php` – REST
+- `src/components/form-settings/sections/RecipientSection.tsx`, `EmailHeadersEditor.tsx`, `PrivacySection.tsx`
+- `src/admin/pages/settings/recipients.tsx`
