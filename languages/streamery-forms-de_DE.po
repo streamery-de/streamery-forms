@@ -4475,3 +4475,310 @@ msgstr "Textbereich"
 msgctxt "block description"
 msgid "Textarea block for Streamery Forms."
 msgstr "Textbereich-Block für Streamery Forms."
+
+# Gravity Forms import
+
+msgid "Missing Gravity Forms form ID."
+msgstr "Die Gravity-Forms-Formular-ID fehlt."
+
+msgid "The content does not contain a form block."
+msgstr "Der Inhalt enthält keinen Formular-Block."
+
+msgid "Form: %s"
+msgstr "Formular: %s"
+
+msgid "%1$s – %2$s"
+msgstr "%1$s – %2$s"
+
+msgid "Spam protection"
+msgstr "Spamschutz"
+
+msgid "A honeypot field was added (it was off in Gravity Forms)."
+msgstr "Ein Honeypot-Feld wurde ergänzt (in Gravity Forms war es aus)."
+
+msgid "Step %d"
+msgstr "Schritt %d"
+
+msgid "Pages"
+msgstr "Seiten"
+
+msgid "%d pages became steps with navigation."
+msgstr "%d Seiten wurden zu Schritten mit Navigation."
+
+msgid "Field is hidden or administrative in Gravity Forms and was not taken over."
+msgstr "Das Feld ist in Gravity Forms verborgen oder administrativ und wurde nicht übernommen."
+
+msgid "Field type \"%s\" has no counterpart in Streamery Forms."
+msgstr "Der Feldtyp „%s“ hat in Streamery Forms keine Entsprechung."
+
+msgid "HTML content was put into a paragraph; check the formatting."
+msgstr "Der HTML-Inhalt steht jetzt in einem Absatz; bitte die Formatierung prüfen."
+
+msgid "Hidden fields are not supported yet; the value was not taken over."
+msgstr "Versteckte Felder werden noch nicht unterstützt; der Wert wurde nicht übernommen."
+
+msgid "CAPTCHA block added; choose and configure the provider under Settings → CAPTCHA."
+msgstr "CAPTCHA-Block ergänzt; den Anbieter unter Einstellungen → CAPTCHA wählen und einrichten."
+
+msgid "The second \"confirm e-mail\" field was left out."
+msgstr "Das zweite Feld „E-Mail bestätigen“ wurde weggelassen."
+
+msgid "Minimum and maximum of the number field were not taken over."
+msgstr "Minimum und Maximum des Zahlenfelds wurden nicht übernommen."
+
+msgid "Input field"
+msgstr "Eingabefeld"
+
+msgid "Text area"
+msgstr "Textbereich"
+
+msgid "Dropdown"
+msgstr "Auswahlliste"
+
+msgid "Multi-select became a checkbox group."
+msgstr "Die Mehrfachauswahl wurde zu einer Checkbox-Gruppe."
+
+msgid "Radio buttons"
+msgstr "Radio-Buttons"
+
+msgid "Consent checkbox"
+msgstr "Einwilligungs-Checkbox"
+
+msgid "Date field"
+msgstr "Datumsfeld"
+
+msgid "Time field"
+msgstr "Uhrzeitfeld"
+
+msgid "File upload"
+msgstr "Datei-Upload"
+
+msgid "No visible parts."
+msgstr "Keine sichtbaren Teilfelder."
+
+msgid "Split into %d separate input fields."
+msgstr "In %d einzelne Eingabefelder aufgeteilt."
+
+msgid "The default value uses a merge tag and was removed."
+msgstr "Der Standardwert nutzt einen Merge-Tag und wurde entfernt."
+
+msgid "Only the first preselected choice was kept."
+msgstr "Nur die erste vorausgewählte Option wurde übernommen."
+
+msgid "A condition could not be taken over (operator not supported); the element is always shown."
+msgstr "Eine Bedingung ließ sich nicht übernehmen (Operator nicht unterstützt); das Element wird immer angezeigt."
+
+msgid "Notification"
+msgstr "Benachrichtigung"
+
+msgid "Notification is inactive in Gravity Forms."
+msgstr "Die Benachrichtigung ist in Gravity Forms inaktiv."
+
+msgid "Event \"%s\" is not supported (only \"form submitted\")."
+msgstr "Das Ereignis „%s“ wird nicht unterstützt (nur „Formular abgeschickt“)."
+
+msgid "Sender address was not a fixed address; the site address is used."
+msgstr "Der Absender war keine feste Adresse; es wird die Adresse der Website verwendet."
+
+msgid "%s is not supported by the e-mail provider yet and was left out."
+msgstr "%s unterstützt der E-Mail-Provider noch nicht; es wurde weggelassen."
+
+msgid "No e-mail notification was created; submissions only go to the inbox."
+msgstr "Es wurde keine E-Mail-Benachrichtigung angelegt; Einsendungen landen nur im Posteingang."
+
+msgid "The recipient field no longer exists; notification left out."
+msgstr "Das Empfängerfeld gibt es nicht mehr; die Benachrichtigung wurde weggelassen."
+
+msgid "A routing rule could not be taken over; that recipient was left out."
+msgstr "Eine Routing-Regel ließ sich nicht übernehmen; dieser Empfänger wurde weggelassen."
+
+msgid "Routing became %d e-mail feeds with conditions."
+msgstr "Das Routing wurde zu %d E-Mail-Feeds mit Bedingungen."
+
+msgid "Recipient \"%s\" is not an e-mail address and was left out."
+msgstr "Der Empfänger „%s“ ist keine E-Mail-Adresse und wurde weggelassen."
+
+msgid "%d recipients became one e-mail feed each."
+msgstr "%d Empfänger wurden zu je einem E-Mail-Feed."
+
+msgid "Notification condition (\"any\") and routing could not be combined; only the routing rule applies."
+msgstr "Bedingung der Benachrichtigung („beliebige“) und Routing ließen sich nicht kombinieren; es gilt nur die Routing-Regel."
+
+msgid "Unknown merge tags left as they are: %s"
+msgstr "Unbekannte Merge-Tags blieben unverändert: %s"
+
+msgid "Confirmation"
+msgstr "Bestätigung"
+
+msgid "Conditional confirmations are not supported; only the default confirmation was taken over."
+msgstr "Bedingte Bestätigungen werden nicht unterstützt; nur die Standardbestätigung wurde übernommen."
+
+msgid "The confirmation page is not on this site; set the redirect URL by hand."
+msgstr "Die Bestätigungsseite liegt nicht auf dieser Website; bitte die Weiterleitungs-URL von Hand setzen."
+
+msgid "Redirect to the confirmation page."
+msgstr "Weiterleitung auf die Bestätigungsseite."
+
+msgid "The query string of the redirect was left out."
+msgstr "Der Query-String der Weiterleitung wurde weggelassen."
+
+msgid "Redirect after sending."
+msgstr "Weiterleitung nach dem Absenden."
+
+msgid "The confirmation text contained merge tags; they were removed."
+msgstr "Der Bestätigungstext enthielt Merge-Tags; sie wurden entfernt."
+
+msgid "Confirmation text taken over (as plain text)."
+msgstr "Bestätigungstext übernommen (als reiner Text)."
+
+msgid "Form settings"
+msgstr "Formulareinstellungen"
+
+msgid "Entry limit is not supported."
+msgstr "Ein Eintragslimit wird nicht unterstützt."
+
+msgid "Form schedule is not supported."
+msgstr "Ein Zeitplan für das Formular wird nicht unterstützt."
+
+msgid "\"Require login\" is not supported."
+msgstr "„Anmeldung erforderlich“ wird nicht unterstützt."
+
+msgid "Entries"
+msgstr "Einträge"
+
+msgid "%d entries stay in Gravity Forms; entries are not imported."
+msgstr "%d Einträge bleiben in Gravity Forms; Einträge werden nicht importiert."
+
+msgid "The file is not a Gravity Forms export (invalid JSON)."
+msgstr "Die Datei ist kein Gravity-Forms-Export (ungültiges JSON)."
+
+msgid "The file does not contain any Gravity Forms forms."
+msgstr "Die Datei enthält keine Gravity-Forms-Formulare."
+
+msgid "Streamery Forms:"
+msgstr "Streamery Forms:"
+
+msgid "Review and import"
+msgstr "Prüfen und importieren"
+
+msgid "Plan or content missing."
+msgstr "Plan oder Inhalt fehlt."
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Invalid blocks after conversion:"
+msgstr "Ungültige Blöcke nach der Umwandlung:"
+
+msgid "Replace the embedded Gravity forms on these pages? A revision of every page is saved first."
+msgstr "Die eingebundenen Gravity-Formulare auf diesen Seiten ersetzen? Von jeder Seite wird vorher eine Revision gespeichert."
+
+msgid "Replaced: %1$d in %2$d pages. Kept as shortcode: %3$d."
+msgstr "Ersetzt: %1$d auf %2$d Seiten. Als Shortcode belassen: %3$d."
+
+msgid "Not imported yet:"
+msgstr "Noch nicht importiert:"
+
+msgid "taken over"
+msgstr "übernommen"
+
+msgid "approximated"
+msgstr "angenähert"
+
+msgid "left out"
+msgstr "weggelassen"
+
+msgid "Import from Gravity Forms"
+msgstr "Import aus Gravity Forms"
+
+msgid "Each Gravity form becomes a synced pattern with a Streamery form, its notifications become e-mail feeds. Nothing is saved before you click Import. Entries stay in Gravity Forms."
+msgstr "Jedes Gravity-Formular wird zu einer synchronisierten Vorlage mit einem Streamery-Formular, seine Benachrichtigungen werden zu E-Mail-Feeds. Gespeichert wird erst, wenn Sie auf Importieren klicken. Einträge bleiben in Gravity Forms."
+
+msgid "1. Source"
+msgstr "1. Quelle"
+
+msgid "Gravity Forms on this site"
+msgstr "Gravity Forms auf dieser Website"
+
+msgid "%d forms found"
+msgstr "%d Formulare gefunden"
+
+msgid "Gravity Forms is not active (that is fine)"
+msgstr "Gravity Forms ist nicht aktiv (das ist in Ordnung)"
+
+msgid "No Gravity Forms data on this site"
+msgstr "Keine Gravity-Forms-Daten auf dieser Website"
+
+msgid "Export file (JSON)"
+msgstr "Exportdatei (JSON)"
+
+msgid "Gravity Forms → Import/Export → Export Forms on the old site."
+msgstr "Auf der alten Website: Formulare → Import/Export → Formulare exportieren."
+
+msgid "Analyze forms"
+msgstr "Formulare analysieren"
+
+msgid "2. Review and import"
+msgstr "2. Prüfen und importieren"
+
+msgid "No forms found."
+msgstr "Keine Formulare gefunden."
+
+msgid "%d fields"
+msgstr "%d Felder"
+
+msgid "%d e-mail feeds"
+msgstr "%d E-Mail-Feeds"
+
+msgid "imported, edited since"
+msgstr "importiert, seitdem bearbeitet"
+
+msgid "already imported"
+msgstr "bereits importiert"
+
+msgid "Skipped: the pattern was edited after the last import."
+msgstr "Übersprungen: Die Vorlage wurde nach dem letzten Import bearbeitet."
+
+msgid "Updated."
+msgstr "Aktualisiert."
+
+msgid "Imported."
+msgstr "Importiert."
+
+msgid "Edit pattern"
+msgstr "Vorlage bearbeiten"
+
+msgid "Import selected (%d)"
+msgstr "Auswahl importieren (%d)"
+
+msgid "Also overwrite patterns edited after the import"
+msgstr "Auch nach dem Import bearbeitete Vorlagen überschreiben"
+
+msgid "3. Embedded forms"
+msgstr "3. Eingebundene Formulare"
+
+msgid "While Gravity Forms is inactive, its shortcode and block show the imported form. You can also replace them in the content with the pattern."
+msgstr "Solange Gravity Forms inaktiv ist, zeigen Shortcode und Block das importierte Formular. Sie können sie im Inhalt auch durch die Vorlage ersetzen."
+
+msgid "Find embedded forms"
+msgstr "Eingebundene Formulare suchen"
+
+msgid "Replace with patterns"
+msgstr "Durch Vorlagen ersetzen"
+
+msgid "No page embeds a Gravity form."
+msgstr "Keine Seite bindet ein Gravity-Formular ein."
+
+msgid "Gravity forms"
+msgstr "Gravity-Formulare"
+
+msgid "replaceable"
+msgstr "ersetzbar"
+
+msgid "stays shortcode"
+msgstr "bleibt Shortcode"
+
+msgid "%d Gravity Forms form found on this site. You can import it as a Streamery form."
+msgid_plural "%d Gravity Forms forms found on this site. You can import them as Streamery forms."
+msgstr[0] "%d Gravity-Forms-Formular auf dieser Website gefunden. Sie können es als Streamery-Formular importieren."
+msgstr[1] "%d Gravity-Forms-Formulare auf dieser Website gefunden. Sie können sie als Streamery-Formulare importieren."

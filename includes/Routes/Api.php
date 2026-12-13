@@ -125,6 +125,14 @@ Route::prefix(
 		$route->get('/email-templates/{name}', '\StreameryForms\Controllers\EmailTemplates\Actions@get_template', $manage_settings);
 		$route->post('/email-templates/preview', '\StreameryForms\Controllers\EmailTemplates\Actions@preview_template', $manage_settings);
 
+		// Gravity Forms import (creates patterns and feeds -- settings only).
+		$route->get('/import/gravityforms/status', '\StreameryForms\Controllers\Import\GravityForms@status', $manage_settings);
+		$route->post('/import/gravityforms/convert', '\StreameryForms\Controllers\Import\GravityForms@convert', $manage_settings);
+		$route->post('/import/gravityforms/save', '\StreameryForms\Controllers\Import\GravityForms@save', $manage_settings);
+		$route->get('/import/gravityforms/embeds', '\StreameryForms\Controllers\Import\GravityForms@embeds', $manage_settings);
+		$route->post('/import/gravityforms/embeds/replace', '\StreameryForms\Controllers\Import\GravityForms@replace_embeds', $manage_settings);
+		$route->post('/import/gravityforms/dismiss', '\StreameryForms\Controllers\Import\GravityForms@dismiss', $manage_settings);
+
 		// Allow hooks to add more custom API routes.
 		do_action('streamery-forms/api', $route);
 	}

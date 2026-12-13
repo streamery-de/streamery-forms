@@ -82,6 +82,7 @@ final class StreameryForms
 			Menu::get_instance()->init();
 			Support::get_instance()->init();
 			Admin::get_instance()->bootstrap();
+			\StreameryForms\Import\GravityForms\Notice::get_instance()->init();
 			Deactivate::get_instance()->init();
 			\StreameryForms\Core\Crypto::maybe_show_unavailable_notice();
 		}
@@ -104,6 +105,10 @@ final class StreameryForms
 		Frontend::get_instance()->bootstrap();
 		API::get_instance()->init();
 		Smtp::get_instance()->init();
+		\StreameryForms\Import\GravityForms\Embeds::get_instance()->init();
+		if (defined('WP_CLI') && WP_CLI) {
+			\WP_CLI::add_command('streamery-forms import gravityforms', \StreameryForms\Cli\GravityFormsCommand::class);
+		}
 		EmailLogger::get_instance()->init();
 
 		add_action('init', array($this, 'register_blocks'), 10);

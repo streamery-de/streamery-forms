@@ -81,6 +81,14 @@ class Menu
 				'menu_slug'   => $settings_slug,
 				'function'    => array($this, 'admin_page'),
 			),
+			array(
+				'parent_slug' => $this->parent_slug,
+				'page_title'  => __('Import', 'streamery-forms'),
+				'menu_title'  => __('Import', 'streamery-forms'),
+				'capability'  => 'manage_options',
+				'menu_slug'   => $this->parent_slug . '-import',
+				'function'    => array($this, 'admin_page'),
+			),
 		);
 
 		$plugin_submenu_pages = apply_filters('streamery-forms/submenu_pages', $submenu_pages);
@@ -118,6 +126,8 @@ class Menu
 			$default_route = '#/settings';
 		} elseif ($page === $forms_usage_slug) {
 			$default_route = '#/forms-usage';
+		} elseif ($page === $this->parent_slug . '-import') {
+			$default_route = '#/import';
 		}
 
 		if ('' !== $default_route) {

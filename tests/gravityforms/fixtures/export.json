@@ -1,0 +1,110 @@
+{
+	"0": {
+		"id": 3,
+		"title": "Kontakt Baustoffe",
+		"description": "",
+		"labelPlacement": "top_label",
+		"button": { "type": "text", "text": "Anfrage senden" },
+		"enableHoneypot": false,
+		"fields": [
+			{ "type": "section", "id": 10, "label": "Ihre Daten", "description": "Pflichtfelder sind markiert." },
+			{
+				"type": "name", "id": 1, "label": "Name", "isRequired": true, "nameFormat": "advanced",
+				"inputs": [
+					{ "id": "1.2", "label": "Anrede", "isHidden": true },
+					{ "id": "1.3", "label": "Vorname" },
+					{ "id": "1.4", "label": "Zweiter Vorname", "isHidden": true },
+					{ "id": "1.6", "label": "Nachname" },
+					{ "id": "1.8", "label": "Suffix", "isHidden": true }
+				]
+			},
+			{ "type": "email", "id": 2, "label": "E-Mail", "isRequired": true, "placeholder": "name@beispiel.de" },
+			{ "type": "phone", "id": 4, "label": "Telefon", "description": "Für Rückfragen", "cssClass": "half first" },
+			{
+				"type": "address", "id": 5, "label": "Lieferadresse",
+				"inputs": [
+					{ "id": "5.1", "label": "Straße und Hausnummer" },
+					{ "id": "5.2", "label": "Adresszeile 2", "isHidden": true },
+					{ "id": "5.3", "label": "Ort" },
+					{ "id": "5.4", "label": "Bundesland", "isHidden": true },
+					{ "id": "5.5", "label": "PLZ" },
+					{ "id": "5.6", "label": "Land", "isHidden": true }
+				]
+			},
+			{
+				"type": "select", "id": 6, "label": "Anliegen", "isRequired": true,
+				"choices": [
+					{ "text": "Angebot", "value": "angebot", "isSelected": true },
+					{ "text": "Lieferung", "value": "lieferung" },
+					{ "text": "Reklamation", "value": "reklamation" }
+				]
+			},
+			{
+				"type": "textarea", "id": 7, "label": "Lieferhinweis", "size": "small",
+				"conditionalLogic": { "actionType": "show", "logicType": "all", "rules": [ { "fieldId": "6", "operator": "is", "value": "lieferung" } ] }
+			},
+			{
+				"type": "checkbox", "id": 8, "label": "Interessen",
+				"choices": [ { "text": "Pflaster", "value": "pflaster" }, { "text": "Dach", "value": "dach" } ],
+				"inputs": [ { "id": "8.1", "label": "Pflaster" }, { "id": "8.2", "label": "Dach" } ],
+				"conditionalLogic": { "actionType": "hide", "logicType": "any", "rules": [ { "fieldId": "6", "operator": "is", "value": "reklamation" } ] }
+			},
+			{ "type": "number", "id": 9, "label": "Menge", "rangeMin": "1", "rangeMax": "", "conditionalLogic": { "actionType": "show", "logicType": "all", "rules": [ { "fieldId": "6", "operator": ">", "value": "2" } ] } },
+			{ "type": "fileupload", "id": 11, "label": "Pläne", "allowedExtensions": "pdf, jpg,png", "maxFileSize": 8, "multipleFiles": true, "maxFiles": "3" },
+			{ "type": "hidden", "id": 12, "label": "Quelle", "defaultValue": "{embed_url}" },
+			{ "type": "list", "id": 13, "label": "Positionen" },
+			{ "type": "text", "id": 14, "label": "Intern", "visibility": "administrative" },
+			{ "type": "html", "id": 15, "label": "Hinweis", "content": "Wir melden uns <strong>innerhalb von 24 Stunden</strong>." },
+			{ "type": "consent", "id": 16, "label": "Datenschutz", "isRequired": true, "checkboxLabel": "Ich stimme der <a href=\"/datenschutz\">Datenschutzerklärung</a> zu." },
+			{ "type": "captcha", "id": 17, "label": "Sicherheitsprüfung" }
+		],
+		"notifications": {
+			"n1": {
+				"id": "n1", "name": "Admin", "isActive": true, "event": "form_submission", "toType": "email",
+				"to": "{admin_email}, verkauf@example.org", "subject": "Neue Anfrage von {Name (Vorname):1.3} {Name (Nachname):1.6}",
+				"message": "{all_fields}<br>Name: {Name:1}<br>Datum: {date_dmy}<br>{entry_url}",
+				"from": "{admin_email}", "fromName": "Staudt Website", "replyTo": "{E-Mail:2}", "bcc": ""
+			},
+			"n2": {
+				"id": "n2", "name": "Kundenbestätigung", "isActive": true, "event": "form_submission", "toType": "field", "toField": "2",
+				"subject": "Danke für Ihre Anfrage", "message": "Hallo {Name (Vorname):1.3},\n\nwir haben Ihre Anfrage erhalten.", "from": "info@example.org", "fromName": "Staudt"
+			},
+			"n3": {
+				"id": "n3", "name": "Routing", "isActive": true, "event": "form_submission", "toType": "routing",
+				"routing": [
+					{ "fieldId": "6", "operator": "is", "value": "reklamation", "email": "reklamation@example.org" },
+					{ "fieldId": "6", "operator": "is", "value": "lieferung", "email": "dispo@example.org" },
+					{ "fieldId": "6", "operator": "<", "value": "3", "email": "x@example.org" }
+				],
+				"subject": "Routing: {form_title}", "message": "{all_fields}"
+			},
+			"n4": { "id": "n4", "name": "Alt", "isActive": false, "event": "form_submission", "toType": "email", "to": "alt@example.org" },
+			"n5": { "id": "n5", "name": "Zahlung", "isActive": true, "event": "complete_payment", "toType": "email", "to": "pay@example.org" }
+		},
+		"confirmations": {
+			"c1": { "id": "c1", "name": "Standard", "isDefault": true, "type": "message", "message": "Danke, {Name (Vorname):1.3}! Wir melden uns." },
+			"c2": { "id": "c2", "name": "Reklamation", "isDefault": false, "isActive": true, "type": "redirect", "url": "https://example.org/reklamation" }
+		}
+	},
+	"1": {
+		"id": 7,
+		"title": "Rückruf (mehrseitig)",
+		"button": { "text": "Absenden" },
+		"enableHoneypot": true,
+		"pagination": { "type": "steps", "pages": [ "Kontakt", "Termin" ] },
+		"lastPageButton": { "text": "Zurück zum Kontakt" },
+		"save": { "enabled": true, "button": { "text": "Später weitermachen" } },
+		"fields": [
+			{ "type": "text", "id": 1, "label": "Name", "isRequired": true, "labelPlacement": "hidden_label", "placeholder": "Ihr Name" },
+			{ "type": "radio", "id": 2, "label": "Rückruf gewünscht?", "enableOtherChoice": true, "choices": [ { "text": "Ja", "value": "ja" }, { "text": "Nein", "value": "nein" } ] },
+			{ "type": "page", "id": 3, "nextButton": { "text": "Weiter zum Termin" }, "previousButton": { "text": "Zurück" },
+				"conditionalLogic": { "actionType": "show", "logicType": "all", "rules": [ { "fieldId": "2", "operator": "is", "value": "ja" } ] } },
+			{ "type": "date", "id": 4, "label": "Datum", "placeholder": "TT.MM.JJJJ" },
+			{ "type": "time", "id": 5, "label": "Uhrzeit" },
+			{ "type": "text", "id": 6, "label": "Name", "adminLabel": "" }
+		],
+		"notifications": [],
+		"confirmations": [ { "id": "c1", "isDefault": true, "type": "page", "pageId": 999999 } ]
+	},
+	"version": "2.8.18"
+}
