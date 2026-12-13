@@ -170,26 +170,20 @@ class Email extends AbstractProvider
             return false;
         }
 
-        $to_email    = $message['to'];
-        $subject     = $message['subject'];
-        $body        = $message['body'];
-        $headers     = $message['headers'];
-        $attachments = $message['attachments'];
-
-        // 4. Send email
-        if (! empty($attachments)) {
+        if (! empty($message['attachments'])) {
             Debug::log(sprintf(
                 'Streamery Forms Email Provider: Attaching %d file(s) to email',
-                count($attachments)
+                count($message['attachments'])
             ));
         }
-        $result = wp_mail($to_email, $subject, $body, $headers, $attachments);
+
+        $result = wp_mail($message['to'], $message['subject'], $message['body'], $message['headers'], $message['attachments']);
 
         if ($result) {
-                Debug::log(sprintf('Streamery Forms Email Provider: Email sent successfully to %s', $to_email));
-            } else {
-                Debug::log(sprintf('Streamery Forms Email Provider Error: wp_mail() failed for %s. Check WordPress mail configuration.', $to_email));
-            }
+            Debug::log(sprintf('Streamery Forms Email Provider: Email sent successfully to %s', $message['to']));
+        } else {
+            Debug::log(sprintf('Streamery Forms Email Provider Error: wp_mail() failed for %s. Check WordPress mail configuration.', $message['to']));
+        }
 
         return $result;
     }

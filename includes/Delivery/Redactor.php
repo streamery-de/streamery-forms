@@ -46,10 +46,13 @@ final class Redactor {
 	private const MIN_SECRET_LENGTH = 4;
 
 	/**
-	 * Header names that carry credentials.
+	 * Query parameter names whose values carry credentials.
 	 */
 	private const SENSITIVE_QUERY_PATTERN = '/(token|secret|signature|passw|auth|api[-_]?key|access[-_]?key|session|^key$|^sig$|^pwd$)/i';
 
+	/**
+	 * Header names that carry credentials.
+	 */
 	private const SENSITIVE_HEADER_PATTERN = '/(authorization|auth|token|secret|signature|password|passwd|api[-_]?key|cookie|session)/i';
 
 	/**
@@ -184,7 +187,8 @@ final class Redactor {
 	}
 
 	/**
-	 * Cuts a body to MAX_BODY_BYTES without splitting a UTF-8 character.
+	 * Cuts a body to $limit bytes (default MAX_BODY_BYTES) without splitting
+	 * a UTF-8 character.
 	 *
 	 * @param string $body  Body.
 	 * @param int    $limit Maximum bytes.

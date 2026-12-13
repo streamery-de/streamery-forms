@@ -38,8 +38,8 @@ defined( 'ABSPATH' ) || exit;
  * Setting "delivery mode" (option streamery_forms_delivery_mode):
  * - auto (default): background, unless the stored system status says safe
  *   mode (option streamery_forms_system_status, key safe_mode). The status is
- *   only read here, never computed per request; it is written by the system
- *   status checks (phase 4). Until then, auto means background.
+ *   only read here, never computed per request; it is written by
+ *   SystemStatus\Monitor.
  * - background: always background.
  * - sync: always in the request.
  */
@@ -194,9 +194,7 @@ final class Dispatcher {
 				Worker::enqueue( $id );
 			}
 			unset( $this->secured[ $id ] );
-		}
 
-		foreach ( $ids as $id ) {
 			$this->after_response[ $id ] = $id;
 		}
 

@@ -20,6 +20,11 @@ defined( 'ABSPATH' ) || exit;
 final class Mail extends Check {
 
 	/**
+	 * The error rate is a problem from one failed e-mail in this many on.
+	 */
+	private const FAILURE_ONE_IN = 5;
+
+	/**
 	 * Area name.
 	 *
 	 * @return string
@@ -34,7 +39,8 @@ final class Mail extends Check {
 	 * @return array<int, array>
 	 */
 	public function run(): array {
-		$sender = self::detect_sender();
+		$settings = get_option( 'streamery_forms_smtp_settings', array() );
+		$sender   = self::detect_sender( $settings );
 
 		$results = array(
 			$this->result(
@@ -49,10 +55,10 @@ final class Mail extends Check {
 			),
 		);
 
-		$settings = get_option( 'streamery_forms_smtp_settings', array() );
+		$label = __( 'E-mail errors (24 hours)', 'streamery-forms' );
 
 		if ( empty( $settings['email_logging'] ) ) {
-			$results[] = $this->result( 'mail_errors', __( 'E-mail errors (24 hours)', 'streamery-forms' ), self::OK, __( 'E-mail logging is off, so there is no error rate.', 'streamery-forms' ) );
+			$results[] = $this->result( 'mail_errors', $label, self::OK, __( 'E-mail logging is off, so there is no error rate.', 'streamery-forms' ) );
 			return $results;
 		}
 
@@ -63,8 +69,8 @@ final class Mail extends Check {
 
 		$results[] = $this->result(
 			'mail_errors',
-			__( 'E-mail errors (24 hours)', 'streamery-forms' ),
-			$failed > 0 && $failed * 5 >= $total ? self::RECOMMENDED : self::OK,
+			$label,
+			$failed > 0 && $failed * self::FAILURE_ONE_IN >= $total ? self::RECOMMENDED : self::OK,
 			sprintf(
 				/* translators: 1: failed e-mails, 2: all e-mails. */
 				__( '%1$d of %2$d e-mails failed.', 'streamery-forms' ),
@@ -80,11 +86,10 @@ final class Mail extends Check {
 	/**
 	 * Name of the detected SMTP setup.
 	 *
+	 * @param mixed $settings SMTP settings of the plugin.
 	 * @return string Empty if none.
 	 */
-	private static function detect_sender(): string {
-		$settings = get_option( 'streamery_forms_smtp_settings', array() );
-
+	private static function detect_sender( $settings ): string {
 		if ( ! empty( $settings['enabled'] ) && ! empty( $settings['host'] ) ) {
 			return __( 'SMTP of Streamery Forms is active.', 'streamery-forms' );
 		}

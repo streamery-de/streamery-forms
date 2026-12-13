@@ -42,7 +42,7 @@ class Install
 	/**
 	 * Option key holding the installed schema version.
 	 */
-	private const DB_VERSION_OPTION = 'streamery_forms_db_version';
+	public const DB_VERSION_OPTION = 'streamery_forms_db_version';
 
 	/**
 	 * Initialize the class

@@ -61,6 +61,22 @@ final class Loopback {
 	private const VERSION = 'v1';
 
 	/**
+	 * Length of the one-time token (letters and digits).
+	 */
+	private const TOKEN_LENGTH = 32;
+
+	/**
+	 * Format of a token, see TOKEN_LENGTH.
+	 */
+	private const TOKEN_PATTERN = '/^[A-Za-z0-9]{32}$/';
+
+	/**
+	 * Seconds a request may be dated in the future, for clock skew between
+	 * web servers behind a balancer.
+	 */
+	private const CLOCK_SKEW = 5;
+
+	/**
 	 * Normalizes a list of delivery IDs: positive ints, unique, sorted.
 	 *
 	 * @param array $ids Raw IDs.
@@ -113,7 +129,7 @@ final class Loopback {
 		$token = isset( $payload['token'] ) && is_string( $payload['token'] ) ? $payload['token'] : '';
 		$sig   = isset( $payload['sig'] ) && is_string( $payload['sig'] ) ? $payload['sig'] : '';
 
-		if ( null === $ids || null === $ts || ! preg_match( '/^[A-Za-z0-9]{32}$/', $token ) || ! preg_match( '/^[a-f0-9]{64}$/', $sig ) ) {
+		if ( null === $ids || null === $ts || ! preg_match( self::TOKEN_PATTERN, $token ) || ! preg_match( '/^[a-f0-9]{64}$/', $sig ) ) {
 			return 'malformed';
 		}
 
@@ -127,8 +143,7 @@ final class Loopback {
 			return 'bad_signature';
 		}
 
-		// Small allowance for clock skew between web servers behind a balancer.
-		if ( $ts > $now + 5 || $now - $ts > self::TTL ) {
+		if ( $ts > $now + self::CLOCK_SKEW || $now - $ts > self::TTL ) {
 			return 'expired';
 		}
 
@@ -155,7 +170,7 @@ final class Loopback {
 	public static function create_payload( array $ids, ?int $now = null ): array {
 		$ids   = array_slice( self::normalize_ids( $ids ), 0, self::MAX_IDS );
 		$ts    = null !== $now ? $now : time();
-		$token = wp_generate_password( 32, false, false );
+		$token = wp_generate_password( self::TOKEN_LENGTH, false, false );
 
 		// Twice the TTL: the transient must outlive the signature, not the other way round.
 		set_transient( self::TOKEN_PREFIX . $token, 1, 2 * self::TTL );
@@ -177,7 +192,7 @@ final class Loopback {
 	 * @return bool
 	 */
 	public static function consume_token( string $token ): bool {
-		if ( ! preg_match( '/^[A-Za-z0-9]{32}$/', $token ) ) {
+		if ( ! preg_match( self::TOKEN_PATTERN, $token ) ) {
 			return false;
 		}
 

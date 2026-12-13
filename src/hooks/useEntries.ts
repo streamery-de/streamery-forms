@@ -84,12 +84,14 @@ export function useEntries(inboxFilters?: (InboxFilters | undefined)) {
       params.append('page', page.toString());
       params.append('per_page', perPage.toString());
 
-      const response = await apiGet<ApiResponse<Entry[]>>(`entries/get?${params.toString()}`);
+      const response = await apiGet<ApiResponse<Entry[]> & { delivery_failed_count?: number }>(
+        `entries/get?${params.toString()}`
+      );
       
       if (response.success && response.data) {
         setEntries(response.data);
         setTotal(response.total || 0);
-        setDeliveryFailedCount((response as { delivery_failed_count?: number }).delivery_failed_count || 0);
+        setDeliveryFailedCount(response.delivery_failed_count || 0);
       } else {
         throw new Error(response.message || 'Failed to fetch entries');
       }

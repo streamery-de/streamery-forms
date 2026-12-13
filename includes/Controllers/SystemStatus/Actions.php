@@ -61,7 +61,7 @@ class Actions {
 	 * @return array
 	 */
 	public function migrate() {
-		delete_option( 'streamery_forms_db_version' );
+		delete_option( Install::DB_VERSION_OPTION );
 		Install::get_instance()->maybe_upgrade_database();
 
 		return $this->get();

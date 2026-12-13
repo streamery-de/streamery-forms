@@ -19,6 +19,22 @@ defined( 'ABSPATH' ) || exit;
 final class Platform extends Check {
 
 	/**
+	 * Below this PHP version the plugin does not run.
+	 */
+	private const PHP_MINIMUM = '7.4';
+
+	/**
+	 * Below this PHP version an update is recommended.
+	 */
+	private const PHP_RECOMMENDED = '8.1';
+
+	/**
+	 * Same minimum as the plugin header ("Requires at least"); "-alpha" lets
+	 * pre-releases of that version pass.
+	 */
+	private const WP_MINIMUM = '6.9-alpha';
+
+	/**
 	 * Area name.
 	 *
 	 * @return string
@@ -33,15 +49,14 @@ final class Platform extends Check {
 	 * @return array<int, array>
 	 */
 	public function run(): array {
-		if ( version_compare( PHP_VERSION, '7.4', '<' ) ) {
+		if ( version_compare( PHP_VERSION, self::PHP_MINIMUM, '<' ) ) {
 			$php = self::CRITICAL;
 		} else {
-			$php = version_compare( PHP_VERSION, '8.1', '<' ) ? self::RECOMMENDED : self::OK;
+			$php = version_compare( PHP_VERSION, self::PHP_RECOMMENDED, '<' ) ? self::RECOMMENDED : self::OK;
 		}
 
 		$wp_version = get_bloginfo( 'version' );
-		// Same minimum as the plugin header ("Requires at least").
-		$wp = version_compare( $wp_version, '6.9-alpha', '<' ) ? self::CRITICAL : self::OK;
+		$wp         = version_compare( $wp_version, self::WP_MINIMUM, '<' ) ? self::CRITICAL : self::OK;
 
 		return array(
 			$this->result( 'php_version', __( 'PHP version', 'streamery-forms' ), $php, PHP_VERSION, __( 'Ask your host to switch to PHP 8.1 or newer.', 'streamery-forms' ) ),

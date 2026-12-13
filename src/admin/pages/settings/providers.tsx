@@ -382,13 +382,13 @@ export default function ProvidersPage() {
     setEditingBodyField(null)
   }
 
-  // When provider type is selected, initialize settings with default values (only for new providers)
   useEffect(() => {
     apiGet<{ feed_ids: number[] }>('/system-status/broken-feeds')
       .then((response) => setBrokenFeedIds(response.feed_ids || []))
       .catch(() => setBrokenFeedIds([]))
   }, [])
 
+  // When provider type is selected, initialize settings with default values (only for new providers)
   useEffect(() => {
     // Only set defaults when creating a new provider, not when editing
     if (selectedProviderType && !editingProvider) {

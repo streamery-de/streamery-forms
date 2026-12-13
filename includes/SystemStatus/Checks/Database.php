@@ -59,7 +59,7 @@ final class Database extends Check {
 			}
 		}
 
-		$current = get_option( 'streamery_forms_db_version' ) === Install::DB_VERSION;
+		$current = get_option( Install::DB_VERSION_OPTION ) === Install::DB_VERSION;
 
 		if ( $missing ) {
 			$message = sprintf(

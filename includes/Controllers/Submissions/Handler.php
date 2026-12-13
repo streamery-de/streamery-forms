@@ -152,7 +152,6 @@ class Handler
 
         $entry_id   = 0;
         $queued     = array(); // delivery_id => result key
-        $titles     = array(); // delivery_id => provider title
         $dispatcher = Dispatcher::get_instance();
         $mode       = null;
 
@@ -206,7 +205,6 @@ class Handler
 
                 $result_key           = $pending['provider']->get_slug() . '_' . (int) $pending['feed']->id;
                 $queued[$delivery_id] = $result_key;
-                $titles[$delivery_id] = $pending['provider']->get_title();
                 $results[$result_key] = array(
                     'success'  => true,
                     'provider' => $pending['provider']->get_title(),
@@ -249,11 +247,7 @@ class Handler
 
                 if (! $outcome->is_success()) {
                     $results[$result_key]['code'] = $outcome->get_code();
-                    $errors[] = sprintf(
-                        /* translators: %s: provider title. */
-                        __('Provider "%s" could not process the submission.', 'streamery-forms'),
-                        $titles[$delivery_id]
-                    );
+                    $errors[] = $this->failure_message($results[$result_key]['provider']);
                 }
             }
         }
@@ -286,11 +280,7 @@ class Handler
                     'provider' => $provider->get_title(),
                     'required' => $is_required,
                 ),
-                'error'  => $success ? null : sprintf(
-                    /* translators: %s: provider title. */
-                    __('Provider "%s" could not process the submission.', 'streamery-forms'),
-                    $provider->get_title()
-                ),
+                'error'  => $success ? null : $this->failure_message($provider->get_title()),
             );
         } catch (\Throwable $e) {
             // An \Error message can carry server paths: log it, do not show it.
@@ -304,11 +294,7 @@ class Handler
                     'required' => $is_required,
                 ),
                 'error'  => '' === $message
-                    ? sprintf(
-                        /* translators: %s: provider title. */
-                        __('Provider "%s" could not process the submission.', 'streamery-forms'),
-                        $provider->get_title()
-                    )
+                    ? $this->failure_message($provider->get_title())
                     : sprintf(
                         /* translators: 1: provider title, 2: error message. */
                         __('Error in Provider "%1$s": %2$s', 'streamery-forms'),
@@ -317,6 +303,21 @@ class Handler
                     ),
             );
         }
+    }
+
+    /**
+     * Error shown when a provider reports a failure without a message.
+     *
+     * @param string $provider_title Provider title.
+     * @return string
+     */
+    private function failure_message(string $provider_title): string
+    {
+        return sprintf(
+            /* translators: %s: provider title. */
+            __('Provider "%s" could not process the submission.', 'streamery-forms'),
+            $provider_title
+        );
     }
 
     /**

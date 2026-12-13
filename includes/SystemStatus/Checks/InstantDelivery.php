@@ -37,15 +37,15 @@ final class InstantDelivery extends Check {
 	 * @return array<int, array>
 	 */
 	public function run(): array {
-		$inline = Monitor::inline_available();
-		$test   = Monitor::loopback_result();
+		$no_inline = false === Monitor::inline_available();
+		$test      = Monitor::loopback_result();
 
 		$results = array(
 			$this->result(
 				'finish_request',
 				__( 'Send after the response', 'streamery-forms' ),
-				false === $inline ? self::RECOMMENDED : self::OK,
-				false === $inline
+				$no_inline ? self::RECOMMENDED : self::OK,
+				$no_inline
 					? __( 'fastcgi_finish_request() and litespeed_finish_request() are not available.', 'streamery-forms' )
 					: __( 'The response can be finished before the deliveries are sent.', 'streamery-forms' ),
 				__( 'PHP-FPM or LiteSpeed provide this. Without it, the loopback request is used instead.', 'streamery-forms' )
@@ -53,11 +53,6 @@ final class InstantDelivery extends Check {
 		);
 
 		$label = __( 'Loopback request', 'streamery-forms' );
-		$fix   = sprintf(
-			/* translators: %s: URL of the endpoint. */
-			__( 'The server must be allowed to call itself at %s. Check firewall, password protection, security plugins and DNS.', 'streamery-forms' ),
-			Loopback::url()
-		);
 
 		if ( null === $test ) {
 			$results[] = $this->result( 'loopback', $label, self::OK, __( 'Not tested yet.', 'streamery-forms' ) );
@@ -77,13 +72,17 @@ final class InstantDelivery extends Check {
 			$results[] = $this->result(
 				'loopback',
 				$label,
-				false === $inline ? self::CRITICAL : self::RECOMMENDED,
+				$no_inline ? self::CRITICAL : self::RECOMMENDED,
 				sprintf(
 					/* translators: %s: error message. */
 					__( 'The request failed: %s', 'streamery-forms' ),
 					$test['error']
 				),
-				$fix
+				sprintf(
+					/* translators: %s: URL of the endpoint. */
+					__( 'The server must be allowed to call itself at %s. Check firewall, password protection, security plugins and DNS.', 'streamery-forms' ),
+					Loopback::url()
+				)
 			);
 		}
 

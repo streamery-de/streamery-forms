@@ -24,6 +24,13 @@ defined('ABSPATH') || exit;
  */
 class Database extends AbstractProvider
 {
+    /**
+     * ID of the entry the last process_submission() call stored, 0 if it
+     * stored none. The submission handler attaches the deliveries to it.
+     *
+     * @var int
+     */
+    private $last_entry_id = 0;
 
     /**
      * Returns the unique slug of the provider.
@@ -68,14 +75,6 @@ class Database extends AbstractProvider
     {
         return self::EXECUTION_SYNC;
     }
-
-    /**
-     * ID of the entry the last process_submission() call stored, 0 if it
-     * stored none. The submission handler attaches the deliveries to it.
-     *
-     * @var int
-     */
-    private $last_entry_id = 0;
 
     /**
      * @return int Entry ID of the last successful save, or 0.

@@ -34,6 +34,17 @@ abstract class AbstractProvider
     public const EXECUTION_ASYNC = 'async';
 
     /**
+     * Data captured when the form was submitted (submitted_at, ip, user_id,
+     * locale, page_url, ...), set while a delivery runs.
+     *
+     * Null outside a delivery: then placeholders fall back to the current
+     * request, as before.
+     *
+     * @var array|null
+     */
+    protected $submission_meta = null;
+
+    /**
      * Returns the unique slug of the provider.
      *
      * @return string
@@ -116,17 +127,6 @@ abstract class AbstractProvider
             )
         );
     }
-
-    /**
-     * Data captured when the form was submitted (submitted_at, ip, user_id,
-     * locale, page_url, ...), set while a delivery runs.
-     *
-     * Null outside a delivery: then placeholders fall back to the current
-     * request, as before.
-     *
-     * @var array|null
-     */
-    protected $submission_meta = null;
 
     /**
      * Runs a callback with the submit-time data in place, so placeholders
@@ -398,13 +398,15 @@ abstract class AbstractProvider
             $replacements['{' . $key . '}'] = $prepare($value);
         }
 
+        // Date, time and IP of the submission -- also when a delivery runs later.
+        $submitted_at = $this->get_submitted_timestamp();
+
         // Standard placeholders
         $replacements['{form_identifier}'] = $prepare($form_identifier);
         $replacements['{form_title}']     = $prepare($this->get_form_title($form_identifier));
         $replacements['{site_name}']      = $prepare(get_bloginfo('name'));
-        // Date, time and IP of the submission -- also when a delivery runs later.
-        $replacements['{date}']           = wp_date('Y-m-d', $this->get_submitted_timestamp());
-        $replacements['{time}']           = wp_date('H:i:s', $this->get_submitted_timestamp());
+        $replacements['{date}']           = wp_date('Y-m-d', $submitted_at);
+        $replacements['{time}']           = wp_date('H:i:s', $submitted_at);
         $replacements['{ip_address}']    = $this->get_submission_ip();
         $replacements['{all_fields}']    = $this->format_all_fields($submission_data);
 

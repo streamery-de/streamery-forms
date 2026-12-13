@@ -31,7 +31,7 @@ final class Overview {
 	/**
 	 * Period of the per-feed failure count, in seconds.
 	 */
-	public const FAILURE_PERIOD = 7 * 86400;
+	public const FAILURE_PERIOD = 7 * DAY_IN_SECONDS;
 
 	/**
 	 * Number of entries outside the trash with at least one failed delivery,

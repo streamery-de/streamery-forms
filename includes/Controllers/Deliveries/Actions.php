@@ -15,6 +15,7 @@ use StreameryForms\Core\Capabilities;
 use StreameryForms\Delivery\ManualRetry;
 use StreameryForms\Delivery\Overview;
 use StreameryForms\Models\Deliveries;
+use StreameryForms\Models\DeliveryAttempts;
 use StreameryForms\Models\Entries;
 
 defined( 'ABSPATH' ) || exit;
@@ -124,8 +125,8 @@ class Actions {
 	 * @return array<int, array>
 	 */
 	private function deliveries_of( int $entry_id ): array {
-		$details = Capabilities::can_manage_settings();
-		$manage  = Capabilities::can_manage_entries();
+		$show_details = Capabilities::can_manage_settings();
+		$can_retry    = Capabilities::can_manage_entries();
 
 		$rows = Deliveries::where( 'entry_id', $entry_id )
 			->with( 'attempts_log' )
@@ -135,52 +136,75 @@ class Actions {
 		$deliveries = array();
 
 		foreach ( $rows as $row ) {
-			$attempts = array();
-
-			foreach ( $row->attempts_log as $attempt ) {
-				$item = array(
-					'id'          => (int) $attempt->id,
-					'attempt'     => $attempt->attempt,
-					'dispatch'    => $attempt->dispatch,
-					'started_at'  => Overview::iso( $attempt->started_at ),
-					'duration_ms' => $attempt->duration_ms,
-					'success'     => $attempt->success,
-					'retryable'   => $attempt->retryable,
-					'code'        => $attempt->code,
-					'error'       => $attempt->error,
-				);
-
-				if ( $details ) {
-					$item['request']  = $attempt->request;
-					$item['response'] = $attempt->response;
-				}
-
-				$attempts[] = $item;
-			}
-
-			$deliveries[] = array(
-				'id'              => (int) $row->id,
-				'entry_id'        => $row->entry_id,
-				'feed_id'         => $row->feed_id,
-				'feed_name'       => $row->feed_name,
-				'provider_type'   => $row->provider_type,
-				'action_type'     => $row->action_type,
-				'status'          => $row->status,
-				'skip_reason'     => $row->skip_reason,
-				'dispatch'        => $row->dispatch,
-				'attempts'        => $row->attempts,
-				'max_attempts'    => (int) $row->max_attempts,
-				'next_attempt_at' => Deliveries::STATUS_PENDING === $row->status ? Overview::iso( $row->next_attempt_at ) : null,
-				'last_code'       => $row->last_code,
-				'last_error'      => $row->last_error,
-				'date_created'    => Overview::iso( $row->date_created ),
-				'date_completed'  => Overview::iso( $row->date_completed ),
-				'can_retry'       => $manage && in_array( $row->status, ManualRetry::RETRYABLE_STATUSES, true ),
-				'attempts_log'    => $attempts,
-			);
+			$deliveries[] = $this->format_delivery( $row, $show_details, $can_retry );
 		}
 
 		return $deliveries;
+	}
+
+	/**
+	 * One delivery with its attempts.
+	 *
+	 * @param Deliveries $row          Delivery with attempts_log loaded.
+	 * @param bool       $show_details Whether to include request and response of the attempts.
+	 * @param bool       $can_retry    Whether the current user may send deliveries again.
+	 * @return array
+	 */
+	private function format_delivery( Deliveries $row, bool $show_details, bool $can_retry ): array {
+		$attempts = array();
+
+		foreach ( $row->attempts_log as $attempt ) {
+			$attempts[] = $this->format_attempt( $attempt, $show_details );
+		}
+
+		return array(
+			'id'              => (int) $row->id,
+			'entry_id'        => $row->entry_id,
+			'feed_id'         => $row->feed_id,
+			'feed_name'       => $row->feed_name,
+			'provider_type'   => $row->provider_type,
+			'action_type'     => $row->action_type,
+			'status'          => $row->status,
+			'skip_reason'     => $row->skip_reason,
+			'dispatch'        => $row->dispatch,
+			'attempts'        => $row->attempts,
+			'max_attempts'    => (int) $row->max_attempts,
+			'next_attempt_at' => Deliveries::STATUS_PENDING === $row->status ? Overview::iso( $row->next_attempt_at ) : null,
+			'last_code'       => $row->last_code,
+			'last_error'      => $row->last_error,
+			'date_created'    => Overview::iso( $row->date_created ),
+			'date_completed'  => Overview::iso( $row->date_completed ),
+			'can_retry'       => $can_retry && in_array( $row->status, ManualRetry::RETRYABLE_STATUSES, true ),
+			'attempts_log'    => $attempts,
+		);
+	}
+
+	/**
+	 * One attempt of a delivery.
+	 *
+	 * @param DeliveryAttempts $attempt      Attempt.
+	 * @param bool             $show_details Whether to include request and response.
+	 * @return array
+	 */
+	private function format_attempt( DeliveryAttempts $attempt, bool $show_details ): array {
+		$item = array(
+			'id'          => (int) $attempt->id,
+			'attempt'     => $attempt->attempt,
+			'dispatch'    => $attempt->dispatch,
+			'started_at'  => Overview::iso( $attempt->started_at ),
+			'duration_ms' => $attempt->duration_ms,
+			'success'     => $attempt->success,
+			'retryable'   => $attempt->retryable,
+			'code'        => $attempt->code,
+			'error'       => $attempt->error,
+		);
+
+		if ( $show_details ) {
+			$item['request']  = $attempt->request;
+			$item['response'] = $attempt->response;
+		}
+
+		return $item;
 	}
 
 	/**

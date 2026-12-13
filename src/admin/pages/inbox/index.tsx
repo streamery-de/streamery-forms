@@ -164,6 +164,10 @@ export default function MailPage() {
     }
   }
 
+  /** Highlights a status link unless a folder or the failed deliveries are open. */
+  const statusVariant = (status: string): "default" | "ghost" =>
+    !filter.delivery_failed && filter.status === status && filter.folder_id == null ? "default" : "ghost";
+
   const handleDropOnStatus = async (entryId: number, status: string) => {
     try {
       await updateEntryFn({ id: entryId, status, folder_id: null })
@@ -203,7 +207,7 @@ export default function MailPage() {
       title: __('inbox'),
       label: sidebarCount(getStatusCount(statuses, 'inbox')),
       icon: Inbox,
-      variant: !filter.delivery_failed && filter.status === 'inbox' && filter.folder_id == null ? "default" : "ghost",
+      variant: statusVariant('inbox'),
       onClick: () => {
         leaveDeliveryFailed();
         setInboxFilters({ labels: [], is_read: undefined, status: 'inbox', folder_id: null });
@@ -216,7 +220,7 @@ export default function MailPage() {
       title: __('junk'),
       label: sidebarCount(getStatusCount(statuses, 'junk')),
       icon: ArchiveX,
-      variant: !filter.delivery_failed && filter.status === 'junk' && filter.folder_id == null ? "default" : "ghost",
+      variant: statusVariant('junk'),
       onClick: () => {
         setStatus('junk');
       },
@@ -228,7 +232,7 @@ export default function MailPage() {
       title: __('archive'),
       label: sidebarCount(getStatusCount(statuses, 'archive')),
       icon: Archive,
-      variant: !filter.delivery_failed && filter.status === 'archive' && filter.folder_id == null ? "default" : "ghost",
+      variant: statusVariant('archive'),
       onClick: () => {
         setStatus('archive');
       },
@@ -240,7 +244,7 @@ export default function MailPage() {
       title: __('trash'),
       label: sidebarCount(getStatusCount(statuses, 'trash')),
       icon: Trash2,
-      variant: !filter.delivery_failed && filter.status === 'trash' && filter.folder_id == null ? "default" : "ghost",
+      variant: statusVariant('trash'),
       onClick: () => {
         setStatus('trash');
       },

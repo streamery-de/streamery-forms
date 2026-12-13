@@ -11,6 +11,7 @@
 
 namespace StreameryForms\Controllers\Entries;
 
+use StreameryForms\Delivery\Cleanup;
 use StreameryForms\Delivery\Overview;
 use StreameryForms\Models\Deliveries;
 use StreameryForms\Models\Entries;
@@ -535,7 +536,7 @@ class Actions
 
 			foreach (array_chunk($ids, 500) as $chunk) {
 				// Deliveries first: they must not outlive their entry.
-				\StreameryForms\Delivery\Cleanup::delete_for_entries($chunk);
+				Cleanup::delete_for_entries($chunk);
 				Entries::whereIn('id', $chunk)->delete();
 			}
 

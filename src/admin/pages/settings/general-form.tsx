@@ -10,6 +10,8 @@ import { toast } from "@/components/ui/use-toast"
 import { apiGet, apiPost } from "@/lib/api"
 
 type DeliveryMode = "auto" | "background" | "sync"
+/** What "auto" resolves to on this site. */
+type EffectiveDeliveryMode = Exclude<DeliveryMode, "auto">
 
 export function GeneralForm() {
   const [debugEnabled, setDebugEnabled] = useState(false)
@@ -21,7 +23,7 @@ export function GeneralForm() {
   const [adminBarSaving, setAdminBarSaving] = useState(false)
 
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>("auto")
-  const [deliveryEffective, setDeliveryEffective] = useState<"background" | "sync">("background")
+  const [deliveryEffective, setDeliveryEffective] = useState<EffectiveDeliveryMode>("background")
   const [deliveryLoading, setDeliveryLoading] = useState(true)
   const [deliverySaving, setDeliverySaving] = useState(false)
 
@@ -39,7 +41,7 @@ export function GeneralForm() {
   const loadDeliveryMode = async () => {
     try {
       setDeliveryLoading(true)
-      const response = await apiGet<{ mode: DeliveryMode; effective: "background" | "sync" }>("/settings/delivery-mode")
+      const response = await apiGet<{ mode: DeliveryMode; effective: EffectiveDeliveryMode }>("/settings/delivery-mode")
       if (response.mode) {
         setDeliveryMode(response.mode)
         setDeliveryEffective(response.effective)
@@ -54,7 +56,7 @@ export function GeneralForm() {
   const handleDeliveryModeChange = async (mode: string) => {
     try {
       setDeliverySaving(true)
-      const response = await apiPost<{ mode: DeliveryMode; effective: "background" | "sync"; message: string }>(
+      const response = await apiPost<{ mode: DeliveryMode; effective: EffectiveDeliveryMode; message: string }>(
         "/settings/delivery-mode",
         { mode }
       )

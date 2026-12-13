@@ -26,7 +26,7 @@ final class HttpClassifier {
 	/**
 	 * Maximum response body stored with an attempt.
 	 */
-	public const MAX_BODY_BYTES = 65536;
+	public const MAX_BODY_BYTES = Redactor::MAX_BODY_BYTES;
 
 	/**
 	 * Response headers worth keeping with an attempt.
@@ -114,25 +114,13 @@ final class HttpClassifier {
 		}
 
 		// Mask before cutting, so no secret survives as a prefix at the limit.
-		$body      = Redactor::text( (string) wp_remote_retrieve_body( $response ), $secrets );
-		$truncated = strlen( $body ) > self::MAX_BODY_BYTES;
+		$body = Redactor::body( Redactor::text( (string) wp_remote_retrieve_body( $response ), $secrets ), self::MAX_BODY_BYTES );
 
 		return array(
 			'status'         => $status,
 			'headers'        => $headers,
-			'body'           => $truncated ? self::cut( $body, self::MAX_BODY_BYTES ) : $body,
-			'body_truncated' => $truncated,
+			'body'           => $body['body'],
+			'body_truncated' => $body['truncated'],
 		);
-	}
-
-	/**
-	 * Cuts a string to a byte length without splitting a UTF-8 character.
-	 *
-	 * @param string $value String.
-	 * @param int    $bytes Maximum length in bytes.
-	 * @return string
-	 */
-	private static function cut( string $value, int $bytes ): string {
-		return function_exists( 'mb_strcut' ) ? mb_strcut( $value, 0, $bytes, 'UTF-8' ) : substr( $value, 0, $bytes );
 	}
 }

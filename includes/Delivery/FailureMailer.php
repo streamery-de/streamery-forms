@@ -200,8 +200,7 @@ final class FailureMailer {
 		global $wpdb;
 
 		$name = self::SENT_PREFIX . $feed_id;
-		wp_cache_delete( $name, 'options' );
-		wp_cache_delete( 'notoptions', 'options' );
+		self::forget_cached_option( $name );
 		$previous = (int) get_option( $name, 0 );
 
 		if ( $previous <= 0 ) {
@@ -215,9 +214,20 @@ final class FailureMailer {
 			$won = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", (string) $now, $name, (string) $previous ) );
 		}
 
-		wp_cache_delete( $name, 'options' );
-		wp_cache_delete( 'notoptions', 'options' );
+		self::forget_cached_option( $name );
 
 		return 1 === (int) $won ? $previous : null;
+	}
+
+	/**
+	 * Drops an option from the object cache, so the next read and the
+	 * direct queries in claim() agree with the database.
+	 *
+	 * @param string $name Option name.
+	 * @return void
+	 */
+	private static function forget_cached_option( string $name ): void {
+		wp_cache_delete( $name, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
 	}
 }

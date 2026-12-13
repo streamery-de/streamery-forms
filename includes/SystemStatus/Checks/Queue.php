@@ -72,9 +72,7 @@ final class Queue extends Check {
 	 * @return bool
 	 */
 	private static function has_instant_path(): bool {
-		$test = Monitor::loopback_result();
-
-		return FallbackRule::has_instant_path( Monitor::inline_available(), null === $test ? null : (bool) $test['ok'] );
+		return FallbackRule::has_instant_path( Monitor::inline_available(), Monitor::loopback_ok() );
 	}
 
 	/**

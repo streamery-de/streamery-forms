@@ -54,6 +54,12 @@ final class Monitor {
 	public const REPORT_TTL = 3600;
 
 	/**
+	 * Timeout in seconds of the loopback test the watchdog runs on an
+	 * ordinary request; shorter than the one of the status page.
+	 */
+	private const WATCHDOG_LOOPBACK_TIMEOUT = 3;
+
+	/**
 	 * Transient that keeps concurrent requests -- and the loopback test's own
 	 * request -- from evaluating at the same time.
 	 */
@@ -159,6 +165,17 @@ final class Monitor {
 	}
 
 	/**
+	 * Whether the last loopback test passed.
+	 *
+	 * @return bool|null Null = not tested yet.
+	 */
+	public static function loopback_ok(): ?bool {
+		$test = self::loopback_result();
+
+		return null === $test ? null : (bool) $test['ok'];
+	}
+
+	/**
 	 * Sends a blocking, signed request to the loopback endpoint and stores the
 	 * outcome.
 	 *
@@ -217,12 +234,11 @@ final class Monitor {
 		$now    = null !== $now ? $now : time();
 		$beat   = Heartbeat::data();
 		$inline = self::inline_available();
-		$test   = self::loopback_result();
 		$reason = FallbackRule::reason(
 			self::scheduler_available(),
 			FallbackRule::is_queue_unproven( $beat['last_run'], $beat['since'], $now ),
 			$inline,
-			null === $test ? null : (bool) $test['ok']
+			self::loopback_ok()
 		);
 
 		$status = self::status();
@@ -271,7 +287,7 @@ final class Monitor {
 			Heartbeat::ensure_scheduled();
 
 			if ( $this->needs_loopback_test( $now ) ) {
-				$this->test_loopback( 3 );
+				$this->test_loopback( self::WATCHDOG_LOOPBACK_TIMEOUT );
 			}
 
 			$this->evaluate( $now );

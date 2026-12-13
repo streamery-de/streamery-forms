@@ -66,6 +66,11 @@ final class Worker {
 	public const DISPATCHES = array( 'inline', 'loopback', 'queue', 'sync', 'manual' );
 
 	/**
+	 * Maximum length of a result code (last_code, attempt code).
+	 */
+	private const MAX_CODE = 100;
+
+	/**
 	 * Maximum length of last_error on the delivery row.
 	 */
 	private const MAX_LAST_ERROR = 2000;
@@ -506,7 +511,7 @@ final class Worker {
 	 */
 	private function apply_result( int $delivery_id, int $attempt, int $max_attempts, string $lock, DeliveryResult $result, ?DeliveryContext $ctx ): void {
 		$now   = time();
-		$code  = self::clean_text( $result->get_code(), 100 );
+		$code  = self::clean_text( $result->get_code(), self::MAX_CODE );
 		$error = $result->is_success() ? null : self::clean_text( $result->get_message(), self::MAX_LAST_ERROR );
 
 		if ( $result->is_success() ) {
@@ -693,7 +698,7 @@ final class Worker {
 	 * @return void
 	 */
 	private function insert_attempt( array $values ): void {
-		$values['code'] = self::clean_text( (string) $values['code'], 100 );
+		$values['code'] = self::clean_text( (string) $values['code'], self::MAX_CODE );
 		if ( null !== $values['error'] ) {
 			$values['error'] = self::clean_text( (string) $values['error'], self::MAX_ATTEMPT_ERROR );
 		}

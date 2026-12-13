@@ -41,6 +41,9 @@ const DISPATCHES: Record<string, string> = {
   manual: "deliveryDispatchManual",
 }
 
+/** Translates a known code via its strings key; unknown codes are shown as they are. */
+const translate = (keys: Record<string, string>, code: string) => (keys[code] ? __(keys[code]) : code)
+
 const formatTime = (iso: string | null, pattern = "Pp") => (iso ? format(new Date(iso), pattern) : "")
 
 /** The one line under the feed name: what happened, or what happens next. */
@@ -49,13 +52,12 @@ function summary(delivery: Delivery): string {
   const last = delivery.attempts_log[delivery.attempts_log.length - 1]
 
   if (delivery.status === "skipped") {
-    const reason = delivery.skip_reason || ""
-    if (reason) parts.push(REASONS[reason] ? __(REASONS[reason]) : reason)
+    if (delivery.skip_reason) parts.push(translate(REASONS, delivery.skip_reason))
     return parts.join(" · ")
   }
 
   if (delivery.last_code) {
-    parts.push(REASONS[delivery.last_code] ? __(REASONS[delivery.last_code]) : delivery.last_code)
+    parts.push(translate(REASONS, delivery.last_code))
   }
   if (delivery.status === "success" && last) {
     parts.push(`${last.duration_ms} ms`)
@@ -92,7 +94,7 @@ function Json({ title, value }: { title: string; value: unknown }) {
 function Attempt({ attempt }: { attempt: DeliveryAttempt }) {
   const meta = [
     formatTime(attempt.started_at, "PPpp"),
-    attempt.dispatch && DISPATCHES[attempt.dispatch] ? __(DISPATCHES[attempt.dispatch]) : attempt.dispatch,
+    attempt.dispatch && translate(DISPATCHES, attempt.dispatch),
     `${attempt.duration_ms} ms`,
   ].filter(Boolean)
 
