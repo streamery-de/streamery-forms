@@ -109,6 +109,8 @@ final class StreameryForms
 		PopulatedSelect::get_instance()->init();
 		ConditionalBlocks::get_instance()->init();
 		\StreameryForms\Core\Retention::get_instance()->init();
+		// Signed per-page recipient on rendered forms (see Core\Recipients).
+		\StreameryForms\Core\Recipients::get_instance()->init();
 		Frontend::get_instance()->bootstrap();
 		API::get_instance()->init();
 		Smtp::get_instance()->init();

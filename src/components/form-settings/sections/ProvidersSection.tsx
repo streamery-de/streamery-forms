@@ -15,6 +15,7 @@ import { type FormAttributes, type ProviderOverride } from '@/blockTypes/form';
 import { ProviderConditionalLogicPanel } from '@/blocks/form/ProviderConditionalLogicPanel';
 import { FullscreenTemplateEditor } from '@/components/email-template-editor/FullscreenTemplateEditor';
 import { FieldMapEditor } from '../FieldMapEditor';
+import { EmailHeadersEditor } from '../EmailHeadersEditor';
 
 type Props = {
 	formClientId: string;
@@ -144,6 +145,20 @@ export function ProvidersSection({ formClientId, attributes, setAttributes, setP
 										})
 									}
 								/>
+
+								{feed.provider_type === 'email' && (
+									<EmailHeadersEditor
+										fields={fieldList}
+										feedSettings={feed.settings || {}}
+										value={override.settings || {}}
+										onChange={(settings) =>
+											setProviderOverride(feed.id, {
+												...override,
+												settings,
+											})
+										}
+									/>
+								)}
 
 								{supportsFieldMap && (
 									<FieldMapEditor

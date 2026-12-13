@@ -3,7 +3,7 @@ name: Tests
 # PHP tests for every pull request and for pushes to main and feature branches.
 #
 # - unit:        PHPUnit without WordPress (composer test:unit) on PHP 7.4 and 8.3.
-# - phpcs:       repository ruleset on the asynchronous-delivery code. The rest of
+# - phpcs:       repository ruleset on the asynchronous-delivery and recipient code. The rest of
 #                the code base does not pass the ruleset yet, so it is not checked
 #                here.
 # - integration: PHPUnit with WordPress and MySQL in wp-env (npm run test:php),
@@ -86,6 +86,8 @@ jobs:
           database/Migrations/DeliveryAttempts.php
           database/Migrations/AddDeliveryIdToEmailLogs.php
           database/Migrations/RemoveWebhookLastDelivery.php
+          includes/Core/Recipients.php
+          includes/Controllers/Recipients
 
   integration:
     name: Integration tests (wp-env)

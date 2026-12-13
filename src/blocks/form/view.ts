@@ -150,7 +150,10 @@ window.addEventListener('DOMContentLoaded', () => {
 			clearFormMessage(form as HTMLElement);
 			clearFieldErrors(form as HTMLElement);
 
-			const result = await submitFormWithProviders(data, formIdentifier, renderedAt);
+			// Signed reference to a recipient from the server-side list, set
+			// when the page is rendered (see includes/Core/Recipients.php).
+			const recipient = form.getAttribute('data-recipient') || '';
+			const result = await submitFormWithProviders(data, formIdentifier, renderedAt, recipient);
 
 			// Show debug view if debug data is present
 			if (result.debug) {
@@ -727,7 +730,8 @@ interface SubmitResult {
 async function submitFormWithProviders(
 	formData: Record<string, unknown>,
 	formIdentifier: string,
-	renderedAt: number = 0
+	renderedAt: number = 0,
+	recipient: string = ''
 ): Promise<SubmitResult> {
 	try {
 		const apiUrl = window.streamery_forms?.apiUrl || '';
@@ -736,6 +740,7 @@ async function submitFormWithProviders(
 			form_identifier: formIdentifier,
 			submission_data: formData,
 			rendered_at: renderedAt,
+			...(recipient ? { recipient } : {}),
 		});
 		const send = (withNonce: boolean) =>
 			fetch(`${apiUrl}${namespace}/submit`, {

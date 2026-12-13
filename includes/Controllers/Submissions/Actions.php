@@ -11,6 +11,7 @@
 namespace StreameryForms\Controllers\Submissions;
 
 use StreameryForms\Core\FormRegistry;
+use StreameryForms\Core\Recipients;
 use StreameryForms\Core\SpamProtection;
 use StreameryForms\Core\UploadTokens;
 
@@ -132,6 +133,15 @@ class Actions {
 		}
 
 		$submission_data = $validation['data'];
+
+		// The page may pick a recipient from the server-side list. Only a
+		// reference signed for this form counts, never an address from the
+		// request (see Core\Recipients). An invalid token is ignored.
+		$recipient_token = $request->get_param( 'recipient' );
+		$recipient       = Recipients::from_request( is_string( $recipient_token ) ? substr( $recipient_token, 0, 200 ) : '', $form_identifier );
+		if ( null !== $recipient ) {
+			$form_config['recipient'] = $recipient;
+		}
 
 		// 7. Call Submission Handler with the server-resolved configuration.
 		$handler = new Handler();

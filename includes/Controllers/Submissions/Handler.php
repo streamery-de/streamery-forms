@@ -64,6 +64,8 @@ class Handler
 
         $config    = $form_config['config'] ?? array();
         $post_id   = isset($form_config['post_id']) ? (int) $form_config['post_id'] : 0;
+        // Recipient the page picked from the server-side list (Core\Recipients).
+        $recipient = is_array($form_config['recipient'] ?? null) ? $form_config['recipient'] : array();
         $overrides = isset($config['provider_overrides']) && is_array($config['provider_overrides'])
             ? $config['provider_overrides']
             : array();
@@ -162,6 +164,7 @@ class Handler
             $is_required = $provider->is_required();
 
             $settings = $this->build_settings($provider, $feed, $item['override'], $config, $post_id, $feed_id, $form_identifier);
+            $settings = $this->with_request_context($settings, $recipient);
             $outcome  = $this->run_now($provider, $submission_data, $settings, $form_identifier, $is_required);
 
             $results[$provider->get_slug() . '_' . $feed_id] = $outcome['result'];
@@ -184,7 +187,7 @@ class Handler
 
             // Record (and queue) them now: a later feed in this request may
             // die with a fatal error or time out.
-            $context = $this->capture_context($config, $overrides, $post_id, $form_identifier);
+            $context = $this->capture_context($config, $overrides, $post_id, $form_identifier, $recipient);
 
             foreach ($skipped as $skipped_feed) {
                 $this->create_delivery($entry_id, $skipped_feed, $context, Deliveries::STATUS_SKIPPED);
@@ -194,7 +197,8 @@ class Handler
             $unrecorded = array();
 
             foreach ($background as $pending) {
-                $delivery_id = $this->create_delivery($entry_id, $pending['feed'], $context, Deliveries::STATUS_PENDING);
+                $feed_context = $this->capture_feed_context($pending, $context, $config, $post_id, $submission_data, $form_identifier);
+                $delivery_id  = $this->create_delivery($entry_id, $pending['feed'], $feed_context, Deliveries::STATUS_PENDING);
 
                 if ($delivery_id <= 0) {
                     $unrecorded[] = $pending;
@@ -224,6 +228,7 @@ class Handler
             $feed     = $item['feed'];
             $provider = $item['provider'];
             $settings = $this->build_settings($provider, $feed, $item['override'], $config, $post_id, (int) $feed->id, $form_identifier);
+            $settings = $this->with_request_context($settings, $recipient);
             $outcome  = $this->run_now($provider, $submission_data, $settings, $form_identifier, false);
 
             $results[$provider->get_slug() . '_' . (int) $feed->id] = $outcome['result'];
@@ -329,9 +334,10 @@ class Handler
      * @param array  $overrides       Provider overrides of the form.
      * @param int    $post_id         Post the form lives on.
      * @param string $form_identifier Form identifier.
+     * @param array  $recipient       Recipient picked by the page (Core\Recipients), if any.
      * @return array
      */
-    public function capture_context(array $config, array $overrides, int $post_id, string $form_identifier): array
+    public function capture_context(array $config, array $overrides, int $post_id, string $form_identifier, array $recipient = array()): array
     {
         $form_settings = is_array($config['settings'] ?? null) ? $config['settings'] : array();
         $store_ip      = ! isset($form_settings['privacy']['store_ip']) || (bool) $form_settings['privacy']['store_ip'];
@@ -353,6 +359,16 @@ class Handler
             $context['ip'] = AbstractProvider::detect_client_ip();
         }
 
+        // Kept with the delivery, so a later attempt sends to the recipient
+        // of the submission even if the list has changed since.
+        if (! empty($recipient['email'])) {
+            $context['recipient'] = array(
+                'ref'   => (string) ($recipient['ref'] ?? ''),
+                'label' => (string) ($recipient['label'] ?? ''),
+                'email' => (string) $recipient['email'],
+            );
+        }
+
         /**
          * Filters the submit-time context stored with each delivery.
          *
@@ -361,6 +377,55 @@ class Handler
          * @param array  $config          Form config.
          */
         return apply_filters('streamery-forms/delivery/context', $context, $form_identifier, $config);
+    }
+
+    /**
+     * Context of one background feed: the submission's context plus what the
+     * provider wants to fix at submit time (see
+     * AbstractProvider::capture_delivery_context()).
+     *
+     * @param array  $item            Feed, provider and override.
+     * @param array  $context         Submit-time context.
+     * @param array  $config          Form config.
+     * @param int    $post_id         Post the form lives on.
+     * @param array  $submission_data Form data.
+     * @param string $form_identifier Form identifier.
+     * @return array
+     */
+    private function capture_feed_context(array $item, array $context, array $config, int $post_id, array $submission_data, string $form_identifier): array
+    {
+        $provider = $item['provider'];
+        $feed     = $item['feed'];
+
+        try {
+            $settings = $this->build_settings($provider, $feed, $item['override'], $config, $post_id, (int) $feed->id, $form_identifier);
+            $settings['_submission_meta'] = $context;
+
+            return $provider->capture_delivery_context($context, $settings, $submission_data, $form_identifier);
+        } catch (\Throwable $e) {
+            Debug::log('Streamery Forms Handler: could not capture the delivery context of feed ' . (int) $feed->id . ': ' . $e->getMessage());
+            return $context;
+        }
+    }
+
+    /**
+     * Settings of a feed that runs in the request, plus the recipient the
+     * page picked (background deliveries read it from their context).
+     *
+     * @param array $settings  Settings from build_settings().
+     * @param array $recipient Recipient (Core\Recipients), if any.
+     * @return array
+     */
+    private function with_request_context(array $settings, array $recipient): array
+    {
+        if (! empty($recipient['email'])) {
+            $settings['_recipient'] = $recipient;
+        }
+
+        $referer = wp_get_referer();
+        $settings['_page_url'] = $referer ? esc_url_raw($referer) : '';
+
+        return $settings;
     }
 
     /**

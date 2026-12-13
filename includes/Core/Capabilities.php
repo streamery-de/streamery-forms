@@ -161,4 +161,14 @@ class Capabilities
 	{
 		return current_user_can(self::MANAGE_SETTINGS);
 	}
+
+	/**
+	 * Permission callback: can place and configure forms in the block editor.
+	 *
+	 * @return bool
+	 */
+	public static function can_edit_forms(): bool
+	{
+		return current_user_can('edit_posts') || current_user_can(self::MANAGE_SETTINGS);
+	}
 }

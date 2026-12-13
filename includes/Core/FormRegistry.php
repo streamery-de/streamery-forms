@@ -33,6 +33,12 @@ class FormRegistry
 	use Base;
 
 	/**
+	 * Version of the indexed config. Rows with an older version are
+	 * re-indexed once when they are read (see get_form_config()).
+	 */
+	public const INDEX_VERSION = 2;
+
+	/**
 	 * Registers the indexing hooks.
 	 *
 	 * @return void
@@ -125,6 +131,7 @@ class FormRegistry
 				// widget; otherwise there is no token to send.
 				'has_captcha_block'  => (bool) $form['has_captcha'],
 				'settings'           => $this->sanitize_form_settings($attrs['formSettings'] ?? array()),
+				'index_version'      => self::INDEX_VERSION,
 			);
 
 			$fields = BlockScanner::extract_field_schema($form['inner_blocks']);
@@ -198,9 +205,11 @@ class FormRegistry
 
 		if (! $row) {
 			$row = $this->lazy_rebuild($form_identifier);
-		} elseif (is_array($row->config) && ! array_key_exists('has_captcha_block', $row->config)) {
-			// Indexed before 1.0.12: refresh once so the CAPTCHA check knows
-			// whether the form has a CAPTCHA block.
+		} elseif (is_array($row->config) && (int) ($row->config['index_version'] ?? 1) < self::INDEX_VERSION) {
+			// Indexed by an older version: refresh once. Before 1.0.12 the
+			// row did not say whether the form has a CAPTCHA block; before
+			// 1.2.0 an empty retention period was stored as 0 ("keep
+			// forever") instead of null ("use the global setting").
 			$row = $this->reindex_row($row, $form_identifier);
 		}
 
@@ -363,7 +372,11 @@ class FormRegistry
 			$captcha_type = 'friendlycaptcha';
 		}
 
-		$retention_days = isset($privacy['retentionDays']) ? absint($privacy['retentionDays']) : 0;
+		// Empty means "use the global setting" (null); 0 keeps entries forever.
+		$retention_days = null;
+		if (isset($privacy['retentionDays']) && '' !== $privacy['retentionDays'] && is_numeric($privacy['retentionDays'])) {
+			$retention_days = min(absint($privacy['retentionDays']), Retention::MAX_DAYS);
+		}
 
 		return array(
 			'spam_protection' => array(
@@ -375,7 +388,7 @@ class FormRegistry
 			),
 			'privacy' => array(
 				'store_ip'       => ! isset($privacy['storeIp']) || (bool) $privacy['storeIp'],
-				// 0 means "keep forever".
+				// null: global setting (Core\Retention), 0: keep forever.
 				'retention_days' => $retention_days,
 			),
 			'advanced' => array(

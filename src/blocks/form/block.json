@@ -64,6 +64,10 @@
 			"type": "object",
 			"default": {}
 		},
+		"recipientRef": {
+			"type": "string",
+			"default": ""
+		},
 		"activeStep": {
 			"type": "number",
 			"default": 0

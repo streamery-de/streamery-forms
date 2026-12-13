@@ -29,6 +29,12 @@ type FormRow = {
   providers: string;
   provider_ids: number[];
   field_count: number;
+  /** Effective retention period in days (0 = forever). */
+  retention_days?: number;
+  /** Whether the period is the form's own or the global setting. */
+  retention_source?: "form" | "global";
+  /** Label of the recipient picked in the block, if any. */
+  recipient?: string;
   edit_link: string;
   view_link: string;
   used_in?: UsedInEntry[];
@@ -115,6 +121,8 @@ export default function FormsUsagePage() {
                   <TableHead>{__("postTitle")}</TableHead>
                   <TableHead>{__("mailbox")}</TableHead>
                   <TableHead>{__("providers")}</TableHead>
+                  <TableHead>{__("formSettingsRecipient", "Recipient")}</TableHead>
+                  <TableHead>{__("retentionColumn", "Deleted after")}</TableHead>
                   <TableHead className="text-right">{__("fieldsCount")}</TableHead>
                   <TableHead className="w-[100px] text-right">{__("actions")}</TableHead>
                 </TableRow>
@@ -135,6 +143,17 @@ export default function FormsUsagePage() {
                       <TableCell>{row.mailbox}</TableCell>
                       <TableCell className="text-muted-foreground text-sm">
                         {row.providers || "—"}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground text-sm">{row.recipient || "—"}</TableCell>
+                      <TableCell className="text-sm">
+                        {row.retention_days === undefined
+                          ? "—"
+                          : row.retention_days === 0
+                            ? __("retentionForever", "keep forever")
+                            : __("retentionDaysValue", "%s days").replace("%s", String(row.retention_days))}
+                        {row.retention_source === "global" ? (
+                          <span className="block text-xs text-muted-foreground">{__("retentionGlobal", "global setting")}</span>
+                        ) : null}
                       </TableCell>
                       <TableCell className="text-right">{row.field_count}</TableCell>
                       <TableCell className="text-right">
@@ -166,7 +185,7 @@ export default function FormsUsagePage() {
                     </TableRow>
                     {row.used_in && row.used_in.length > 0 ? (
                       <TableRow key={`${row.post_id}-${row.form_id}-used-in`} className="bg-muted/40">
-                        <TableCell colSpan={6} className="py-2 text-sm">
+                        <TableCell colSpan={8} className="py-2 text-sm">
                           <span className="font-medium text-muted-foreground">
                             {__("patternUsedIn")}:
                           </span>{" "}

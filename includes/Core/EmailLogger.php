@@ -165,7 +165,8 @@ class EmailLogger
 
         // Prepare log entry
         $log_data = array(
-            'to_email' => sanitize_email($to_email),
+            // Several recipients are comma-separated; sanitize each one.
+            'to_email' => substr(implode(', ', array_filter(array_map('sanitize_email', array_map('trim', explode(',', $to_email))))), 0, 255),
             'subject' => sanitize_text_field($data['subject'] ?? ''),
             'message' => wp_kses_post($data['message'] ?? ''),
             'headers' => is_array($data['headers']) ? $data['headers'] : array(),
