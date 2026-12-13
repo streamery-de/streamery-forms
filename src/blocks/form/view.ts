@@ -21,6 +21,7 @@
  */
 
 import { getRegisteredSkins } from '../../lib/skins';
+import { getPublicRestHeaders, isStaleNonceError } from '../../lib/public-rest';
 
 /**
  * Translatable frontend string, localized from PHP onto window.streamery_forms
@@ -730,26 +731,32 @@ async function submitFormWithProviders(
 ): Promise<SubmitResult> {
 	try {
 		const apiUrl = window.streamery_forms?.apiUrl || '';
-		const nonce = window.streamery_forms?.nonce || '';
 		const namespace = window.streamery_forms?.namespace || 'streamery-forms/v1';
-
-		const response = await fetch(
-			`${apiUrl}${namespace}/submit`,
-			{
+		const body = JSON.stringify({
+			form_identifier: formIdentifier,
+			submission_data: formData,
+			rendered_at: renderedAt,
+		});
+		const send = (withNonce: boolean) =>
+			fetch(`${apiUrl}${namespace}/submit`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
-					'X-WP-Nonce': nonce,
+					...(withNonce ? getPublicRestHeaders() : {}),
 				},
-				body: JSON.stringify({
-					form_identifier: formIdentifier,
-					submission_data: formData,
-					rendered_at: renderedAt,
-				}),
-			}
-		);
+				body,
+			});
 
-		const result = await response.json();
+		let response = await send(true);
+		let result = await response.json();
+
+		// An expired nonce (cached page, long-open tab) makes WordPress reject
+		// the request before it reaches the plugin. The submit route is public,
+		// so send it once more without the nonce.
+		if (isStaleNonceError(response.status, result)) {
+			response = await send(false);
+			result = await response.json();
+		}
 
 		if (response.ok && result.success) {
 			return {

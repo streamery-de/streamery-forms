@@ -171,6 +171,9 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 * Developers: Third-party providers keep running during the submission until they return "async" from get_execution_mode(). New: deliver() with DeliveryContext and DeliveryResult.
 * Uninstalling also removes the plugin's scheduled actions and new options. The delivery tables are removed if deleting data on uninstall is enabled.
 
+= 1.0.14 =
+* Fix: Form submissions failed with "Cookie check failed" (rest_cookie_invalid_nonce) on pages served from a full-page cache. Logged-out visitors no longer send a REST nonce, and a submit with an expired nonce is retried once without it.
+
 = 1.0.13 =
 * Fix: File upload fields showed as "[object Object]" in the inbox list preview and in reply templates. They now show the file names.
 * Fix: {field} placeholders for file upload fields in notification email subjects and bodies were empty. They now resolve to the file names.
@@ -241,6 +244,12 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Emails and webhooks are sent in the background with automatic retries. Requires WordPress 6.9.
+
+= 1.0.14 =
+Fixes form submissions failing with "Cookie check failed" on sites that use a full-page cache.
 
 = 1.0.13 =
 Fixes file upload fields in the inbox, reply templates and email placeholders, and a PHP error on forms with a file field. Tested with WordPress 7.2.
