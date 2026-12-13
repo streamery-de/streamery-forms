@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Streamery Forms 1.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/async-fallback\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/feat-recipients-retention-954bbd\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T10:02:57+00:00\n"
+"POT-Creation-Date: 2026-12-13T01:24:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: streamery-forms\n"
@@ -19,7 +19,7 @@ msgstr ""
 #: includes/Admin/AdminBar.php:79
 #: includes/Admin/Menu.php:49
 #: includes/Admin/Menu.php:50
-#: includes/Assets/Strings.php:648
+#: includes/Assets/Strings.php:686
 msgid "Streamery Forms"
 msgstr ""
 
@@ -48,9 +48,10 @@ msgid "Database Provider (Default)"
 msgstr ""
 
 #: database/Seeders/DatabaseProviderSeeder.php:54
-#: includes/Providers/Database.php:106
-#: includes/Providers/Database.php:206
-#: includes/Providers/Email.php:378
+#: includes/Import/GravityForms/Converter.php:866
+#: includes/Providers/Database.php:105
+#: includes/Providers/Database.php:205
+#: includes/Providers/Email.php:668
 msgid "New Form Submission: {form_title}"
 msgstr ""
 
@@ -64,15 +65,15 @@ msgid "Entries that need follow-up"
 msgstr ""
 
 #: database/Seeders/MailboxesSeeder.php:44
-#: includes/Assets/Strings.php:227
-#: includes/Providers/Database.php:185
+#: includes/Assets/Strings.php:265
+#: includes/Providers/Database.php:184
 msgid "Default Mailbox"
 msgstr ""
 
 #: includes/Admin/AdminBar.php:129
 #: includes/Admin/Menu.php:79
 #: includes/Admin/Menu.php:80
-#: includes/Assets/Strings.php:652
+#: includes/Assets/Strings.php:690
 msgid "Settings"
 msgstr ""
 
@@ -89,8 +90,14 @@ msgstr ""
 msgid "Forms"
 msgstr ""
 
+#: includes/Admin/Menu.php:87
+#: includes/Admin/Menu.php:88
+#: includes/Assets/Strings.php:92
+msgid "Import"
+msgstr ""
+
 #. translators: %s: number of entries.
-#: includes/Admin/Menu.php:133
+#: includes/Admin/Menu.php:141
 msgid "%s entry with a failed delivery"
 msgid_plural "%s entries with a failed delivery"
 msgstr[0] ""
@@ -104,30 +111,30 @@ msgstr ""
 msgid "Rate Streamery Forms"
 msgstr ""
 
-#: includes/Assets/Frontend.php:140
+#: includes/Assets/Frontend.php:144
 msgid "Cancel upload"
 msgstr ""
 
-#: includes/Assets/Frontend.php:141
-#: includes/Assets/Strings.php:700
+#: includes/Assets/Frontend.php:145
+#: includes/Assets/Strings.php:738
 msgid "Remove file"
 msgstr ""
 
-#: includes/Assets/Frontend.php:142
-#: includes/Assets/Strings.php:696
+#: includes/Assets/Frontend.php:146
+#: includes/Assets/Strings.php:734
 msgid "Upload failed"
 msgstr ""
 
-#: includes/Assets/Frontend.php:143
+#: includes/Assets/Frontend.php:147
 msgid "Network error"
 msgstr ""
 
-#: includes/Assets/Frontend.php:144
+#: includes/Assets/Frontend.php:148
 msgid "Thank you! Your submission has been received."
 msgstr ""
 
-#: includes/Assets/Frontend.php:145
-#: includes/Assets/Strings.php:338
+#: includes/Assets/Frontend.php:149
+#: includes/Assets/Strings.php:376
 msgid "Your submission could not be sent. Please try again."
 msgstr ""
 
@@ -144,12 +151,12 @@ msgid "An error occurred"
 msgstr ""
 
 #: includes/Assets/Strings.php:31
-#: includes/Assets/Strings.php:854
+#: includes/Assets/Strings.php:892
 msgid "Save"
 msgstr ""
 
 #: includes/Assets/Strings.php:32
-#: includes/Assets/Strings.php:701
+#: includes/Assets/Strings.php:739
 #: includes/Core/Deactivate.php:80
 msgid "Cancel"
 msgstr ""
@@ -159,7 +166,7 @@ msgid "Delete"
 msgstr ""
 
 #: includes/Assets/Strings.php:34
-#: includes/Assets/Strings.php:855
+#: includes/Assets/Strings.php:893
 msgid "Edit"
 msgstr ""
 
@@ -176,12 +183,12 @@ msgid "Close"
 msgstr ""
 
 #: includes/Assets/Strings.php:38
-#: includes/Providers/AbstractProvider.php:487
+#: includes/Providers/AbstractProvider.php:509
 msgid "Yes"
 msgstr ""
 
 #: includes/Assets/Strings.php:39
-#: includes/Providers/AbstractProvider.php:487
+#: includes/Providers/AbstractProvider.php:509
 msgid "No"
 msgstr ""
 
@@ -330,7 +337,7 @@ msgid "Unstarred"
 msgstr ""
 
 #: includes/Assets/Strings.php:85
-#: includes/Assets/Strings.php:637
+#: includes/Assets/Strings.php:675
 msgid "Important"
 msgstr ""
 
@@ -338,3050 +345,3362 @@ msgstr ""
 msgid "No posts with embedded forms found."
 msgstr ""
 
-#: includes/Assets/Strings.php:92
-msgid "Form ID"
-msgstr ""
-
 #: includes/Assets/Strings.php:93
-#: includes/Assets/Strings.php:223
-msgid "Title"
+msgid "Invalid blocks after conversion:"
 msgstr ""
 
 #: includes/Assets/Strings.php:94
-#: includes/Providers/Database.php:192
-msgid "Mailbox"
+msgid "Replace the embedded Gravity forms on these pages? A revision of every page is saved first."
 msgstr ""
 
 #: includes/Assets/Strings.php:95
-msgid "Fields"
+msgid "Replaced: %1$d in %2$d pages. Kept as shortcode: %3$d."
 msgstr ""
 
 #: includes/Assets/Strings.php:96
-msgid "Untitled"
+msgid "Not imported yet:"
 msgstr ""
 
 #: includes/Assets/Strings.php:97
-msgid "Pattern used in"
+msgid "taken over"
+msgstr ""
+
+#: includes/Assets/Strings.php:98
+msgid "approximated"
+msgstr ""
+
+#: includes/Assets/Strings.php:99
+msgid "left out"
 msgstr ""
 
 #: includes/Assets/Strings.php:100
-msgid "License Key"
+msgid "Import from Gravity Forms"
 msgstr ""
 
 #: includes/Assets/Strings.php:101
-msgid "Enter your license key"
+msgid "Each Gravity form becomes a synced pattern with a Streamery form, its notifications become e-mail feeds. Nothing is saved before you click Import. Entries stay in Gravity Forms."
 msgstr ""
 
 #: includes/Assets/Strings.php:102
-msgid "Enter your Streamery Forms license key to unlock premium features."
+msgid "1. Source"
 msgstr ""
 
 #: includes/Assets/Strings.php:103
-msgid "Settings saved"
+msgid "Gravity Forms on this site"
 msgstr ""
 
 #: includes/Assets/Strings.php:104
-msgid "Your general settings have been updated successfully."
+msgid "%d forms found"
 msgstr ""
 
 #: includes/Assets/Strings.php:105
-msgid "Save changes"
+msgid "Gravity Forms is not active (that is fine)"
 msgstr ""
 
 #: includes/Assets/Strings.php:106
-msgid "License key is required."
+msgid "No Gravity Forms data on this site"
+msgstr ""
+
+#: includes/Assets/Strings.php:107
+msgid "Export file (JSON)"
+msgstr ""
+
+#: includes/Assets/Strings.php:108
+msgid "Gravity Forms → Import/Export → Export Forms on the old site."
 msgstr ""
 
 #: includes/Assets/Strings.php:109
-msgid "Providers"
+msgid "Analyze forms"
 msgstr ""
 
 #: includes/Assets/Strings.php:110
-msgid "Manage your form submission providers."
+msgid "2. Review and import"
 msgstr ""
 
 #: includes/Assets/Strings.php:111
-#: includes/Assets/Strings.php:116
-msgid "Add Provider"
+msgid "No forms found."
 msgstr ""
 
 #: includes/Assets/Strings.php:112
+msgid "%d fields"
+msgstr ""
+
 #: includes/Assets/Strings.php:113
-msgid "More"
+msgid "%d e-mail feeds"
 msgstr ""
 
 #: includes/Assets/Strings.php:114
-msgid "Less"
+msgid "imported, edited since"
 msgstr ""
 
 #: includes/Assets/Strings.php:115
-msgid "Coming Soon"
+msgid "already imported"
+msgstr ""
+
+#: includes/Assets/Strings.php:116
+msgid "Skipped: the pattern was edited after the last import."
 msgstr ""
 
 #: includes/Assets/Strings.php:117
-msgid "Search providers..."
+msgid "Updated."
 msgstr ""
 
 #: includes/Assets/Strings.php:118
-msgid "Create Provider"
+msgid "Imported."
 msgstr ""
 
 #: includes/Assets/Strings.php:119
-msgid "Edit Provider"
+msgid "Edit pattern"
 msgstr ""
 
 #: includes/Assets/Strings.php:120
-msgid "Provider created"
+msgid "Import selected (%d)"
 msgstr ""
 
 #: includes/Assets/Strings.php:121
-msgid "The provider has been created successfully."
+msgid "Also overwrite patterns edited after the import"
 msgstr ""
 
 #: includes/Assets/Strings.php:122
-msgid "Provider updated"
+msgid "3. Embedded forms"
 msgstr ""
 
 #: includes/Assets/Strings.php:123
-msgid "Preview"
+msgid "While Gravity Forms is inactive, its shortcode and block show the imported form. You can also replace them in the content with the pattern."
 msgstr ""
 
 #: includes/Assets/Strings.php:124
-msgid "Email Preview"
+msgid "Find embedded forms"
 msgstr ""
 
 #: includes/Assets/Strings.php:125
-msgid "Preview how your email template will look. Placeholders are highlighted in yellow."
+msgid "Replace with patterns"
 msgstr ""
 
 #: includes/Assets/Strings.php:126
-msgid "Debug Mode"
+msgid "No page embeds a Gravity form."
 msgstr ""
 
 #: includes/Assets/Strings.php:127
-msgid "Enable debug mode to see detailed information about form submissions in the frontend. Only visible to logged-in users."
+msgid "Gravity forms"
 msgstr ""
 
 #: includes/Assets/Strings.php:128
-msgid "Debug mode has been enabled."
+msgid "replaceable"
 msgstr ""
 
 #: includes/Assets/Strings.php:129
-msgid "Debug mode has been disabled."
+msgid "stays shortcode"
 msgstr ""
 
 #: includes/Assets/Strings.php:130
-msgid "Delivery mode"
+msgid "Form ID"
 msgstr ""
 
 #: includes/Assets/Strings.php:131
-msgid "How emails, webhooks and other integrations are sent after a submission. In the background, visitors get their confirmation right away and failed deliveries are retried automatically."
+#: includes/Assets/Strings.php:261
+msgid "Title"
 msgstr ""
 
 #: includes/Assets/Strings.php:132
-msgid "Automatic (recommended)"
+#: includes/Providers/Database.php:191
+msgid "Mailbox"
 msgstr ""
 
 #: includes/Assets/Strings.php:133
-msgid "Always in the background"
+msgid "Fields"
 msgstr ""
 
 #: includes/Assets/Strings.php:134
-msgid "Always immediately (synchronous)"
+msgid "Untitled"
 msgstr ""
 
 #: includes/Assets/Strings.php:135
+msgid "Pattern used in"
+msgstr ""
+
+#: includes/Assets/Strings.php:138
+msgid "License Key"
+msgstr ""
+
+#: includes/Assets/Strings.php:139
+msgid "Enter your license key"
+msgstr ""
+
+#: includes/Assets/Strings.php:140
+msgid "Enter your Streamery Forms license key to unlock premium features."
+msgstr ""
+
+#: includes/Assets/Strings.php:141
+msgid "Settings saved"
+msgstr ""
+
+#: includes/Assets/Strings.php:142
+msgid "Your general settings have been updated successfully."
+msgstr ""
+
+#: includes/Assets/Strings.php:143
+msgid "Save changes"
+msgstr ""
+
+#: includes/Assets/Strings.php:144
+msgid "License key is required."
+msgstr ""
+
+#: includes/Assets/Strings.php:147
+msgid "Providers"
+msgstr ""
+
+#: includes/Assets/Strings.php:148
+msgid "Manage your form submission providers."
+msgstr ""
+
+#: includes/Assets/Strings.php:149
+#: includes/Assets/Strings.php:154
+msgid "Add Provider"
+msgstr ""
+
+#: includes/Assets/Strings.php:150
+#: includes/Assets/Strings.php:151
+msgid "More"
+msgstr ""
+
+#: includes/Assets/Strings.php:152
+msgid "Less"
+msgstr ""
+
+#: includes/Assets/Strings.php:153
+msgid "Coming Soon"
+msgstr ""
+
+#: includes/Assets/Strings.php:155
+msgid "Search providers..."
+msgstr ""
+
+#: includes/Assets/Strings.php:156
+msgid "Create Provider"
+msgstr ""
+
+#: includes/Assets/Strings.php:157
+msgid "Edit Provider"
+msgstr ""
+
+#: includes/Assets/Strings.php:158
+msgid "Provider created"
+msgstr ""
+
+#: includes/Assets/Strings.php:159
+msgid "The provider has been created successfully."
+msgstr ""
+
+#: includes/Assets/Strings.php:160
+msgid "Provider updated"
+msgstr ""
+
+#: includes/Assets/Strings.php:161
+msgid "Preview"
+msgstr ""
+
+#: includes/Assets/Strings.php:162
+msgid "Email Preview"
+msgstr ""
+
+#: includes/Assets/Strings.php:163
+msgid "Preview how your email template will look. Placeholders are highlighted in yellow."
+msgstr ""
+
+#: includes/Assets/Strings.php:164
+msgid "Debug Mode"
+msgstr ""
+
+#: includes/Assets/Strings.php:165
+msgid "Enable debug mode to see detailed information about form submissions in the frontend. Only visible to logged-in users."
+msgstr ""
+
+#: includes/Assets/Strings.php:166
+msgid "Debug mode has been enabled."
+msgstr ""
+
+#: includes/Assets/Strings.php:167
+msgid "Debug mode has been disabled."
+msgstr ""
+
+#: includes/Assets/Strings.php:168
+msgid "Delivery mode"
+msgstr ""
+
+#: includes/Assets/Strings.php:169
+msgid "How emails, webhooks and other integrations are sent after a submission. In the background, visitors get their confirmation right away and failed deliveries are retried automatically."
+msgstr ""
+
+#: includes/Assets/Strings.php:170
+msgid "Automatic (recommended)"
+msgstr ""
+
+#: includes/Assets/Strings.php:171
+msgid "Always in the background"
+msgstr ""
+
+#: includes/Assets/Strings.php:172
+msgid "Always immediately (synchronous)"
+msgstr ""
+
+#: includes/Assets/Strings.php:173
 msgid "Currently sending in the background."
 msgstr ""
 
-#: includes/Assets/Strings.php:136
+#: includes/Assets/Strings.php:174
 msgid "Currently sending immediately (safe mode), because background sending is not available."
 msgstr ""
 
-#: includes/Assets/Strings.php:137
+#: includes/Assets/Strings.php:175
 #: includes/Controllers/Settings/Actions.php:654
 msgid "Delivery mode saved."
 msgstr ""
 
-#: includes/Assets/Strings.php:138
+#: includes/Assets/Strings.php:176
 msgid "Keep delivery details"
 msgstr ""
 
-#: includes/Assets/Strings.php:139
+#: includes/Assets/Strings.php:177
 msgid "How long the sent data and the response of each delivery attempt are stored. Older details are removed once a day; status, code and error remain. Everything is deleted together with its entry."
 msgstr ""
 
-#: includes/Assets/Strings.php:140
+#: includes/Assets/Strings.php:178
 msgid "Do not store"
 msgstr ""
 
 #. translators: placeholders are filled in by the admin app.
-#: includes/Assets/Strings.php:142
+#. translators: %s: number of days (filled in by the admin app).
+#: includes/Assets/Strings.php:180
+#: includes/Assets/Strings.php:1034
 msgid "%s days"
 msgstr ""
 
-#: includes/Assets/Strings.php:143
+#: includes/Assets/Strings.php:181
+#: includes/Controllers/Recipients/Actions.php:139
 #: includes/Controllers/Settings/Actions.php:721
 msgid "Retention period saved."
 msgstr ""
 
-#: includes/Assets/Strings.php:146
+#: includes/Assets/Strings.php:184
 msgid "System status"
 msgstr ""
 
-#: includes/Assets/Strings.php:147
+#: includes/Assets/Strings.php:185
 msgid "Shows whether everything needed to send submissions is in place."
 msgstr ""
 
-#: includes/Assets/Strings.php:148
+#: includes/Assets/Strings.php:186
 msgid "Check again"
 msgstr ""
 
-#: includes/Assets/Strings.php:149
+#: includes/Assets/Strings.php:187
 msgid "Checking…"
 msgstr ""
 
-#: includes/Assets/Strings.php:150
+#: includes/Assets/Strings.php:188
 msgid "Last check:"
 msgstr ""
 
-#: includes/Assets/Strings.php:151
+#: includes/Assets/Strings.php:189
 msgid "OK"
 msgstr ""
 
-#: includes/Assets/Strings.php:152
+#: includes/Assets/Strings.php:190
 msgid "Recommendation"
 msgstr ""
 
-#: includes/Assets/Strings.php:153
+#: includes/Assets/Strings.php:191
 msgid "Problem"
 msgstr ""
 
-#: includes/Assets/Strings.php:154
+#: includes/Assets/Strings.php:192
 msgid "How to fix:"
 msgstr ""
 
-#: includes/Assets/Strings.php:155
+#: includes/Assets/Strings.php:193
 msgid "Run migration"
 msgstr ""
 
-#: includes/Assets/Strings.php:156
+#: includes/Assets/Strings.php:194
 msgid "Send test e-mail"
 msgstr ""
 
-#: includes/Assets/Strings.php:157
+#: includes/Assets/Strings.php:195
 msgid "E-mail me about failed deliveries"
 msgstr ""
 
-#: includes/Assets/Strings.php:158
+#: includes/Assets/Strings.php:196
 msgid "A summary to the site administrator when a delivery fails for good, at most once per hour and feed."
 msgstr ""
 
-#: includes/Assets/Strings.php:159
+#: includes/Assets/Strings.php:197
 msgid "The system status could not be loaded."
 msgstr ""
 
-#: includes/Assets/Strings.php:160
+#: includes/Assets/Strings.php:198
 msgid "This feed seems to be broken: its last 10 deliveries failed."
 msgstr ""
 
-#: includes/Assets/Strings.php:161
+#: includes/Assets/Strings.php:199
 msgid "Skip Setup"
 msgstr ""
 
-#: includes/Assets/Strings.php:162
+#: includes/Assets/Strings.php:200
 msgid "Let's get you started!"
 msgstr ""
 
-#: includes/Assets/Strings.php:163
+#: includes/Assets/Strings.php:201
 msgid "Show Charts"
 msgstr ""
 
-#: includes/Assets/Strings.php:164
+#: includes/Assets/Strings.php:202
 msgid "Empty Trash"
 msgstr ""
 
-#: includes/Assets/Strings.php:165
+#: includes/Assets/Strings.php:203
 msgid "Are you sure you want to permanently delete all entries in trash? This action cannot be undone."
 msgstr ""
 
-#: includes/Assets/Strings.php:166
+#: includes/Assets/Strings.php:204
 msgid "Trash emptied"
 msgstr ""
 
-#: includes/Assets/Strings.php:167
+#: includes/Assets/Strings.php:205
 msgid "All entries in trash have been permanently deleted."
 msgstr ""
 
-#: includes/Assets/Strings.php:168
+#: includes/Assets/Strings.php:206
 msgid "Emptying..."
 msgstr ""
 
-#: includes/Assets/Strings.php:169
-#: includes/Assets/Strings.php:170
-#: includes/Assets/Strings.php:673
+#: includes/Assets/Strings.php:207
+#: includes/Assets/Strings.php:208
+#: includes/Assets/Strings.php:711
 msgid "selected"
 msgstr ""
 
-#: includes/Assets/Strings.php:171
+#: includes/Assets/Strings.php:209
 msgid "Select All"
 msgstr ""
 
-#: includes/Assets/Strings.php:172
-#: includes/Assets/Strings.php:238
+#: includes/Assets/Strings.php:210
+#: includes/Assets/Strings.php:276
 msgid "Add Label"
 msgstr ""
 
-#: includes/Assets/Strings.php:173
+#: includes/Assets/Strings.php:211
 msgid "Move to Archive"
 msgstr ""
 
-#: includes/Assets/Strings.php:174
+#: includes/Assets/Strings.php:212
 msgid "Entries moved to Trash"
 msgstr ""
 
-#: includes/Assets/Strings.php:175
+#: includes/Assets/Strings.php:213
 msgid "Selected entries have been moved to trash."
 msgstr ""
 
-#: includes/Assets/Strings.php:176
+#: includes/Assets/Strings.php:214
 msgid "Entries moved"
 msgstr ""
 
-#: includes/Assets/Strings.php:177
+#: includes/Assets/Strings.php:215
 msgid "Selected entries have been moved."
 msgstr ""
 
-#: includes/Assets/Strings.php:178
+#: includes/Assets/Strings.php:216
 msgid "Entry moved"
 msgstr ""
 
-#: includes/Assets/Strings.php:179
+#: includes/Assets/Strings.php:217
 msgid "Entry has been moved successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:180
+#: includes/Assets/Strings.php:218
 msgid "Label added"
 msgstr ""
 
-#: includes/Assets/Strings.php:181
+#: includes/Assets/Strings.php:219
 msgid "Label has been added to the entry."
 msgstr ""
 
-#: includes/Assets/Strings.php:182
+#: includes/Assets/Strings.php:220
 msgid "Mark as Read"
 msgstr ""
 
-#: includes/Assets/Strings.php:183
+#: includes/Assets/Strings.php:221
 msgid "Mark as Unread"
 msgstr ""
 
-#: includes/Assets/Strings.php:184
+#: includes/Assets/Strings.php:222
 msgid "Move to Trash"
 msgstr ""
 
-#: includes/Assets/Strings.php:185
+#: includes/Assets/Strings.php:223
 msgid "Move to"
 msgstr ""
 
-#: includes/Assets/Strings.php:186
+#: includes/Assets/Strings.php:224
 msgid "Move to Mailbox"
 msgstr ""
 
-#: includes/Assets/Strings.php:187
+#: includes/Assets/Strings.php:225
 msgid "Entry moved to Mailbox"
 msgstr ""
 
-#: includes/Assets/Strings.php:188
+#: includes/Assets/Strings.php:226
 msgid "Entry updated"
 msgstr ""
 
-#: includes/Assets/Strings.php:189
+#: includes/Assets/Strings.php:227
 msgid "Entry has been marked as read."
 msgstr ""
 
-#: includes/Assets/Strings.php:190
+#: includes/Assets/Strings.php:228
 msgid "Entry has been marked as unread."
 msgstr ""
 
-#: includes/Assets/Strings.php:191
+#: includes/Assets/Strings.php:229
 msgid "Entry moved to Trash"
 msgstr ""
 
-#: includes/Assets/Strings.php:192
+#: includes/Assets/Strings.php:230
 msgid "Entry has been moved to trash successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:193
+#: includes/Assets/Strings.php:231
 msgid "The provider has been updated successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:194
+#: includes/Assets/Strings.php:232
 msgid "Provider deleted"
 msgstr ""
 
-#: includes/Assets/Strings.php:195
+#: includes/Assets/Strings.php:233
 msgid "The provider has been deleted successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:196
+#: includes/Assets/Strings.php:234
 msgid "Are you sure you want to delete this provider?"
 msgstr ""
 
-#: includes/Assets/Strings.php:197
+#: includes/Assets/Strings.php:235
 msgid "Loading providers..."
 msgstr ""
 
-#: includes/Assets/Strings.php:198
-#: includes/Assets/Strings.php:221
-#: includes/Assets/Strings.php:249
+#: includes/Assets/Strings.php:236
+#: includes/Assets/Strings.php:259
+#: includes/Assets/Strings.php:287
 msgid "Error:"
 msgstr ""
 
-#: includes/Assets/Strings.php:199
+#: includes/Assets/Strings.php:237
 msgid "No providers found. Create your first provider to get started."
 msgstr ""
 
-#: includes/Assets/Strings.php:200
+#: includes/Assets/Strings.php:238
 msgid "Provider Type"
 msgstr ""
 
-#: includes/Assets/Strings.php:201
+#: includes/Assets/Strings.php:239
 msgid "Active"
 msgstr ""
 
-#: includes/Assets/Strings.php:202
+#: includes/Assets/Strings.php:240
 msgid "Inactive"
 msgstr ""
 
-#: includes/Assets/Strings.php:203
+#: includes/Assets/Strings.php:241
 msgid "Created"
 msgstr ""
 
-#: includes/Assets/Strings.php:206
+#: includes/Assets/Strings.php:244
 msgid "Mailboxes"
 msgstr ""
 
-#: includes/Assets/Strings.php:207
+#: includes/Assets/Strings.php:245
 msgid "Manage your mailboxes for form submissions."
 msgstr ""
 
-#: includes/Assets/Strings.php:208
+#: includes/Assets/Strings.php:246
 msgid "Add Mailbox"
 msgstr ""
 
-#: includes/Assets/Strings.php:209
+#: includes/Assets/Strings.php:247
 msgid "Create Mailbox"
 msgstr ""
 
-#: includes/Assets/Strings.php:210
+#: includes/Assets/Strings.php:248
 msgid "Edit Mailbox"
 msgstr ""
 
-#: includes/Assets/Strings.php:211
+#: includes/Assets/Strings.php:249
 msgid "Mailbox created"
 msgstr ""
 
-#: includes/Assets/Strings.php:212
+#: includes/Assets/Strings.php:250
 msgid "The mailbox has been created successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:213
+#: includes/Assets/Strings.php:251
 msgid "Mailbox updated"
 msgstr ""
 
-#: includes/Assets/Strings.php:214
+#: includes/Assets/Strings.php:252
 msgid "The mailbox has been updated successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:215
+#: includes/Assets/Strings.php:253
 msgid "Mailbox deleted"
 msgstr ""
 
-#: includes/Assets/Strings.php:216
+#: includes/Assets/Strings.php:254
 msgid "The mailbox has been deleted successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:217
+#: includes/Assets/Strings.php:255
 msgid "Are you sure you want to delete this mailbox?"
 msgstr ""
 
-#: includes/Assets/Strings.php:218
+#: includes/Assets/Strings.php:256
 msgid "Cannot delete default mailbox"
 msgstr ""
 
-#: includes/Assets/Strings.php:219
+#: includes/Assets/Strings.php:257
 msgid "Please set another mailbox as default before deleting this one."
 msgstr ""
 
-#: includes/Assets/Strings.php:220
+#: includes/Assets/Strings.php:258
 msgid "Loading mailboxes..."
 msgstr ""
 
-#: includes/Assets/Strings.php:222
+#: includes/Assets/Strings.php:260
 msgid "No mailboxes found. Create your first mailbox to get started."
 msgstr ""
 
-#: includes/Assets/Strings.php:224
+#: includes/Assets/Strings.php:262
 msgid "Title is required"
 msgstr ""
 
-#: includes/Assets/Strings.php:225
+#: includes/Assets/Strings.php:263
 msgid "My Mailbox"
 msgstr ""
 
-#: includes/Assets/Strings.php:226
+#: includes/Assets/Strings.php:264
 msgid "A descriptive name for this mailbox."
 msgstr ""
 
-#: includes/Assets/Strings.php:228
+#: includes/Assets/Strings.php:266
 msgid "Set this mailbox as the default for new form submissions."
 msgstr ""
 
-#: includes/Assets/Strings.php:229
+#: includes/Assets/Strings.php:267
 #: includes/Core/Skins.php:59
-#: includes/Providers/Database.php:177
+#: includes/Providers/Database.php:176
 msgid "Default"
 msgstr ""
 
-#: includes/Assets/Strings.php:230
+#: includes/Assets/Strings.php:268
 msgid "Create a new mailbox to receive form submissions."
 msgstr ""
 
-#: includes/Assets/Strings.php:231
+#: includes/Assets/Strings.php:269
 msgid "Update the mailbox details below."
 msgstr ""
 
-#: includes/Assets/Strings.php:232
+#: includes/Assets/Strings.php:270
 msgid "Default mailbox cannot be deleted"
 msgstr ""
 
-#: includes/Assets/Strings.php:233
+#: includes/Assets/Strings.php:271
 msgid "Delete mailbox"
 msgstr ""
 
-#: includes/Assets/Strings.php:236
+#: includes/Assets/Strings.php:274
 msgid "Labels"
 msgstr ""
 
-#: includes/Assets/Strings.php:237
+#: includes/Assets/Strings.php:275
 msgid "Manage labels for organizing form entries."
 msgstr ""
 
-#: includes/Assets/Strings.php:239
+#: includes/Assets/Strings.php:277
 msgid "Create Label"
 msgstr ""
 
-#: includes/Assets/Strings.php:240
+#: includes/Assets/Strings.php:278
 msgid "Edit Label"
 msgstr ""
 
-#: includes/Assets/Strings.php:241
+#: includes/Assets/Strings.php:279
 msgid "Label created"
 msgstr ""
 
-#: includes/Assets/Strings.php:242
+#: includes/Assets/Strings.php:280
 msgid "The label has been created successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:243
+#: includes/Assets/Strings.php:281
 msgid "Label updated"
 msgstr ""
 
-#: includes/Assets/Strings.php:244
+#: includes/Assets/Strings.php:282
 msgid "The label has been updated successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:245
+#: includes/Assets/Strings.php:283
 msgid "Label deleted"
 msgstr ""
 
-#: includes/Assets/Strings.php:246
+#: includes/Assets/Strings.php:284
 msgid "The label has been deleted successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:247
+#: includes/Assets/Strings.php:285
 msgid "Are you sure you want to delete this label?"
 msgstr ""
 
-#: includes/Assets/Strings.php:248
+#: includes/Assets/Strings.php:286
 msgid "Loading labels..."
 msgstr ""
 
-#: includes/Assets/Strings.php:250
+#: includes/Assets/Strings.php:288
 msgid "No labels found. Create your first label to get started."
 msgstr ""
 
-#: includes/Assets/Strings.php:251
+#: includes/Assets/Strings.php:289
+#: includes/Assets/Strings.php:1015
 msgid "Name"
 msgstr ""
 
-#: includes/Assets/Strings.php:252
+#: includes/Assets/Strings.php:290
 msgid "Name is required"
 msgstr ""
 
-#: includes/Assets/Strings.php:253
+#: includes/Assets/Strings.php:291
 msgid "Description"
 msgstr ""
 
-#: includes/Assets/Strings.php:254
+#: includes/Assets/Strings.php:292
 msgid "Color"
 msgstr ""
 
-#: includes/Assets/Strings.php:255
+#: includes/Assets/Strings.php:293
 msgid "Color must be a valid hex color (e.g., #FF0000)"
 msgstr ""
 
-#: includes/Assets/Strings.php:258
+#: includes/Assets/Strings.php:296
 msgid "Global Field Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:259
+#: includes/Assets/Strings.php:297
 msgid "Use custom name"
 msgstr ""
 
-#: includes/Assets/Strings.php:260
+#: includes/Assets/Strings.php:298
 msgid "Use custom ID"
 msgstr ""
 
-#: includes/Assets/Strings.php:261
+#: includes/Assets/Strings.php:299
 msgid "Placeholder"
 msgstr ""
 
-#: includes/Assets/Strings.php:262
+#: includes/Assets/Strings.php:300
 msgid "Required"
 msgstr ""
 
-#: includes/Assets/Strings.php:263
+#: includes/Assets/Strings.php:301
 msgid "Field value"
 msgstr ""
 
-#: includes/Assets/Strings.php:264
-#: includes/Providers/AbstractProvider.php:496
+#: includes/Assets/Strings.php:302
+#: includes/Import/GravityForms/Converter.php:1167
+#: includes/Providers/AbstractProvider.php:518
 msgid "Field"
 msgstr ""
 
-#: includes/Assets/Strings.php:265
+#: includes/Assets/Strings.php:303
 msgid "Text before"
 msgstr ""
 
-#: includes/Assets/Strings.php:266
+#: includes/Assets/Strings.php:304
 msgid "Text after"
 msgstr ""
 
-#: includes/Assets/Strings.php:267
+#: includes/Assets/Strings.php:305
 msgid "Only shown together with a value."
 msgstr ""
 
-#: includes/Assets/Strings.php:268
+#: includes/Assets/Strings.php:306
 msgid "Fallback"
 msgstr ""
 
-#: includes/Assets/Strings.php:269
+#: includes/Assets/Strings.php:307
 msgid "Shown while the field is empty. Leave empty to hide the block until there is a value."
 msgstr ""
 
-#: includes/Assets/Strings.php:270
+#: includes/Assets/Strings.php:308
 msgid "Show option labels instead of values"
 msgstr ""
 
-#: includes/Assets/Strings.php:271
+#: includes/Assets/Strings.php:309
 msgid "Bold value"
 msgstr ""
 
-#: includes/Assets/Strings.php:272
+#: includes/Assets/Strings.php:310
 msgid "Only the value, not the text before or after it."
 msgstr ""
 
-#: includes/Assets/Strings.php:273
+#: includes/Assets/Strings.php:311
 msgid "Choose a field in the sidebar"
 msgstr ""
 
-#: includes/Assets/Strings.php:274
+#: includes/Assets/Strings.php:312
 msgid "Hide label"
 msgstr ""
 
-#: includes/Assets/Strings.php:275
+#: includes/Assets/Strings.php:313
 msgid "The label stays readable for screen readers."
 msgstr ""
 
-#: includes/Assets/Strings.php:276
+#: includes/Assets/Strings.php:314
 msgid "Image position"
 msgstr ""
 
-#: includes/Assets/Strings.php:277
+#: includes/Assets/Strings.php:315
 msgid "Before the text"
 msgstr ""
 
-#: includes/Assets/Strings.php:278
+#: includes/Assets/Strings.php:316
 msgid "After the text"
 msgstr ""
 
-#: includes/Assets/Strings.php:279
+#: includes/Assets/Strings.php:317
 msgid "Top left"
 msgstr ""
 
-#: includes/Assets/Strings.php:280
+#: includes/Assets/Strings.php:318
 msgid "Centered (no checkbox)"
 msgstr ""
 
-#: includes/Assets/Strings.php:281
+#: includes/Assets/Strings.php:319
 msgid "Allow custom option"
 msgstr ""
 
-#: includes/Assets/Strings.php:282
+#: includes/Assets/Strings.php:320
 msgid "Adds a last option with a text field for the visitor's own answer."
 msgstr ""
 
-#: includes/Assets/Strings.php:283
+#: includes/Assets/Strings.php:321
 msgid "Custom option placeholder"
 msgstr ""
 
-#: includes/Assets/Strings.php:284
+#: includes/Assets/Strings.php:322
 msgid "Other…"
 msgstr ""
 
-#: includes/Assets/Strings.php:285
+#: includes/Assets/Strings.php:323
 msgid "Image"
 msgstr ""
 
-#: includes/Assets/Strings.php:286
+#: includes/Assets/Strings.php:324
 msgid "Remove image"
 msgstr ""
 
-#: includes/Assets/Strings.php:287
+#: includes/Assets/Strings.php:325
 msgid "Conditional logic"
 msgstr ""
 
-#: includes/Assets/Strings.php:288
+#: includes/Assets/Strings.php:326
 msgid "Where"
 msgstr ""
 
-#: includes/Assets/Strings.php:289
+#: includes/Assets/Strings.php:327
 msgid "Show when field"
 msgstr ""
 
-#: includes/Assets/Strings.php:290
+#: includes/Assets/Strings.php:328
 msgid "Condition"
 msgstr ""
 
-#: includes/Assets/Strings.php:291
-#: includes/Assets/Strings.php:668
-#: includes/Providers/AbstractProvider.php:496
+#: includes/Assets/Strings.php:329
+#: includes/Assets/Strings.php:706
+#: includes/Providers/AbstractProvider.php:518
 #: includes/Providers/Webhook.php:736
 msgid "Value"
 msgstr ""
 
-#: includes/Assets/Strings.php:292
+#: includes/Assets/Strings.php:330
 msgid "— None —"
 msgstr ""
 
-#: includes/Assets/Strings.php:293
+#: includes/Assets/Strings.php:331
 msgid "Equals"
 msgstr ""
 
-#: includes/Assets/Strings.php:294
+#: includes/Assets/Strings.php:332
 msgid "Does not equal"
 msgstr ""
 
-#: includes/Assets/Strings.php:295
+#: includes/Assets/Strings.php:333
 msgid "Is empty"
 msgstr ""
 
-#: includes/Assets/Strings.php:296
+#: includes/Assets/Strings.php:334
 msgid "Is not empty"
 msgstr ""
 
-#: includes/Assets/Strings.php:297
+#: includes/Assets/Strings.php:335
 msgid "Contains"
 msgstr ""
 
-#: includes/Assets/Strings.php:298
+#: includes/Assets/Strings.php:336
 msgid "Default value from field"
 msgstr ""
 
-#: includes/Assets/Strings.php:299
+#: includes/Assets/Strings.php:337
 msgid "Use value of this field as preselection"
 msgstr ""
 
-#: includes/Assets/Strings.php:300
+#: includes/Assets/Strings.php:338
 msgid "Add condition"
 msgstr ""
 
-#: includes/Assets/Strings.php:301
+#: includes/Assets/Strings.php:339
 msgid "Delete all"
 msgstr ""
 
-#: includes/Assets/Strings.php:302
+#: includes/Assets/Strings.php:340
 msgid "AND"
 msgstr ""
 
-#: includes/Assets/Strings.php:303
+#: includes/Assets/Strings.php:341
 msgid "OR"
 msgstr ""
 
-#: includes/Assets/Strings.php:304
+#: includes/Assets/Strings.php:342
 msgid "Select value…"
 msgstr ""
 
-#: includes/Assets/Strings.php:305
+#: includes/Assets/Strings.php:343
 msgid "Button labels"
 msgstr ""
 
-#: includes/Assets/Strings.php:306
+#: includes/Assets/Strings.php:344
 msgid "Previous button"
 msgstr ""
 
-#: includes/Assets/Strings.php:307
+#: includes/Assets/Strings.php:345
 msgid "Shown on all steps except the first."
 msgstr ""
 
-#: includes/Assets/Strings.php:308
+#: includes/Assets/Strings.php:346
 msgid "Next button"
 msgstr ""
 
-#: includes/Assets/Strings.php:309
+#: includes/Assets/Strings.php:347
 msgid "Shown when there is a following step."
 msgstr ""
 
-#: includes/Assets/Strings.php:310
+#: includes/Assets/Strings.php:348
 msgid "Submit button"
 msgstr ""
 
-#: includes/Assets/Strings.php:311
+#: includes/Assets/Strings.php:349
 msgid "Shown on the last visible step (e.g. when using conditional steps)."
 msgstr ""
 
-#: includes/Assets/Strings.php:312
+#: includes/Assets/Strings.php:350
 msgid "Enter label"
 msgstr ""
 
-#: includes/Assets/Strings.php:313
+#: includes/Assets/Strings.php:351
 msgid "Enter help text"
 msgstr ""
 
-#: includes/Assets/Strings.php:314
+#: includes/Assets/Strings.php:352
 msgid "ID"
 msgstr ""
 
-#: includes/Assets/Strings.php:315
+#: includes/Assets/Strings.php:353
 msgid "Select an option..."
 msgstr ""
 
-#: includes/Assets/Strings.php:316
+#: includes/Assets/Strings.php:354
 msgid "Button Label"
 msgstr ""
 
-#: includes/Assets/Strings.php:317
+#: includes/Assets/Strings.php:355
 msgid "Success modal (hidden in preview)"
 msgstr ""
 
-#: includes/Assets/Strings.php:318
+#: includes/Assets/Strings.php:356
 msgid "Toggle Success View"
 msgstr ""
 
-#: includes/Assets/Strings.php:319
+#: includes/Assets/Strings.php:357
 msgid "Success screen"
 msgstr ""
 
-#: includes/Assets/Strings.php:320
+#: includes/Assets/Strings.php:358
 msgid "Edit success screen"
 msgstr ""
 
-#: includes/Assets/Strings.php:321
+#: includes/Assets/Strings.php:359
 msgid "Back to form"
 msgstr ""
 
-#: includes/Assets/Strings.php:322
+#: includes/Assets/Strings.php:360
 msgid "Change template"
 msgstr ""
 
-#: includes/Assets/Strings.php:323
+#: includes/Assets/Strings.php:361
 msgid "Form Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:324
+#: includes/Assets/Strings.php:362
 msgid "Storage & Inbox"
 msgstr ""
 
-#: includes/Assets/Strings.php:325
+#: includes/Assets/Strings.php:363
 msgid "Every submission of this form is stored in the inbox. Choose where it lands."
 msgstr ""
 
-#: includes/Assets/Strings.php:326
+#: includes/Assets/Strings.php:364
 msgid "Providers & Actions"
 msgstr ""
 
-#: includes/Assets/Strings.php:327
+#: includes/Assets/Strings.php:365
 msgid "These run in order every time the form is submitted. Storage always runs first, so a failing integration can never lose a submission."
 msgstr ""
 
-#: includes/Assets/Strings.php:328
+#: includes/Assets/Strings.php:366
 msgid "Spam Protection"
 msgstr ""
 
-#: includes/Assets/Strings.php:329
+#: includes/Assets/Strings.php:367
 msgid "Rate limiting and submit-timing checks always run and are not configurable per form."
 msgstr ""
 
-#: includes/Assets/Strings.php:330
+#: includes/Assets/Strings.php:368
 msgid "After Submit"
 msgstr ""
 
-#: includes/Assets/Strings.php:331
+#: includes/Assets/Strings.php:369
 msgid "You edit the success screen from the toolbar. Use the fields below for the error message and an optional redirect."
 msgstr ""
 
-#: includes/Assets/Strings.php:332
+#: includes/Assets/Strings.php:370
 msgid "Privacy"
 msgstr ""
 
-#: includes/Assets/Strings.php:333
+#: includes/Assets/Strings.php:371
 msgid "Controls what is kept about each submission, and for how long."
 msgstr ""
 
-#: includes/Assets/Strings.php:334
+#: includes/Assets/Strings.php:372
 msgid "Always on"
 msgstr ""
 
-#: includes/Assets/Strings.php:335
+#: includes/Assets/Strings.php:373
 msgid "Enable provider"
 msgstr ""
 
-#: includes/Assets/Strings.php:336
+#: includes/Assets/Strings.php:374
 msgid "No additional providers yet. Add them under Streamery Forms → Providers."
 msgstr ""
 
-#: includes/Assets/Strings.php:337
+#: includes/Assets/Strings.php:375
 msgid "Error message"
 msgstr ""
 
-#: includes/Assets/Strings.php:339
+#: includes/Assets/Strings.php:377
 msgid "Redirect URL"
 msgstr ""
 
-#: includes/Assets/Strings.php:340
+#: includes/Assets/Strings.php:378
 msgid "If set, the visitor is sent here after a successful submission instead of seeing the success screen."
 msgstr ""
 
-#: includes/Assets/Strings.php:341
+#: includes/Assets/Strings.php:379
 msgid "Enter an absolute URL (https://…) or a path starting with a slash."
 msgstr ""
 
-#: includes/Assets/Strings.php:342
+#: includes/Assets/Strings.php:380
 msgid "Entry subject"
 msgstr ""
 
-#: includes/Assets/Strings.php:343
+#: includes/Assets/Strings.php:381
 msgid "Shown as the entry title in the inbox. Placeholders like {form_title} are replaced."
 msgstr ""
 
-#: includes/Assets/Strings.php:344
+#: includes/Assets/Strings.php:382
 msgid "Choosing a new template will replace all current form content. This cannot be undone."
 msgstr ""
 
-#: includes/Assets/Strings.php:345
+#: includes/Assets/Strings.php:383
 msgid "Skin"
 msgstr ""
 
-#: includes/Assets/Strings.php:346
+#: includes/Assets/Strings.php:384
 msgid "Text"
 msgstr ""
 
-#: includes/Assets/Strings.php:347
+#: includes/Assets/Strings.php:385
 msgid "Number"
 msgstr ""
 
-#: includes/Assets/Strings.php:348
+#: includes/Assets/Strings.php:386
 msgid "Phone"
 msgstr ""
 
-#: includes/Assets/Strings.php:349
+#: includes/Assets/Strings.php:387
 msgid "URL"
 msgstr ""
 
-#: includes/Assets/Strings.php:350
+#: includes/Assets/Strings.php:388
 msgid "Search"
 msgstr ""
 
-#: includes/Assets/Strings.php:351
+#: includes/Assets/Strings.php:389
 msgid "Enter text"
 msgstr ""
 
-#: includes/Assets/Strings.php:352
+#: includes/Assets/Strings.php:390
 msgid "Enter email"
 msgstr ""
 
-#: includes/Assets/Strings.php:353
+#: includes/Assets/Strings.php:391
 msgid "Enter phone number"
 msgstr ""
 
-#: includes/Assets/Strings.php:354
+#: includes/Assets/Strings.php:392
 msgid "Enter URL"
 msgstr ""
 
-#: includes/Assets/Strings.php:355
+#: includes/Assets/Strings.php:393
 msgid "Enter number"
 msgstr ""
 
-#: includes/Assets/Strings.php:356
+#: includes/Assets/Strings.php:394
 msgid "Enter search term"
 msgstr ""
 
-#: includes/Assets/Strings.php:357
+#: includes/Assets/Strings.php:395
 msgid "Single-line text input for names, titles, or short answers."
 msgstr ""
 
-#: includes/Assets/Strings.php:358
+#: includes/Assets/Strings.php:396
 msgid "Email address field with built-in format validation."
 msgstr ""
 
-#: includes/Assets/Strings.php:359
+#: includes/Assets/Strings.php:397
 msgid "Phone number field optimized for tel input."
 msgstr ""
 
-#: includes/Assets/Strings.php:360
+#: includes/Assets/Strings.php:398
 msgid "Website or link field with URL validation."
 msgstr ""
 
-#: includes/Assets/Strings.php:361
+#: includes/Assets/Strings.php:399
 msgid "Numeric input for quantities, ages, or amounts."
 msgstr ""
 
-#: includes/Assets/Strings.php:362
+#: includes/Assets/Strings.php:400
 msgid "Search-style input for lookup or filter fields."
 msgstr ""
 
-#: includes/Assets/Strings.php:363
+#: includes/Assets/Strings.php:401
+#: includes/Import/GravityForms/Converter.php:510
 msgid "Checkboxes"
 msgstr ""
 
-#: includes/Assets/Strings.php:364
+#: includes/Assets/Strings.php:402
 msgid "A group of options where visitors can pick several."
 msgstr ""
 
 #. translators: %d: option number
-#: includes/Assets/Strings.php:366
+#: includes/Assets/Strings.php:404
 msgid "Option %d"
 msgstr ""
 
-#: includes/Assets/Strings.php:367
+#: includes/Assets/Strings.php:405
 msgid "Required privacy or terms consent checkbox."
 msgstr ""
 
-#: includes/Assets/Strings.php:368
+#: includes/Assets/Strings.php:406
 msgid "Optional newsletter or marketing opt-in."
 msgstr ""
 
-#: includes/Assets/Strings.php:369
+#: includes/Assets/Strings.php:407
 msgid "Age Groups"
 msgstr ""
 
-#: includes/Assets/Strings.php:370
+#: includes/Assets/Strings.php:408
 msgid "Mr."
 msgstr ""
 
-#: includes/Assets/Strings.php:371
+#: includes/Assets/Strings.php:409
 msgid "Mrs."
 msgstr ""
 
-#: includes/Assets/Strings.php:372
+#: includes/Assets/Strings.php:410
 msgid "Diverse"
 msgstr ""
 
-#: includes/Assets/Strings.php:373
+#: includes/Assets/Strings.php:411
 msgid "0-17 years"
 msgstr ""
 
-#: includes/Assets/Strings.php:374
+#: includes/Assets/Strings.php:412
 msgid "18-24 years"
 msgstr ""
 
-#: includes/Assets/Strings.php:375
+#: includes/Assets/Strings.php:413
 msgid "25-34 years"
 msgstr ""
 
-#: includes/Assets/Strings.php:376
+#: includes/Assets/Strings.php:414
 msgid "35-44 years"
 msgstr ""
 
-#: includes/Assets/Strings.php:377
+#: includes/Assets/Strings.php:415
 msgid "45-54 years"
 msgstr ""
 
-#: includes/Assets/Strings.php:378
+#: includes/Assets/Strings.php:416
 msgid "55-64 years"
 msgstr ""
 
-#: includes/Assets/Strings.php:379
+#: includes/Assets/Strings.php:417
 msgid "65+ years"
 msgstr ""
 
-#: includes/Assets/Strings.php:380
+#: includes/Assets/Strings.php:418
 msgid "Setup your First Mailbox"
 msgstr ""
 
-#: includes/Assets/Strings.php:381
+#: includes/Assets/Strings.php:419
 msgid "Create a custom mailbox to organize your form entries"
 msgstr ""
 
-#: includes/Assets/Strings.php:382
+#: includes/Assets/Strings.php:420
 msgid "Are The Labels (default) ok or change something?"
 msgstr ""
 
-#: includes/Assets/Strings.php:383
+#: includes/Assets/Strings.php:421
 msgid "Review and customize your entry labels"
 msgstr ""
 
-#: includes/Assets/Strings.php:384
+#: includes/Assets/Strings.php:422
 msgid "Configure an email provider to receive form submissions"
 msgstr ""
 
-#: includes/Assets/Strings.php:387
+#: includes/Assets/Strings.php:425
 msgid "Select Field Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:388
+#: includes/Assets/Strings.php:426
 msgid "Populate options"
 msgstr ""
 
-#: includes/Assets/Strings.php:389
+#: includes/Assets/Strings.php:427
 msgid "Options are not managed in the editor. They are filled when the page loads via the streamery-forms/select/populated_options filter in your theme or plugin."
 msgstr ""
 
-#: includes/Assets/Strings.php:390
+#: includes/Assets/Strings.php:428
 msgid "Example"
 msgstr ""
 
-#: includes/Assets/Strings.php:393
+#: includes/Assets/Strings.php:431
 msgid "Checkbox Field Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:394
+#: includes/Assets/Strings.php:432
 msgid "Consent"
 msgstr ""
 
-#: includes/Assets/Strings.php:395
+#: includes/Assets/Strings.php:433
 msgid "I agree to the privacy policy."
 msgstr ""
 
-#: includes/Assets/Strings.php:396
+#: includes/Assets/Strings.php:434
 msgid "Newsletter"
 msgstr ""
 
-#: includes/Assets/Strings.php:397
+#: includes/Assets/Strings.php:435
 msgid "Subscribe to newsletter"
 msgstr ""
 
-#: includes/Assets/Strings.php:398
-#: includes/Assets/Strings.php:406
+#: includes/Assets/Strings.php:436
+#: includes/Assets/Strings.php:444
 msgid "Standard"
 msgstr ""
 
-#: includes/Assets/Strings.php:399
-#: includes/Assets/Strings.php:407
+#: includes/Assets/Strings.php:437
+#: includes/Assets/Strings.php:445
 msgid "Schalter"
 msgstr ""
 
-#: includes/Assets/Strings.php:400
-#: includes/Assets/Strings.php:409
+#: includes/Assets/Strings.php:438
+#: includes/Assets/Strings.php:447
 msgid "Karten"
 msgstr ""
 
-#: includes/Assets/Strings.php:401
-#: includes/Assets/Strings.php:408
+#: includes/Assets/Strings.php:439
+#: includes/Assets/Strings.php:446
 msgid "Badges"
 msgstr ""
 
-#: includes/Assets/Strings.php:402
+#: includes/Assets/Strings.php:440
 msgid "Style"
 msgstr ""
 
-#: includes/Assets/Strings.php:403
+#: includes/Assets/Strings.php:441
 msgid "Add options via sidebar (Checkbox Field Settings)."
 msgstr ""
 
-#: includes/Assets/Strings.php:405
+#: includes/Assets/Strings.php:443
 msgid "Radio Field Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:410
+#: includes/Assets/Strings.php:448
 msgid "Layout"
 msgstr ""
 
-#: includes/Assets/Strings.php:411
-#: includes/Assets/Strings.php:428
+#: includes/Assets/Strings.php:449
+#: includes/Assets/Strings.php:466
 msgid "Horizontal"
 msgstr ""
 
-#: includes/Assets/Strings.php:412
-#: includes/Assets/Strings.php:429
+#: includes/Assets/Strings.php:450
+#: includes/Assets/Strings.php:467
 msgid "Vertical"
 msgstr ""
 
-#: includes/Assets/Strings.php:414
+#: includes/Assets/Strings.php:452
 msgid "Date / Time Field Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:415
-#: includes/Assets/Strings.php:521
-#: includes/Assets/Strings.php:810
+#: includes/Assets/Strings.php:453
+#: includes/Assets/Strings.php:559
+#: includes/Assets/Strings.php:848
 msgid "Date"
 msgstr ""
 
-#: includes/Assets/Strings.php:416
-#: includes/Assets/Strings.php:522
+#: includes/Assets/Strings.php:454
+#: includes/Assets/Strings.php:560
 msgid "Time"
 msgstr ""
 
-#: includes/Assets/Strings.php:417
+#: includes/Assets/Strings.php:455
 msgid "Date & Time"
 msgstr ""
 
-#: includes/Assets/Strings.php:418
+#: includes/Assets/Strings.php:456
 msgid "Single"
 msgstr ""
 
-#: includes/Assets/Strings.php:419
+#: includes/Assets/Strings.php:457
 msgid "Range"
 msgstr ""
 
-#: includes/Assets/Strings.php:420
+#: includes/Assets/Strings.php:458
 msgid "Mode"
 msgstr ""
 
-#: includes/Assets/Strings.php:422
+#: includes/Assets/Strings.php:460
 msgid "Slider Field Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:423
+#: includes/Assets/Strings.php:461
 msgid "Slider display"
 msgstr ""
 
-#: includes/Assets/Strings.php:424
+#: includes/Assets/Strings.php:462
 msgid "Min"
 msgstr ""
 
-#: includes/Assets/Strings.php:425
+#: includes/Assets/Strings.php:463
 msgid "Max"
 msgstr ""
 
-#: includes/Assets/Strings.php:426
-#: includes/Assets/Strings.php:887
+#: includes/Assets/Strings.php:464
+#: includes/Assets/Strings.php:925
 msgid "Step"
 msgstr ""
 
-#: includes/Assets/Strings.php:427
+#: includes/Assets/Strings.php:465
 msgid "Orientation"
 msgstr ""
 
-#: includes/Assets/Strings.php:430
+#: includes/Assets/Strings.php:468
 msgid "Direction"
 msgstr ""
 
-#: includes/Assets/Strings.php:431
+#: includes/Assets/Strings.php:469
 msgid "Left to right"
 msgstr ""
 
-#: includes/Assets/Strings.php:432
+#: includes/Assets/Strings.php:470
 msgid "Right to left"
 msgstr ""
 
-#: includes/Assets/Strings.php:433
+#: includes/Assets/Strings.php:471
 msgid "Show tooltips"
 msgstr ""
 
-#: includes/Assets/Strings.php:434
+#: includes/Assets/Strings.php:472
 msgid "Connect handles (range)"
 msgstr ""
 
-#: includes/Assets/Strings.php:435
+#: includes/Assets/Strings.php:473
 msgid "Min. distance between handles"
 msgstr ""
 
-#: includes/Assets/Strings.php:436
+#: includes/Assets/Strings.php:474
 msgid "Max. distance between handles"
 msgstr ""
 
-#: includes/Assets/Strings.php:437
+#: includes/Assets/Strings.php:475
 msgid "Padding start"
 msgstr ""
 
-#: includes/Assets/Strings.php:438
+#: includes/Assets/Strings.php:476
 msgid "Padding end"
 msgstr ""
 
-#: includes/Assets/Strings.php:439
+#: includes/Assets/Strings.php:477
 msgid "Animate on set"
 msgstr ""
 
-#: includes/Assets/Strings.php:440
+#: includes/Assets/Strings.php:478
 msgid "Animation duration (ms)"
 msgstr ""
 
-#: includes/Assets/Strings.php:441
+#: includes/Assets/Strings.php:479
 msgid "Default value"
 msgstr ""
 
-#: includes/Assets/Strings.php:442
+#: includes/Assets/Strings.php:480
 msgid "No default"
 msgstr ""
 
-#: includes/Assets/Strings.php:443
+#: includes/Assets/Strings.php:481
 msgid "Prefilled in the field. Visitors can change it."
 msgstr ""
 
-#: includes/Assets/Strings.php:444
+#: includes/Assets/Strings.php:482
 msgid "Default value (start)"
 msgstr ""
 
-#: includes/Assets/Strings.php:445
+#: includes/Assets/Strings.php:483
 msgid "Default value (end)"
 msgstr ""
 
-#: includes/Assets/Strings.php:446
+#: includes/Assets/Strings.php:484
 msgid "Basic Form"
 msgstr ""
 
-#: includes/Assets/Strings.php:447
+#: includes/Assets/Strings.php:485
 msgid "Start"
 msgstr ""
 
-#: includes/Assets/Strings.php:448
+#: includes/Assets/Strings.php:486
 msgid "Basics"
 msgstr ""
 
-#: includes/Assets/Strings.php:449
+#: includes/Assets/Strings.php:487
 msgid "Advanced"
 msgstr ""
 
-#: includes/Assets/Strings.php:450
+#: includes/Assets/Strings.php:488
 msgid "Multi-step"
 msgstr ""
 
-#: includes/Assets/Strings.php:451
+#: includes/Assets/Strings.php:489
 msgid "Choose a template to get started. You can adjust the fields afterwards."
 msgstr ""
 
-#: includes/Assets/Strings.php:452
-#: includes/Assets/Strings.php:850
+#: includes/Assets/Strings.php:490
+#: includes/Assets/Strings.php:888
 msgid "Blank"
 msgstr ""
 
-#: includes/Assets/Strings.php:453
+#: includes/Assets/Strings.php:491
 msgid "Contact Form"
 msgstr ""
 
-#: includes/Assets/Strings.php:454
+#: includes/Assets/Strings.php:492
 msgid "Newsletter Signup"
 msgstr ""
 
-#: includes/Assets/Strings.php:455
+#: includes/Assets/Strings.php:493
 msgid "Callback Request"
 msgstr ""
 
-#: includes/Assets/Strings.php:456
+#: includes/Assets/Strings.php:494
 msgid "Event Registration / RSVP"
 msgstr ""
 
-#: includes/Assets/Strings.php:457
+#: includes/Assets/Strings.php:495
 msgid "Job Application"
 msgstr ""
 
-#: includes/Assets/Strings.php:458
+#: includes/Assets/Strings.php:496
 msgid "Customer Feedback / Survey"
 msgstr ""
 
-#: includes/Assets/Strings.php:459
+#: includes/Assets/Strings.php:497
 msgid "Basic Multi-Step Form"
 msgstr ""
 
-#: includes/Assets/Strings.php:460
+#: includes/Assets/Strings.php:498
 msgid "Project Request (Multi-Step)"
 msgstr ""
 
-#: includes/Assets/Strings.php:461
+#: includes/Assets/Strings.php:499
 msgid "Personal data"
 msgstr ""
 
-#: includes/Assets/Strings.php:462
-#: includes/Assets/Strings.php:470
-#: includes/Providers/Email.php:383
+#: includes/Assets/Strings.php:500
+#: includes/Assets/Strings.php:508
+#: includes/Providers/Email.php:673
 msgid "Message"
 msgstr ""
 
-#: includes/Assets/Strings.php:463
+#: includes/Assets/Strings.php:501
 msgid "Support Ticket"
 msgstr ""
 
-#: includes/Assets/Strings.php:464
+#: includes/Assets/Strings.php:502
 msgid "Table Reservation"
 msgstr ""
 
-#: includes/Assets/Strings.php:465
+#: includes/Assets/Strings.php:503
 msgid "Product Configurator"
 msgstr ""
 
-#: includes/Assets/Strings.php:467
+#: includes/Assets/Strings.php:505
 msgid "First name"
 msgstr ""
 
-#: includes/Assets/Strings.php:468
+#: includes/Assets/Strings.php:506
 msgid "Last name"
 msgstr ""
 
-#: includes/Assets/Strings.php:469
-#: includes/Providers/Database.php:203
-#: includes/Providers/Email.php:375
+#: includes/Assets/Strings.php:507
+#: includes/Providers/Database.php:202
+#: includes/Providers/Email.php:665
 msgid "Subject"
 msgstr ""
 
-#: includes/Assets/Strings.php:471
+#: includes/Assets/Strings.php:509
 msgid "Privacy consent"
 msgstr ""
 
-#: includes/Assets/Strings.php:472
+#: includes/Assets/Strings.php:510
 msgid "I agree to the privacy policy"
 msgstr ""
 
-#: includes/Assets/Strings.php:473
+#: includes/Assets/Strings.php:511
 msgid "So we can address you personally"
 msgstr ""
 
-#: includes/Assets/Strings.php:474
+#: includes/Assets/Strings.php:512
 msgid "Best time to reach"
 msgstr ""
 
-#: includes/Assets/Strings.php:475
+#: includes/Assets/Strings.php:513
 msgid "Reason for call (optional)"
 msgstr ""
 
-#: includes/Assets/Strings.php:476
+#: includes/Assets/Strings.php:514
 msgid "Morning"
 msgstr ""
 
-#: includes/Assets/Strings.php:477
+#: includes/Assets/Strings.php:515
 msgid "Afternoon"
 msgstr ""
 
-#: includes/Assets/Strings.php:478
+#: includes/Assets/Strings.php:516
 msgid "Evening"
 msgstr ""
 
-#: includes/Assets/Strings.php:479
+#: includes/Assets/Strings.php:517
 msgid "Number of guests"
 msgstr ""
 
-#: includes/Assets/Strings.php:480
+#: includes/Assets/Strings.php:518
 msgid "Dietary preferences"
 msgstr ""
 
-#: includes/Assets/Strings.php:481
+#: includes/Assets/Strings.php:519
 msgid "Vegetarian"
 msgstr ""
 
-#: includes/Assets/Strings.php:482
+#: includes/Assets/Strings.php:520
 msgid "Vegan"
 msgstr ""
 
-#: includes/Assets/Strings.php:483
+#: includes/Assets/Strings.php:521
 msgid "Allergies"
 msgstr ""
 
-#: includes/Assets/Strings.php:484
+#: includes/Assets/Strings.php:522
 msgid "Evening event participation"
 msgstr ""
 
-#: includes/Assets/Strings.php:485
+#: includes/Assets/Strings.php:523
 msgid "Address"
 msgstr ""
 
-#: includes/Assets/Strings.php:486
+#: includes/Assets/Strings.php:524
 msgid "Desired position"
 msgstr ""
 
-#: includes/Assets/Strings.php:487
+#: includes/Assets/Strings.php:525
 msgid "Developer"
 msgstr ""
 
-#: includes/Assets/Strings.php:488
+#: includes/Assets/Strings.php:526
 msgid "Designer"
 msgstr ""
 
-#: includes/Assets/Strings.php:489
+#: includes/Assets/Strings.php:527
 msgid "Marketing"
 msgstr ""
 
-#: includes/Assets/Strings.php:490
+#: includes/Assets/Strings.php:528
 msgid "Earliest start date"
 msgstr ""
 
-#: includes/Assets/Strings.php:491
+#: includes/Assets/Strings.php:529
 msgid "Salary expectation"
 msgstr ""
 
-#: includes/Assets/Strings.php:492
+#: includes/Assets/Strings.php:530
 msgid "Resume / CV (PDF)"
 msgstr ""
 
-#: includes/Assets/Strings.php:493
+#: includes/Assets/Strings.php:531
 msgid "Cover letter / Portfolio"
 msgstr ""
 
-#: includes/Assets/Strings.php:494
+#: includes/Assets/Strings.php:532
 msgid "How satisfied were you? (1-10)"
 msgstr ""
 
-#: includes/Assets/Strings.php:495
+#: includes/Assets/Strings.php:533
 msgid "What did you particularly like?"
 msgstr ""
 
-#: includes/Assets/Strings.php:496
+#: includes/Assets/Strings.php:534
 msgid "What can we improve?"
 msgstr ""
 
-#: includes/Assets/Strings.php:497
+#: includes/Assets/Strings.php:535
 msgid "May we contact you for follow-up questions?"
 msgstr ""
 
-#: includes/Assets/Strings.php:498
+#: includes/Assets/Strings.php:536
 msgid "Email (for follow-up)"
 msgstr ""
 
-#: includes/Assets/Strings.php:499
+#: includes/Assets/Strings.php:537
 msgid "The project"
 msgstr ""
 
-#: includes/Assets/Strings.php:500
+#: includes/Assets/Strings.php:538
 msgid "Project type"
 msgstr ""
 
-#: includes/Assets/Strings.php:501
+#: includes/Assets/Strings.php:539
 msgid "Current status"
 msgstr ""
 
-#: includes/Assets/Strings.php:502
+#: includes/Assets/Strings.php:540
 msgid "Just an idea"
 msgstr ""
 
-#: includes/Assets/Strings.php:503
+#: includes/Assets/Strings.php:541
 msgid "Specification available"
 msgstr ""
 
-#: includes/Assets/Strings.php:504
+#: includes/Assets/Strings.php:542
 msgid "Relaunch"
 msgstr ""
 
-#: includes/Assets/Strings.php:505
+#: includes/Assets/Strings.php:543
 msgid "Framework"
 msgstr ""
 
-#: includes/Assets/Strings.php:506
+#: includes/Assets/Strings.php:544
 msgid "Budget range"
 msgstr ""
 
-#: includes/Assets/Strings.php:507
+#: includes/Assets/Strings.php:545
 msgid "Deadline"
 msgstr ""
 
-#: includes/Assets/Strings.php:508
+#: includes/Assets/Strings.php:546
 msgid "Contact details"
 msgstr ""
 
-#: includes/Assets/Strings.php:509
+#: includes/Assets/Strings.php:547
 msgid "Company"
 msgstr ""
 
-#: includes/Assets/Strings.php:510
+#: includes/Assets/Strings.php:548
 msgid "Customer ID / Order number"
 msgstr ""
 
-#: includes/Assets/Strings.php:511
+#: includes/Assets/Strings.php:549
 msgid "Problem category"
 msgstr ""
 
-#: includes/Assets/Strings.php:512
+#: includes/Assets/Strings.php:550
 msgid "Technical"
 msgstr ""
 
-#: includes/Assets/Strings.php:513
+#: includes/Assets/Strings.php:551
 msgid "Billing"
 msgstr ""
 
-#: includes/Assets/Strings.php:514
+#: includes/Assets/Strings.php:552
 msgid "Shipping"
 msgstr ""
 
-#: includes/Assets/Strings.php:515
+#: includes/Assets/Strings.php:553
 msgid "Urgency"
 msgstr ""
 
-#: includes/Assets/Strings.php:516
+#: includes/Assets/Strings.php:554
 msgid "Low"
 msgstr ""
 
-#: includes/Assets/Strings.php:517
+#: includes/Assets/Strings.php:555
 msgid "Medium"
 msgstr ""
 
-#: includes/Assets/Strings.php:518
+#: includes/Assets/Strings.php:556
 msgid "Critical"
 msgstr ""
 
-#: includes/Assets/Strings.php:519
+#: includes/Assets/Strings.php:557
 msgid "Problem description"
 msgstr ""
 
-#: includes/Assets/Strings.php:520
+#: includes/Assets/Strings.php:558
 msgid "Screenshot"
 msgstr ""
 
-#: includes/Assets/Strings.php:523
+#: includes/Assets/Strings.php:561
 msgid "Area"
 msgstr ""
 
-#: includes/Assets/Strings.php:524
+#: includes/Assets/Strings.php:562
 msgid "Indoors"
 msgstr ""
 
-#: includes/Assets/Strings.php:525
+#: includes/Assets/Strings.php:563
 msgid "Terrace"
 msgstr ""
 
-#: includes/Assets/Strings.php:526
+#: includes/Assets/Strings.php:564
 msgid "Special occasions (e.g. birthday)"
 msgstr ""
 
-#: includes/Assets/Strings.php:527
+#: includes/Assets/Strings.php:565
 msgid "Product choice"
 msgstr ""
 
-#: includes/Assets/Strings.php:528
+#: includes/Assets/Strings.php:566
 msgid "Basic package – 99 €"
 msgstr ""
 
-#: includes/Assets/Strings.php:529
+#: includes/Assets/Strings.php:567
 msgid "Premium – 199 €"
 msgstr ""
 
-#: includes/Assets/Strings.php:530
+#: includes/Assets/Strings.php:568
 msgid "Add-ons"
 msgstr ""
 
-#: includes/Assets/Strings.php:531
+#: includes/Assets/Strings.php:569
 msgid "Express processing +20 €"
 msgstr ""
 
-#: includes/Assets/Strings.php:532
+#: includes/Assets/Strings.php:570
 msgid "Gift wrapping +5 €"
 msgstr ""
 
-#: includes/Assets/Strings.php:533
+#: includes/Assets/Strings.php:571
 msgid "Delivery address"
 msgstr ""
 
-#: includes/Assets/Strings.php:534
+#: includes/Assets/Strings.php:572
 msgid "Billing address"
 msgstr ""
 
-#: includes/Assets/Strings.php:535
+#: includes/Assets/Strings.php:573
 msgid "Same as delivery address"
 msgstr ""
 
-#: includes/Assets/Strings.php:536
+#: includes/Assets/Strings.php:574
 msgid "General enquiry"
 msgstr ""
 
-#: includes/Assets/Strings.php:537
-#: includes/Assets/Strings.php:653
+#: includes/Assets/Strings.php:575
+#: includes/Assets/Strings.php:691
 msgid "Support"
 msgstr ""
 
-#: includes/Assets/Strings.php:538
-#: includes/Assets/Strings.php:866
+#: includes/Assets/Strings.php:576
+#: includes/Assets/Strings.php:904
 #: includes/SystemStatus/Checks/Misc.php:27
 msgid "Other"
 msgstr ""
 
-#: includes/Assets/Strings.php:539
+#: includes/Assets/Strings.php:577
 msgid "Country"
 msgstr ""
 
-#: includes/Assets/Strings.php:540
+#: includes/Assets/Strings.php:578
 msgid "Federal States"
 msgstr ""
 
-#: includes/Assets/Strings.php:541
+#: includes/Assets/Strings.php:579
 msgid "Germany"
 msgstr ""
 
-#: includes/Assets/Strings.php:542
+#: includes/Assets/Strings.php:580
 msgid "Austria"
 msgstr ""
 
-#: includes/Assets/Strings.php:543
+#: includes/Assets/Strings.php:581
 msgid "Switzerland"
 msgstr ""
 
-#: includes/Assets/Strings.php:544
+#: includes/Assets/Strings.php:582
 msgid "France"
 msgstr ""
 
-#: includes/Assets/Strings.php:545
+#: includes/Assets/Strings.php:583
 msgid "Italy"
 msgstr ""
 
-#: includes/Assets/Strings.php:546
+#: includes/Assets/Strings.php:584
 msgid "Spain"
 msgstr ""
 
-#: includes/Assets/Strings.php:547
+#: includes/Assets/Strings.php:585
 msgid "Netherlands"
 msgstr ""
 
-#: includes/Assets/Strings.php:548
+#: includes/Assets/Strings.php:586
 msgid "Belgium"
 msgstr ""
 
-#: includes/Assets/Strings.php:549
+#: includes/Assets/Strings.php:587
 msgid "Poland"
 msgstr ""
 
-#: includes/Assets/Strings.php:550
+#: includes/Assets/Strings.php:588
 msgid "Czech Republic"
 msgstr ""
 
-#: includes/Assets/Strings.php:551
+#: includes/Assets/Strings.php:589
 msgid "Baden-Württemberg"
 msgstr ""
 
-#: includes/Assets/Strings.php:552
+#: includes/Assets/Strings.php:590
 msgid "Bavaria"
 msgstr ""
 
-#: includes/Assets/Strings.php:553
+#: includes/Assets/Strings.php:591
 msgid "Berlin"
 msgstr ""
 
-#: includes/Assets/Strings.php:554
+#: includes/Assets/Strings.php:592
 msgid "Brandenburg"
 msgstr ""
 
-#: includes/Assets/Strings.php:555
+#: includes/Assets/Strings.php:593
 msgid "Bremen"
 msgstr ""
 
-#: includes/Assets/Strings.php:556
+#: includes/Assets/Strings.php:594
 msgid "Hamburg"
 msgstr ""
 
-#: includes/Assets/Strings.php:557
+#: includes/Assets/Strings.php:595
 msgid "Hesse"
 msgstr ""
 
-#: includes/Assets/Strings.php:558
+#: includes/Assets/Strings.php:596
 msgid "Mecklenburg-Western Pomerania"
 msgstr ""
 
-#: includes/Assets/Strings.php:559
+#: includes/Assets/Strings.php:597
 msgid "Lower Saxony"
 msgstr ""
 
-#: includes/Assets/Strings.php:560
+#: includes/Assets/Strings.php:598
 msgid "North Rhine-Westphalia"
 msgstr ""
 
-#: includes/Assets/Strings.php:561
+#: includes/Assets/Strings.php:599
 msgid "Rhineland-Palatinate"
 msgstr ""
 
-#: includes/Assets/Strings.php:562
+#: includes/Assets/Strings.php:600
 msgid "Saarland"
 msgstr ""
 
-#: includes/Assets/Strings.php:563
+#: includes/Assets/Strings.php:601
 msgid "Saxony"
 msgstr ""
 
-#: includes/Assets/Strings.php:564
+#: includes/Assets/Strings.php:602
 msgid "Saxony-Anhalt"
 msgstr ""
 
-#: includes/Assets/Strings.php:565
+#: includes/Assets/Strings.php:603
 msgid "Schleswig-Holstein"
 msgstr ""
 
-#: includes/Assets/Strings.php:566
+#: includes/Assets/Strings.php:604
 msgid "Thuringia"
 msgstr ""
 
-#: includes/Assets/Strings.php:569
+#: includes/Assets/Strings.php:607
 msgid "Dashboard"
 msgstr ""
 
-#: includes/Assets/Strings.php:570
+#: includes/Assets/Strings.php:608
 msgid "Overview"
 msgstr ""
 
-#: includes/Assets/Strings.php:571
+#: includes/Assets/Strings.php:609
 msgid "Analytics"
 msgstr ""
 
-#: includes/Assets/Strings.php:572
+#: includes/Assets/Strings.php:610
 msgid "Reports"
 msgstr ""
 
-#: includes/Assets/Strings.php:573
+#: includes/Assets/Strings.php:611
+#: includes/Import/GravityForms/Converter.php:900
 msgid "Notifications"
 msgstr ""
 
-#: includes/Assets/Strings.php:574
+#: includes/Assets/Strings.php:612
 msgid "Total Revenue"
 msgstr ""
 
-#: includes/Assets/Strings.php:575
+#: includes/Assets/Strings.php:613
 msgid "Subscriptions"
 msgstr ""
 
-#: includes/Assets/Strings.php:576
+#: includes/Assets/Strings.php:614
 msgid "Sales"
 msgstr ""
 
-#: includes/Assets/Strings.php:577
+#: includes/Assets/Strings.php:615
 msgid "Active Now"
 msgstr ""
 
-#: includes/Assets/Strings.php:578
-#: includes/Assets/Strings.php:702
+#: includes/Assets/Strings.php:616
+#: includes/Assets/Strings.php:740
 msgid "Download"
 msgstr ""
 
-#: includes/Assets/Strings.php:579
+#: includes/Assets/Strings.php:617
 msgid "Recent Sales"
 msgstr ""
 
-#: includes/Assets/Strings.php:580
+#: includes/Assets/Strings.php:618
 msgid "You made 265 sales this month."
 msgstr ""
 
-#: includes/Assets/Strings.php:581
+#: includes/Assets/Strings.php:619
 msgid "from last month"
 msgstr ""
 
-#: includes/Assets/Strings.php:582
+#: includes/Assets/Strings.php:620
 msgid "since last hour"
 msgstr ""
 
-#: includes/Assets/Strings.php:585
+#: includes/Assets/Strings.php:623
 msgid "Junk"
 msgstr ""
 
-#: includes/Assets/Strings.php:586
+#: includes/Assets/Strings.php:624
 msgid "Archive"
 msgstr ""
 
-#: includes/Assets/Strings.php:587
+#: includes/Assets/Strings.php:625
 msgid "Trash"
 msgstr ""
 
-#: includes/Assets/Strings.php:588
+#: includes/Assets/Strings.php:626
 msgid "No data"
 msgstr ""
 
-#: includes/Assets/Strings.php:589
+#: includes/Assets/Strings.php:627
 msgid "Entry Labels"
 msgstr ""
 
-#: includes/Assets/Strings.php:592
+#: includes/Assets/Strings.php:630
 msgid "Folders"
 msgstr ""
 
-#: includes/Assets/Strings.php:593
+#: includes/Assets/Strings.php:631
 msgid "New Folder"
 msgstr ""
 
-#: includes/Assets/Strings.php:594
+#: includes/Assets/Strings.php:632
 msgid "Edit Folder"
 msgstr ""
 
-#: includes/Assets/Strings.php:595
+#: includes/Assets/Strings.php:633
 msgid "Delete Folder"
 msgstr ""
 
-#: includes/Assets/Strings.php:596
+#: includes/Assets/Strings.php:634
 msgid "Folder name"
 msgstr ""
 
-#: includes/Assets/Strings.php:597
+#: includes/Assets/Strings.php:635
 msgid "Folder created"
 msgstr ""
 
-#: includes/Assets/Strings.php:598
+#: includes/Assets/Strings.php:636
 msgid "Folder updated"
 msgstr ""
 
-#: includes/Assets/Strings.php:599
+#: includes/Assets/Strings.php:637
 msgid "Folder deleted"
 msgstr ""
 
-#: includes/Assets/Strings.php:600
+#: includes/Assets/Strings.php:638
 msgid "Are you sure you want to delete this folder? Entries will be removed from the folder but not deleted."
 msgstr ""
 
-#: includes/Assets/Strings.php:601
+#: includes/Assets/Strings.php:639
 msgid "Create Subfolder"
 msgstr ""
 
-#: includes/Assets/Strings.php:602
+#: includes/Assets/Strings.php:640
 msgid "Rename Folder"
 msgstr ""
 
-#: includes/Assets/Strings.php:605
+#: includes/Assets/Strings.php:643
 msgid "Provider type is required"
 msgstr ""
 
-#: includes/Assets/Strings.php:606
+#: includes/Assets/Strings.php:644
 msgid "Select"
 msgstr ""
 
-#: includes/Assets/Strings.php:607
+#: includes/Assets/Strings.php:645
 msgid "My Email Provider"
 msgstr ""
 
-#: includes/Assets/Strings.php:608
+#: includes/Assets/Strings.php:646
 msgid "A descriptive name for this provider."
 msgstr ""
 
-#: includes/Assets/Strings.php:609
+#: includes/Assets/Strings.php:647
 msgid "Select a provider type"
 msgstr ""
 
-#: includes/Assets/Strings.php:610
+#: includes/Assets/Strings.php:648
 msgid "Select the type of provider."
 msgstr ""
 
-#: includes/Assets/Strings.php:611
+#: includes/Assets/Strings.php:649
 msgid "Form Identifier (optional)"
 msgstr ""
 
-#: includes/Assets/Strings.php:612
+#: includes/Assets/Strings.php:650
 msgid "Leave empty for global provider"
 msgstr ""
 
-#: includes/Assets/Strings.php:613
+#: includes/Assets/Strings.php:651
 msgid "Form-specific provider. Leave empty for global provider that can be used by all forms."
 msgstr ""
 
-#: includes/Assets/Strings.php:614
+#: includes/Assets/Strings.php:652
 msgid "Enable or disable this provider."
 msgstr ""
 
-#: includes/Assets/Strings.php:615
+#: includes/Assets/Strings.php:653
 msgid "Manage form submission providers (Email, Webhook, etc.)."
 msgstr ""
 
-#: includes/Assets/Strings.php:616
+#: includes/Assets/Strings.php:654
 msgid "Update the provider details below."
 msgstr ""
 
-#: includes/Assets/Strings.php:617
+#: includes/Assets/Strings.php:655
 msgid "Configure a new provider for form submissions."
 msgstr ""
 
-#: includes/Assets/Strings.php:618
+#: includes/Assets/Strings.php:656
 msgid "Type:"
 msgstr ""
 
-#: includes/Assets/Strings.php:619
+#: includes/Assets/Strings.php:657
 msgid "Form:"
 msgstr ""
 
-#: includes/Assets/Strings.php:620
+#: includes/Assets/Strings.php:658
 msgid "Global Provider"
 msgstr ""
 
-#: includes/Assets/Strings.php:621
+#: includes/Assets/Strings.php:659
 msgid "Select providers"
 msgstr ""
 
-#: includes/Assets/Strings.php:622
+#: includes/Assets/Strings.php:660
 msgid "Edit template"
 msgstr ""
 
-#: includes/Assets/Strings.php:623
+#: includes/Assets/Strings.php:661
 msgid "Use provider layout"
 msgstr ""
 
-#: includes/Assets/Strings.php:624
+#: includes/Assets/Strings.php:662
 msgid "When enabled, your content replaces the {content} placeholder in the provider template. When disabled, this HTML is used as the full email body."
 msgstr ""
 
-#: includes/Assets/Strings.php:625
+#: includes/Assets/Strings.php:663
 msgid "Content (replaces {content})"
 msgstr ""
 
-#: includes/Assets/Strings.php:626
+#: includes/Assets/Strings.php:664
 msgid "Full email body (HTML)"
 msgstr ""
 
-#: includes/Assets/Strings.php:627
+#: includes/Assets/Strings.php:665
 msgid "Available placeholders"
 msgstr ""
 
-#: includes/Assets/Strings.php:628
+#: includes/Assets/Strings.php:666
 msgid "Provider only when"
 msgstr ""
 
-#: includes/Assets/Strings.php:629
+#: includes/Assets/Strings.php:667
 msgid "Inserted placeholders"
 msgstr ""
 
-#: includes/Assets/Strings.php:630
+#: includes/Assets/Strings.php:668
 msgid "Replace"
 msgstr ""
 
-#: includes/Assets/Strings.php:631
+#: includes/Assets/Strings.php:669
 msgid "Remove"
 msgstr ""
 
-#: includes/Assets/Strings.php:634
+#: includes/Assets/Strings.php:672
 msgid "Manage labels for organizing and categorizing form entries."
 msgstr ""
 
-#: includes/Assets/Strings.php:635
+#: includes/Assets/Strings.php:673
 msgid "Update the label details below."
 msgstr ""
 
-#: includes/Assets/Strings.php:636
+#: includes/Assets/Strings.php:674
 msgid "Create a new label to organize your form entries."
 msgstr ""
 
-#: includes/Assets/Strings.php:638
+#: includes/Assets/Strings.php:676
 msgid "A unique name for this label."
 msgstr ""
 
-#: includes/Assets/Strings.php:639
+#: includes/Assets/Strings.php:677
 msgid "Optional description for this label"
 msgstr ""
 
-#: includes/Assets/Strings.php:640
+#: includes/Assets/Strings.php:678
 msgid "An optional description to help identify this label."
 msgstr ""
 
-#: includes/Assets/Strings.php:641
+#: includes/Assets/Strings.php:679
 msgid "Choose a color to visually identify this label."
 msgstr ""
 
-#: includes/Assets/Strings.php:644
+#: includes/Assets/Strings.php:682
 msgid "Let's get you started with a few quick steps"
 msgstr ""
 
-#: includes/Assets/Strings.php:645
+#: includes/Assets/Strings.php:683
 msgid "🎉 All set! Redirecting to inbox..."
 msgstr ""
 
-#: includes/Assets/Strings.php:649
+#: includes/Assets/Strings.php:687
 msgid "Toggle navigation menu"
 msgstr ""
 
-#: includes/Assets/Strings.php:650
+#: includes/Assets/Strings.php:688
 msgid "Toggle user menu"
 msgstr ""
 
-#: includes/Assets/Strings.php:651
+#: includes/Assets/Strings.php:689
 msgid "My Account"
 msgstr ""
 
-#: includes/Assets/Strings.php:654
+#: includes/Assets/Strings.php:692
 msgid "Logout"
 msgstr ""
 
-#: includes/Assets/Strings.php:655
+#: includes/Assets/Strings.php:693
 msgid "Charts"
 msgstr ""
 
-#: includes/Assets/Strings.php:658
+#: includes/Assets/Strings.php:696
 msgid "Manage Options"
 msgstr ""
 
 #. translators: %d: number of options in a choice field
-#: includes/Assets/Strings.php:660
+#: includes/Assets/Strings.php:698
 msgid "%d options"
 msgstr ""
 
-#: includes/Assets/Strings.php:661
+#: includes/Assets/Strings.php:699
 msgid "Sync label and value"
 msgstr ""
 
-#: includes/Assets/Strings.php:662
+#: includes/Assets/Strings.php:700
 msgid "Add Bulk Options"
 msgstr ""
 
-#: includes/Assets/Strings.php:663
+#: includes/Assets/Strings.php:701
 msgid "Enter options separated by commas. Use format: Label or Label:value"
 msgstr ""
 
-#: includes/Assets/Strings.php:664
+#: includes/Assets/Strings.php:702
 msgid "Example: Red,Blue,Green or Red:red,Blue:blue,Green:green"
 msgstr ""
 
-#: includes/Assets/Strings.php:665
+#: includes/Assets/Strings.php:703
 msgid "Add Options"
 msgstr ""
 
-#: includes/Assets/Strings.php:666
+#: includes/Assets/Strings.php:704
 msgid "Move"
 msgstr ""
 
-#: includes/Assets/Strings.php:667
+#: includes/Assets/Strings.php:705
 msgid "Label"
 msgstr ""
 
-#: includes/Assets/Strings.php:669
+#: includes/Assets/Strings.php:707
 msgid "Actions"
 msgstr ""
 
-#: includes/Assets/Strings.php:670
+#: includes/Assets/Strings.php:708
 msgid "New label..."
 msgstr ""
 
-#: includes/Assets/Strings.php:671
+#: includes/Assets/Strings.php:709
 msgid "New value..."
 msgstr ""
 
-#: includes/Assets/Strings.php:672
+#: includes/Assets/Strings.php:710
 msgid "Add"
 msgstr ""
 
-#: includes/Assets/Strings.php:674
+#: includes/Assets/Strings.php:712
 msgid "Delete Selected"
 msgstr ""
 
-#: includes/Assets/Strings.php:675
+#: includes/Assets/Strings.php:713
 msgid "Choose a template or start empty"
 msgstr ""
 
-#: includes/Assets/Strings.php:676
+#: includes/Assets/Strings.php:714
 msgid "Start without template"
 msgstr ""
 
-#: includes/Assets/Strings.php:677
+#: includes/Assets/Strings.php:715
 msgid "Options:"
 msgstr ""
 
-#: includes/Assets/Strings.php:680
+#: includes/Assets/Strings.php:718
 msgid "File Upload Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:681
+#: includes/Assets/Strings.php:719
 msgid "Allow multiple files"
 msgstr ""
 
-#: includes/Assets/Strings.php:682
+#: includes/Assets/Strings.php:720
 msgid "Maximum number of files"
 msgstr ""
 
-#: includes/Assets/Strings.php:683
+#: includes/Assets/Strings.php:721
 msgid "Accepted file types"
 msgstr ""
 
-#: includes/Assets/Strings.php:684
+#: includes/Assets/Strings.php:722
 msgid "Comma-separated MIME types or file extensions (e.g., image/*,application/pdf,.doc,.docx)"
 msgstr ""
 
-#: includes/Assets/Strings.php:685
+#: includes/Assets/Strings.php:723
 msgid "Maximum file size (MB)"
 msgstr ""
 
 #. translators: %s: maximum upload size in megabytes.
-#: includes/Assets/Strings.php:687
+#: includes/Assets/Strings.php:725
 msgid "Maximum: %s MB (WordPress upload limit)"
 msgstr ""
 
-#: includes/Assets/Strings.php:688
+#: includes/Assets/Strings.php:726
 msgid "Maximum file size is limited by WordPress upload settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:689
+#: includes/Assets/Strings.php:727
 msgid "Allow URL upload"
 msgstr ""
 
-#: includes/Assets/Strings.php:690
+#: includes/Assets/Strings.php:728
 msgid "Allow users to upload files by providing a URL"
 msgstr ""
 
-#: includes/Assets/Strings.php:691
+#: includes/Assets/Strings.php:729
 msgid "Select a file to upload"
 msgstr ""
 
-#: includes/Assets/Strings.php:692
+#: includes/Assets/Strings.php:730
 msgid "or drag and drop it here"
 msgstr ""
 
-#: includes/Assets/Strings.php:693
+#: includes/Assets/Strings.php:731
 msgid "Or upload from URL"
 msgstr ""
 
-#: includes/Assets/Strings.php:694
+#: includes/Assets/Strings.php:732
 msgid "Add file URL"
 msgstr ""
 
-#: includes/Assets/Strings.php:695
+#: includes/Assets/Strings.php:733
 msgid "Uploading file..."
 msgstr ""
 
-#: includes/Assets/Strings.php:697
+#: includes/Assets/Strings.php:735
 msgid "File is too large"
 msgstr ""
 
-#: includes/Assets/Strings.php:698
+#: includes/Assets/Strings.php:736
 msgid "Invalid file type"
 msgstr ""
 
-#: includes/Assets/Strings.php:699
+#: includes/Assets/Strings.php:737
 msgid "Maximum number of files reached"
 msgstr ""
 
-#: includes/Assets/Strings.php:703
+#: includes/Assets/Strings.php:741
 msgid "View file"
 msgstr ""
 
-#: includes/Assets/Strings.php:706
-#: includes/Assets/Strings.php:791
+#: includes/Assets/Strings.php:744
+#: includes/Assets/Strings.php:829
 msgid "SMTP Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:707
+#: includes/Assets/Strings.php:745
 msgid "Configure SMTP settings for sending emails via wp_mail()."
 msgstr ""
 
-#: includes/Assets/Strings.php:708
+#: includes/Assets/Strings.php:746
 msgid "To configure SMTP and send form submission emails reliably, please activate the WP Mail SMTP plugin."
 msgstr ""
 
-#: includes/Assets/Strings.php:709
-#: includes/Assets/Strings.php:735
+#: includes/Assets/Strings.php:747
+#: includes/Assets/Strings.php:773
 msgid "WP Mail SMTP plugin"
 msgstr ""
 
-#: includes/Assets/Strings.php:710
+#: includes/Assets/Strings.php:748
 msgid "For email logging and debugging, you can also use the"
 msgstr ""
 
-#: includes/Assets/Strings.php:711
+#: includes/Assets/Strings.php:749
 msgid "WP Mail Logging plugin"
 msgstr ""
 
-#: includes/Assets/Strings.php:714
+#: includes/Assets/Strings.php:752
 msgid "CAPTCHA Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:715
+#: includes/Assets/Strings.php:753
 msgid "Site-wide keys for the CAPTCHA block. Every form with a CAPTCHA block uses the active provider."
 msgstr ""
 
-#: includes/Assets/Strings.php:716
+#: includes/Assets/Strings.php:754
 msgid "Active provider"
 msgstr ""
 
-#: includes/Assets/Strings.php:717
+#: includes/Assets/Strings.php:755
 msgid "None (CAPTCHA off)"
 msgstr ""
 
-#: includes/Assets/Strings.php:718
+#: includes/Assets/Strings.php:756
 msgid "Friendly Captcha"
 msgstr ""
 
-#: includes/Assets/Strings.php:719
+#: includes/Assets/Strings.php:757
 msgid "Google reCAPTCHA v3"
 msgstr ""
 
-#: includes/Assets/Strings.php:720
+#: includes/Assets/Strings.php:758
 msgid "Only one provider can be active. Keys of the other provider are kept."
 msgstr ""
 
-#: includes/Assets/Strings.php:721
+#: includes/Assets/Strings.php:759
 msgid "Site key"
 msgstr ""
 
-#: includes/Assets/Strings.php:722
+#: includes/Assets/Strings.php:760
 msgid "Secret key"
 msgstr ""
 
-#: includes/Assets/Strings.php:723
+#: includes/Assets/Strings.php:761
 msgid "Stored encrypted and never shown again. Leave unchanged to keep the saved key."
 msgstr ""
 
-#: includes/Assets/Strings.php:724
+#: includes/Assets/Strings.php:762
 msgid "Get your keys"
 msgstr ""
 
-#: includes/Assets/Strings.php:725
+#: includes/Assets/Strings.php:763
 msgid "reCAPTCHA loads a script from Google and sends visitor data to Google. Mention this in your privacy policy."
 msgstr ""
 
-#: includes/Assets/Strings.php:726
+#: includes/Assets/Strings.php:764
 msgid "The Friendly Captcha widget ships with the plugin. It fetches puzzles from the Friendly Captcha API, which also verifies each submission."
 msgstr ""
 
-#: includes/Assets/Strings.php:727
+#: includes/Assets/Strings.php:765
 msgid "Enter both the site key and the secret key."
 msgstr ""
 
-#: includes/Assets/Strings.php:728
+#: includes/Assets/Strings.php:766
 msgid "Active provider:"
 msgstr ""
 
-#: includes/Assets/Strings.php:729
+#: includes/Assets/Strings.php:767
 msgid "No CAPTCHA provider is active. Set one up under Streamery Forms → Settings → CAPTCHA."
 msgstr ""
 
-#: includes/Assets/Strings.php:730
+#: includes/Assets/Strings.php:768
 msgid "No CAPTCHA provider active"
 msgstr ""
 
-#: includes/Assets/Strings.php:731
+#: includes/Assets/Strings.php:769
 msgid "Site key and secret are configured once under Streamery Forms → Settings → CAPTCHA, not per block."
 msgstr ""
 
-#: includes/Assets/Strings.php:732
+#: includes/Assets/Strings.php:770
 msgid "CAPTCHA will be displayed here on the frontend"
 msgstr ""
 
-#: includes/Assets/Strings.php:733
+#: includes/Assets/Strings.php:771
 msgid "Add a CAPTCHA block to each form that should be protected. It can be switched off per form under Form Settings → Spam Protection."
 msgstr ""
 
-#: includes/Assets/Strings.php:734
+#: includes/Assets/Strings.php:772
 msgid "For advanced SMTP features like email logging, conditional routing, and multiple providers, consider using the"
 msgstr ""
 
-#: includes/Assets/Strings.php:736
+#: includes/Assets/Strings.php:774
 msgid "SMTP Configuration"
 msgstr ""
 
-#: includes/Assets/Strings.php:737
+#: includes/Assets/Strings.php:775
 msgid "Configure your SMTP server settings to send emails reliably."
 msgstr ""
 
-#: includes/Assets/Strings.php:738
+#: includes/Assets/Strings.php:776
 msgid "Enable SMTP"
 msgstr ""
 
-#: includes/Assets/Strings.php:739
+#: includes/Assets/Strings.php:777
 msgid "Enable SMTP to send emails through a custom SMTP server."
 msgstr ""
 
-#: includes/Assets/Strings.php:740
+#: includes/Assets/Strings.php:778
 msgid "SMTP Host"
 msgstr ""
 
-#: includes/Assets/Strings.php:741
+#: includes/Assets/Strings.php:779
 msgid "SMTP host is required"
 msgstr ""
 
-#: includes/Assets/Strings.php:742
+#: includes/Assets/Strings.php:780
 msgid "The SMTP server hostname (e.g., smtp.gmail.com)."
 msgstr ""
 
-#: includes/Assets/Strings.php:743
+#: includes/Assets/Strings.php:781
 msgid "SMTP Port"
 msgstr ""
 
-#: includes/Assets/Strings.php:744
+#: includes/Assets/Strings.php:782
 msgid "SMTP port is required"
 msgstr ""
 
-#: includes/Assets/Strings.php:745
+#: includes/Assets/Strings.php:783
 msgid "The SMTP server port (usually 587 for TLS, 465 for SSL)."
 msgstr ""
 
-#: includes/Assets/Strings.php:746
+#: includes/Assets/Strings.php:784
 msgid "Encryption"
 msgstr ""
 
-#: includes/Assets/Strings.php:747
+#: includes/Assets/Strings.php:785
 msgid "Choose the encryption method for your SMTP connection."
 msgstr ""
 
-#: includes/Assets/Strings.php:748
+#: includes/Assets/Strings.php:786
 msgid "Select encryption"
 msgstr ""
 
-#: includes/Assets/Strings.php:749
+#: includes/Assets/Strings.php:787
 msgid "SMTP Authentication"
 msgstr ""
 
-#: includes/Assets/Strings.php:750
+#: includes/Assets/Strings.php:788
 msgid "Enable if your SMTP server requires authentication."
 msgstr ""
 
-#: includes/Assets/Strings.php:751
+#: includes/Assets/Strings.php:789
 msgid "SMTP Username"
 msgstr ""
 
-#: includes/Assets/Strings.php:752
+#: includes/Assets/Strings.php:790
 msgid "SMTP username is required when authentication is enabled"
 msgstr ""
 
-#: includes/Assets/Strings.php:753
+#: includes/Assets/Strings.php:791
 msgid "Your SMTP username (usually your email address)."
 msgstr ""
 
-#: includes/Assets/Strings.php:754
+#: includes/Assets/Strings.php:792
 msgid "SMTP Password"
 msgstr ""
 
-#: includes/Assets/Strings.php:755
+#: includes/Assets/Strings.php:793
 msgid "Leave blank to keep current password"
 msgstr ""
 
-#: includes/Assets/Strings.php:756
+#: includes/Assets/Strings.php:794
 msgid "Your SMTP password. Leave blank to keep the current password."
 msgstr ""
 
-#: includes/Assets/Strings.php:757
+#: includes/Assets/Strings.php:795
 msgid "From Email Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:758
-#: includes/Providers/Database.php:212
-#: includes/Providers/Email.php:392
+#: includes/Assets/Strings.php:796
+#: includes/Providers/Database.php:211
+#: includes/Providers/Email.php:682
 msgid "From Email"
 msgstr ""
 
-#: includes/Assets/Strings.php:759
+#: includes/Assets/Strings.php:797
 msgid "The email address that will appear as the sender."
 msgstr ""
 
-#: includes/Assets/Strings.php:760
-#: includes/Providers/Email.php:400
+#: includes/Assets/Strings.php:798
+#: includes/Providers/Email.php:690
 msgid "From Name"
 msgstr ""
 
-#: includes/Assets/Strings.php:761
+#: includes/Assets/Strings.php:799
 msgid "Your Site Name"
 msgstr ""
 
-#: includes/Assets/Strings.php:762
+#: includes/Assets/Strings.php:800
 msgid "The name that will appear as the sender."
 msgstr ""
 
-#: includes/Assets/Strings.php:763
+#: includes/Assets/Strings.php:801
 msgid "Test Connection"
 msgstr ""
 
-#: includes/Assets/Strings.php:764
+#: includes/Assets/Strings.php:802
 msgid "Testing..."
 msgstr ""
 
-#: includes/Assets/Strings.php:765
+#: includes/Assets/Strings.php:803
 msgid "Saving..."
 msgstr ""
 
-#: includes/Assets/Strings.php:766
+#: includes/Assets/Strings.php:804
 msgid "SMTP settings have been saved successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:767
+#: includes/Assets/Strings.php:805
 msgid "Test Email Sent"
 msgstr ""
 
-#: includes/Assets/Strings.php:768
-#: includes/Assets/Strings.php:788
+#: includes/Assets/Strings.php:806
+#: includes/Assets/Strings.php:826
 msgid "Test Failed"
 msgstr ""
 
-#: includes/Assets/Strings.php:769
+#: includes/Assets/Strings.php:807
 msgid "Failed to send test email. Please check your SMTP settings."
 msgstr ""
 
-#: includes/Assets/Strings.php:770
+#: includes/Assets/Strings.php:808
 msgid "SMTP is not enabled. Please enable SMTP before testing."
 msgstr ""
 
-#: includes/Assets/Strings.php:771
+#: includes/Assets/Strings.php:809
 msgid "Invalid email address"
 msgstr ""
 
-#: includes/Assets/Strings.php:772
+#: includes/Assets/Strings.php:810
 msgid "Test SMTP Connection"
 msgstr ""
 
-#: includes/Assets/Strings.php:773
+#: includes/Assets/Strings.php:811
 msgid "Test your SMTP settings by sending a test email."
 msgstr ""
 
-#: includes/Assets/Strings.php:774
+#: includes/Assets/Strings.php:812
 msgid "Validating Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:775
+#: includes/Assets/Strings.php:813
 msgid "Configuring SMTP"
 msgstr ""
 
-#: includes/Assets/Strings.php:776
+#: includes/Assets/Strings.php:814
 msgid "Connecting to Server"
 msgstr ""
 
-#: includes/Assets/Strings.php:777
+#: includes/Assets/Strings.php:815
 msgid "Authenticating"
 msgstr ""
 
-#: includes/Assets/Strings.php:778
+#: includes/Assets/Strings.php:816
 msgid "Sending Test Email"
 msgstr ""
 
-#: includes/Assets/Strings.php:779
+#: includes/Assets/Strings.php:817
 msgid "Receiving Response"
 msgstr ""
 
-#: includes/Assets/Strings.php:780
+#: includes/Assets/Strings.php:818
 msgid "Settings are valid"
 msgstr ""
 
-#: includes/Assets/Strings.php:781
+#: includes/Assets/Strings.php:819
 msgid "Connected to server"
 msgstr ""
 
-#: includes/Assets/Strings.php:782
+#: includes/Assets/Strings.php:820
 msgid "Authentication successful"
 msgstr ""
 
-#: includes/Assets/Strings.php:783
+#: includes/Assets/Strings.php:821
 msgid "Authentication not required"
 msgstr ""
 
-#: includes/Assets/Strings.php:784
+#: includes/Assets/Strings.php:822
 msgid "Test email sent"
 msgstr ""
 
-#: includes/Assets/Strings.php:785
+#: includes/Assets/Strings.php:823
 msgid "Error received"
 msgstr ""
 
-#: includes/Assets/Strings.php:786
+#: includes/Assets/Strings.php:824
 msgid "Test Progress"
 msgstr ""
 
-#: includes/Assets/Strings.php:787
+#: includes/Assets/Strings.php:825
 msgid "Test Successful"
 msgstr ""
 
-#: includes/Assets/Strings.php:789
+#: includes/Assets/Strings.php:827
 msgid "Logs"
 msgstr ""
 
-#: includes/Assets/Strings.php:790
+#: includes/Assets/Strings.php:828
 msgid "Start Test"
 msgstr ""
 
-#: includes/Assets/Strings.php:792
-#: includes/Assets/Strings.php:809
+#: includes/Assets/Strings.php:830
+#: includes/Assets/Strings.php:847
 msgid "From"
 msgstr ""
 
-#: includes/Assets/Strings.php:793
+#: includes/Assets/Strings.php:831
 msgid "Error Details"
 msgstr ""
 
-#: includes/Assets/Strings.php:794
+#: includes/Assets/Strings.php:832
 msgid "Test Email Address"
 msgstr ""
 
-#: includes/Assets/Strings.php:795
+#: includes/Assets/Strings.php:833
 msgid "Enter email address to receive test email"
 msgstr ""
 
-#: includes/Assets/Strings.php:796
+#: includes/Assets/Strings.php:834
 msgid "The email address where the test email will be sent."
 msgstr ""
 
-#: includes/Assets/Strings.php:799
+#: includes/Assets/Strings.php:837
 msgid "Enable Email Logging"
 msgstr ""
 
-#: includes/Assets/Strings.php:800
+#: includes/Assets/Strings.php:838
 msgid "Log all emails sent through wp_mail() for debugging and auditing purposes."
 msgstr ""
 
-#: includes/Assets/Strings.php:801
+#: includes/Assets/Strings.php:839
 msgid "Email Logs"
 msgstr ""
 
-#: includes/Assets/Strings.php:802
+#: includes/Assets/Strings.php:840
 msgid "View and manage all logged emails."
 msgstr ""
 
-#: includes/Assets/Strings.php:803
+#: includes/Assets/Strings.php:841
 msgid "No email logs found."
 msgstr ""
 
-#: includes/Assets/Strings.php:804
+#: includes/Assets/Strings.php:842
 msgid "Email log deleted"
 msgstr ""
 
-#: includes/Assets/Strings.php:805
+#: includes/Assets/Strings.php:843
 msgid "The email log has been deleted successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:806
+#: includes/Assets/Strings.php:844
 msgid "Are you sure you want to delete all email logs?"
 msgstr ""
 
-#: includes/Assets/Strings.php:807
+#: includes/Assets/Strings.php:845
 msgid "All email logs deleted"
 msgstr ""
 
-#: includes/Assets/Strings.php:808
+#: includes/Assets/Strings.php:846
 msgid "All email logs have been deleted successfully."
 msgstr ""
 
-#: includes/Assets/Strings.php:811
+#: includes/Assets/Strings.php:849
 msgid "Showing"
 msgstr ""
 
-#: includes/Assets/Strings.php:812
+#: includes/Assets/Strings.php:850
 msgid "of"
 msgstr ""
 
-#: includes/Assets/Strings.php:813
+#: includes/Assets/Strings.php:851
 msgid "Previous"
 msgstr ""
 
-#: includes/Assets/Strings.php:814
+#: includes/Assets/Strings.php:852
+#: includes/Import/GravityForms/Converter.php:299
 msgid "Next"
 msgstr ""
 
-#: includes/Assets/Strings.php:815
+#: includes/Assets/Strings.php:853
 msgid "Delete All"
 msgstr ""
 
-#: includes/Assets/Strings.php:818
+#: includes/Assets/Strings.php:856
 msgid "Email Template"
 msgstr ""
 
-#: includes/Assets/Strings.php:819
+#: includes/Assets/Strings.php:857
 msgid "Choose and customize an email template for your notifications."
 msgstr ""
 
-#: includes/Assets/Strings.php:820
+#: includes/Assets/Strings.php:858
 msgid "Select Template"
 msgstr ""
 
-#: includes/Assets/Strings.php:821
+#: includes/Assets/Strings.php:859
 msgid "Primary Color"
 msgstr ""
 
-#: includes/Assets/Strings.php:822
+#: includes/Assets/Strings.php:860
 msgid "Secondary Color"
 msgstr ""
 
-#: includes/Assets/Strings.php:823
+#: includes/Assets/Strings.php:861
 msgid "Font Family"
 msgstr ""
 
-#: includes/Assets/Strings.php:824
+#: includes/Assets/Strings.php:862
 msgid "Logo URL"
 msgstr ""
 
-#: includes/Assets/Strings.php:825
+#: includes/Assets/Strings.php:863
 msgid "URL to your logo image. Will be displayed in the email header."
 msgstr ""
 
-#: includes/Assets/Strings.php:826
+#: includes/Assets/Strings.php:864
 msgid "Select a template to preview"
 msgstr ""
 
-#: includes/Assets/Strings.php:827
+#: includes/Assets/Strings.php:865
 msgid "Apply Template"
 msgstr ""
 
-#: includes/Assets/Strings.php:828
+#: includes/Assets/Strings.php:866
 msgid "Show Preview"
 msgstr ""
 
-#: includes/Assets/Strings.php:829
+#: includes/Assets/Strings.php:867
 msgid "Hide Preview"
 msgstr ""
 
-#: includes/Assets/Strings.php:832
+#: includes/Assets/Strings.php:870
 msgid "Primary Mail"
 msgstr ""
 
-#: includes/Assets/Strings.php:833
+#: includes/Assets/Strings.php:871
 msgid "Mark this email field as the primary email address for form submissions. Only one field per form can be primary."
 msgstr ""
 
-#: includes/Assets/Strings.php:834
+#: includes/Assets/Strings.php:872
 msgid "Another email field is already set as primary mail. Unset it first or it will be automatically unset when you enable this one."
 msgstr ""
 
-#: includes/Assets/Strings.php:837
+#: includes/Assets/Strings.php:875
 msgid "Insert Placeholder"
 msgstr ""
 
-#: includes/Assets/Strings.php:838
+#: includes/Assets/Strings.php:876
 msgid "Use Placeholder"
 msgstr ""
 
-#: includes/Assets/Strings.php:839
+#: includes/Assets/Strings.php:877
 msgid "Select Placeholder"
 msgstr ""
 
-#: includes/Assets/Strings.php:842
+#: includes/Assets/Strings.php:880
 msgid "Custom"
 msgstr ""
 
-#: includes/Assets/Strings.php:843
+#: includes/Assets/Strings.php:881
 msgid "Select a template or use custom HTML."
 msgstr ""
 
-#: includes/Assets/Strings.php:844
+#: includes/Assets/Strings.php:882
 msgid "Failed to load template."
 msgstr ""
 
-#: includes/Assets/Strings.php:845
+#: includes/Assets/Strings.php:883
 msgid "Template Customization"
 msgstr ""
 
-#: includes/Assets/Strings.php:848
+#: includes/Assets/Strings.php:886
 msgid "Email Template Editor"
 msgstr ""
 
-#: includes/Assets/Strings.php:849
+#: includes/Assets/Strings.php:887
 msgid "Edit your email template HTML with live preview"
 msgstr ""
 
-#: includes/Assets/Strings.php:851
+#: includes/Assets/Strings.php:889
 msgid "Template Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:852
+#: includes/Assets/Strings.php:890
 msgid "HTML Editor"
 msgstr ""
 
-#: includes/Assets/Strings.php:853
+#: includes/Assets/Strings.php:891
 msgid "No preview available"
 msgstr ""
 
-#: includes/Assets/Strings.php:856
+#: includes/Assets/Strings.php:894
 msgid "Select from Media Library"
 msgstr ""
 
-#: includes/Assets/Strings.php:857
+#: includes/Assets/Strings.php:895
 msgid "Select Image"
 msgstr ""
 
-#: includes/Assets/Strings.php:858
+#: includes/Assets/Strings.php:896
 msgid "Use this image"
 msgstr ""
 
-#: includes/Assets/Strings.php:859
+#: includes/Assets/Strings.php:897
 msgid "Site Name"
 msgstr ""
 
-#: includes/Assets/Strings.php:860
+#: includes/Assets/Strings.php:898
 msgid "Available Placeholders"
 msgstr ""
 
-#: includes/Assets/Strings.php:861
+#: includes/Assets/Strings.php:899
 msgid "Drag and drop or click to insert placeholders"
 msgstr ""
 
-#: includes/Assets/Strings.php:862
+#: includes/Assets/Strings.php:900
 msgid "Search placeholders..."
 msgstr ""
 
-#: includes/Assets/Strings.php:863
+#: includes/Assets/Strings.php:901
 msgid "System"
 msgstr ""
 
-#: includes/Assets/Strings.php:864
-#: includes/Providers/Email.php:409
+#: includes/Assets/Strings.php:902
+#: includes/Providers/Email.php:699
 msgid "Template"
 msgstr ""
 
-#: includes/Assets/Strings.php:865
+#: includes/Assets/Strings.php:903
 msgid "Form Fields"
 msgstr ""
 
-#: includes/Assets/Strings.php:869
+#: includes/Assets/Strings.php:907
 msgid "Missing Fields"
 msgstr ""
 
-#: includes/Assets/Strings.php:870
+#: includes/Assets/Strings.php:908
 msgid "The following fields are referenced in the provider but not present in the form:"
 msgstr ""
 
-#: includes/Assets/Strings.php:871
+#: includes/Assets/Strings.php:909
 msgid "Add Missing Fields"
 msgstr ""
 
-#: includes/Assets/Strings.php:874
+#: includes/Assets/Strings.php:912
 msgid "Admin Bar Menu"
 msgstr ""
 
-#: includes/Assets/Strings.php:875
+#: includes/Assets/Strings.php:913
 msgid "Show Streamery Forms in the WordPress admin bar with an unread entries count."
 msgstr ""
 
-#: includes/Assets/Strings.php:876
+#: includes/Assets/Strings.php:914
 msgid "Admin bar menu has been enabled."
 msgstr ""
 
-#: includes/Assets/Strings.php:877
+#: includes/Assets/Strings.php:915
 msgid "Admin bar menu has been disabled."
 msgstr ""
 
-#: includes/Assets/Strings.php:880
+#: includes/Assets/Strings.php:918
 msgid "Custom Fields"
 msgstr ""
 
-#: includes/Assets/Strings.php:881
+#: includes/Assets/Strings.php:919
 msgid "Add Custom Field"
 msgstr ""
 
-#: includes/Assets/Strings.php:882
+#: includes/Assets/Strings.php:920
 msgid "Field Label"
 msgstr ""
 
-#: includes/Assets/Strings.php:883
+#: includes/Assets/Strings.php:921
 msgid "Field Name"
 msgstr ""
 
-#: includes/Assets/Strings.php:884
+#: includes/Assets/Strings.php:922
 msgid "Drag to insert"
 msgstr ""
 
-#: includes/Assets/Strings.php:888
+#: includes/Assets/Strings.php:926
 msgid "Add Step"
 msgstr ""
 
-#: includes/Assets/Strings.php:889
+#: includes/Assets/Strings.php:927
 msgid "Delete Step"
 msgstr ""
 
-#: includes/Assets/Strings.php:890
+#: includes/Assets/Strings.php:928
 msgid "Move Left"
 msgstr ""
 
-#: includes/Assets/Strings.php:891
+#: includes/Assets/Strings.php:929
 msgid "Move Right"
 msgstr ""
 
-#: includes/Assets/Strings.php:892
+#: includes/Assets/Strings.php:930
 msgid "Step Navigation"
 msgstr ""
 
-#: includes/Assets/Strings.php:893
+#: includes/Assets/Strings.php:931
+#: includes/Import/GravityForms/Converter.php:302
+#: includes/Import/GravityForms/Converter.php:305
 msgid "Back"
 msgstr ""
 
-#: includes/Assets/Strings.php:894
+#: includes/Assets/Strings.php:932
+#: includes/Import/GravityForms/Converter.php:252
 msgid "Submit"
 msgstr ""
 
-#: includes/Assets/Strings.php:895
+#: includes/Assets/Strings.php:933
+#: includes/Import/GravityForms/Converter.php:258
 msgid "Save & Continue Later"
 msgstr ""
 
-#: includes/Assets/Strings.php:896
+#: includes/Assets/Strings.php:934
 msgid "Progress saved"
 msgstr ""
 
-#: includes/Assets/Strings.php:897
+#: includes/Assets/Strings.php:935
 msgid "Progress restored"
 msgstr ""
 
-#: includes/Assets/Strings.php:898
+#: includes/Assets/Strings.php:936
 msgid "Progress Settings"
 msgstr ""
 
-#: includes/Assets/Strings.php:899
+#: includes/Assets/Strings.php:937
 msgid "Display Variant"
 msgstr ""
 
-#: includes/Assets/Strings.php:900
+#: includes/Assets/Strings.php:938
 msgid "Progress Bar"
 msgstr ""
 
-#: includes/Assets/Strings.php:901
+#: includes/Assets/Strings.php:939
 msgid "Step Bubbles"
 msgstr ""
 
-#: includes/Assets/Strings.php:902
+#: includes/Assets/Strings.php:940
 msgid "Step Title"
 msgstr ""
 
-#: includes/Assets/Strings.php:905
+#: includes/Assets/Strings.php:943
 msgid "Support Streamery Forms"
 msgstr ""
 
-#: includes/Assets/Strings.php:906
+#: includes/Assets/Strings.php:944
 msgid "Streamery Forms is free, with no pro version and no locked features. If it saves you time, a coffee helps keep it maintained."
 msgstr ""
 
 #. translators: %d: submission milestone, e.g. 50.
-#: includes/Assets/Strings.php:908
+#: includes/Assets/Strings.php:946
 msgid "%d+ submissions collected"
 msgstr ""
 
-#: includes/Assets/Strings.php:909
+#: includes/Assets/Strings.php:947
 msgid "Glad Streamery Forms is working for you. If you like it, a coffee or a quick review helps a lot."
 msgstr ""
 
-#: includes/Assets/Strings.php:910
+#: includes/Assets/Strings.php:948
 msgid "Buy a coffee"
 msgstr ""
 
-#: includes/Assets/Strings.php:911
+#: includes/Assets/Strings.php:949
 msgid "Sponsor on GitHub"
 msgstr ""
 
-#: includes/Assets/Strings.php:912
+#: includes/Assets/Strings.php:950
 msgid "Leave a review"
 msgstr ""
 
-#: includes/Assets/Strings.php:913
+#: includes/Assets/Strings.php:951
 msgid "Don't show again"
 msgstr ""
 
-#: includes/Assets/Strings.php:916
+#: includes/Assets/Strings.php:954
 msgid "Deliveries"
 msgstr ""
 
-#: includes/Assets/Strings.php:917
+#: includes/Assets/Strings.php:955
 msgid "Delivery failed"
 msgstr ""
 
-#: includes/Assets/Strings.php:918
+#: includes/Assets/Strings.php:956
 msgid "A delivery of this entry failed"
 msgstr ""
 
-#: includes/Assets/Strings.php:919
+#: includes/Assets/Strings.php:957
 msgid "Pending"
 msgstr ""
 
-#: includes/Assets/Strings.php:920
+#: includes/Assets/Strings.php:958
 msgid "Sending"
 msgstr ""
 
-#: includes/Assets/Strings.php:921
+#: includes/Assets/Strings.php:959
 msgid "Delivered"
 msgstr ""
 
-#: includes/Assets/Strings.php:922
+#: includes/Assets/Strings.php:960
 msgid "Failed"
 msgstr ""
 
-#: includes/Assets/Strings.php:923
+#: includes/Assets/Strings.php:961
 msgid "Skipped"
 msgstr ""
 
-#: includes/Assets/Strings.php:924
+#: includes/Assets/Strings.php:962
 msgid "Cancelled"
 msgstr ""
 
-#: includes/Assets/Strings.php:925
+#: includes/Assets/Strings.php:963
 msgid "Condition not met"
 msgstr ""
 
-#: includes/Assets/Strings.php:926
+#: includes/Assets/Strings.php:964
 msgid "The feed was deleted"
 msgstr ""
 
-#: includes/Assets/Strings.php:927
+#: includes/Assets/Strings.php:965
 msgid "The feed is inactive"
 msgstr ""
 
-#: includes/Assets/Strings.php:928
+#: includes/Assets/Strings.php:966
 msgid "The entry was deleted"
 msgstr ""
 
 #. translators: placeholders are filled in by the admin app.
-#: includes/Assets/Strings.php:930
+#: includes/Assets/Strings.php:968
 msgid "%1$s of %2$s attempts"
 msgstr ""
 
 #. translators: placeholders are filled in by the admin app.
-#: includes/Assets/Strings.php:932
+#: includes/Assets/Strings.php:970
 msgid "Next attempt %s"
 msgstr ""
 
 #. translators: placeholders are filled in by the admin app.
-#: includes/Assets/Strings.php:934
+#: includes/Assets/Strings.php:972
 msgid "Attempt %s"
 msgstr ""
 
-#: includes/Assets/Strings.php:935
+#: includes/Assets/Strings.php:973
 msgid "No attempt yet."
 msgstr ""
 
-#: includes/Assets/Strings.php:936
+#: includes/Assets/Strings.php:974
 msgid "Request"
 msgstr ""
 
-#: includes/Assets/Strings.php:937
+#: includes/Assets/Strings.php:975
 msgid "Response"
 msgstr ""
 
-#: includes/Assets/Strings.php:938
+#: includes/Assets/Strings.php:976
 msgid "Only administrators can see request and response."
 msgstr ""
 
-#: includes/Assets/Strings.php:939
+#: includes/Assets/Strings.php:977
 msgid "Send again"
 msgstr ""
 
-#: includes/Assets/Strings.php:940
+#: includes/Assets/Strings.php:978
 msgid "Send all failed again"
 msgstr ""
 
-#: includes/Assets/Strings.php:941
+#: includes/Assets/Strings.php:979
 msgid "Sending…"
 msgstr ""
 
-#: includes/Assets/Strings.php:942
+#: includes/Assets/Strings.php:980
 msgid "The deliveries could not be loaded."
 msgstr ""
 
-#: includes/Assets/Strings.php:943
+#: includes/Assets/Strings.php:981
 msgid "Sending again failed."
 msgstr ""
 
-#: includes/Assets/Strings.php:944
+#: includes/Assets/Strings.php:982
 msgid "after the response"
 msgstr ""
 
-#: includes/Assets/Strings.php:945
+#: includes/Assets/Strings.php:983
 msgid "in the background"
 msgstr ""
 
-#: includes/Assets/Strings.php:946
+#: includes/Assets/Strings.php:984
 msgid "from the queue"
 msgstr ""
 
-#: includes/Assets/Strings.php:947
+#: includes/Assets/Strings.php:985
 msgid "during submission"
 msgstr ""
 
-#: includes/Assets/Strings.php:948
+#: includes/Assets/Strings.php:986
 msgid "manually"
 msgstr ""
 
 #. translators: placeholders are filled in by the admin app.
-#: includes/Assets/Strings.php:950
+#: includes/Assets/Strings.php:988
 msgid "Last delivery: %s"
 msgstr ""
 
-#: includes/Assets/Strings.php:951
+#: includes/Assets/Strings.php:989
 msgid "No delivery yet"
 msgstr ""
 
 #. translators: placeholders are filled in by the admin app.
-#: includes/Assets/Strings.php:953
+#: includes/Assets/Strings.php:991
 msgid "Failures in the last 7 days: %s"
+msgstr ""
+
+#: includes/Assets/Strings.php:993
+#: includes/Assets/Strings.php:995
+msgid "Recipient"
+msgstr ""
+
+#: includes/Assets/Strings.php:994
+msgid "Send the notifications of this form to a recipient from the list under Settings > Recipients, e.g. the contact person of this page. Visitors cannot change it."
+msgstr ""
+
+#: includes/Assets/Strings.php:996
+msgid "None (addresses of the e-mail providers)"
+msgstr ""
+
+#: includes/Assets/Strings.php:997
+msgid "no longer in the list"
+msgstr ""
+
+#: includes/Assets/Strings.php:998
+msgid "Only used by e-mail providers whose option \"Recipient chosen by the page\" is not \"Ignore\" (Providers & Actions)."
+msgstr ""
+
+#: includes/Assets/Strings.php:999
+msgid "The recipient list is empty. Add recipients under Settings > Recipients."
+msgstr ""
+
+#: includes/Assets/Strings.php:1000
+msgid "Themes can pick the recipient per page with the filter streamery-forms/form/recipient_ref."
+msgstr ""
+
+#: includes/Assets/Strings.php:1001
+#: includes/Providers/Email.php:632
+msgid "Recipient chosen by the page"
+msgstr ""
+
+#: includes/Assets/Strings.php:1002
+msgid "What this notification does with the recipient picked under \"Recipient\". Keep \"Ignore\" for confirmations to the submitter."
+msgstr ""
+
+#: includes/Assets/Strings.php:1003
+#: includes/Providers/Email.php:638
+msgid "Ignore"
+msgstr ""
+
+#: includes/Assets/Strings.php:1004
+msgid "Send to it instead of the address of the provider"
+msgstr ""
+
+#: includes/Assets/Strings.php:1005
+#: includes/Providers/Email.php:640
+msgid "Send to it in addition"
+msgstr ""
+
+#: includes/Assets/Strings.php:1006
+msgid "As in the provider"
+msgstr ""
+
+#: includes/Assets/Strings.php:1007
+#: includes/Providers/Email.php:646
+msgid "Reply-To"
+msgstr ""
+
+#: includes/Assets/Strings.php:1008
+msgid "Replies to the notification go to this address. Left out if the field is empty or not a valid address."
+msgstr ""
+
+#: includes/Assets/Strings.php:1009
+msgid "No Reply-To"
+msgstr ""
+
+#: includes/Assets/Strings.php:1010
+msgid "Primary e-mail field"
+msgstr ""
+
+#: includes/Assets/Strings.php:1011
+#: includes/Providers/Email.php:656
+msgid "CC"
+msgstr ""
+
+#: includes/Assets/Strings.php:1012
+msgid "Copies, separated by commas (up to 10). Placeholders such as {field} are allowed. Leave empty to use the provider setting."
+msgstr ""
+
+#: includes/Assets/Strings.php:1013
+msgid "Recipients"
+msgstr ""
+
+#: includes/Assets/Strings.php:1014
+msgid "Addresses a form can send its notifications to, e.g. the contact person of a page. Pick one per form under Form settings > Recipient. Visitors cannot enter an address of their own: forms only carry the key, signed for the form."
+msgstr ""
+
+#: includes/Assets/Strings.php:1016
+msgid "E-mail address"
+msgstr ""
+
+#: includes/Assets/Strings.php:1017
+msgid "Key"
+msgstr ""
+
+#: includes/Assets/Strings.php:1018
+msgid "Sales Munich"
+msgstr ""
+
+#: includes/Assets/Strings.php:1019
+msgid "generated from the name"
+msgstr ""
+
+#: includes/Assets/Strings.php:1020
+msgid "Changing a key disconnects the forms that use it. Letters, digits and _ . : - only."
+msgstr ""
+
+#: includes/Assets/Strings.php:1021
+msgid "No recipients yet."
+msgstr ""
+
+#: includes/Assets/Strings.php:1022
+msgid "Add recipient"
+msgstr ""
+
+#: includes/Assets/Strings.php:1023
+msgid "Added by the theme or a plugin"
+msgstr ""
+
+#: includes/Assets/Strings.php:1026
+msgid "Delete entries after"
+msgstr ""
+
+#. translators: %d: suggested number of days (filled in by the admin app).
+#: includes/Assets/Strings.php:1028
+msgid "Days after which a daily job permanently deletes entries, with their deliveries and mail logs, for all forms without a period of their own (Form settings > Privacy). 0 keeps entries forever. Suggested: %d days."
+msgstr ""
+
+#. translators: 1: current global setting, 2: suggested number of days (filled in by the editor).
+#: includes/Assets/Strings.php:1030
+msgid "Empty uses the global setting (currently: %1$s). 0 keeps entries forever. Otherwise a daily job permanently deletes entries of this form, with their deliveries, once they are older than this. Suggested: %2$d days."
+msgstr ""
+
+#: includes/Assets/Strings.php:1031
+msgid "the global setting"
+msgstr ""
+
+#: includes/Assets/Strings.php:1032
+msgid "keep forever"
+msgstr ""
+
+#: includes/Assets/Strings.php:1035
+msgid "Deleted after"
+msgstr ""
+
+#: includes/Assets/Strings.php:1036
+msgid "global setting"
 msgstr ""
 
 #: includes/Controllers/Database/Actions.php:36
@@ -3408,27 +3727,28 @@ msgstr ""
 msgid "Error removing database tables: "
 msgstr ""
 
-#: includes/Controllers/Deliveries/Actions.php:45
-#: includes/Controllers/Deliveries/Actions.php:103
-#: includes/Controllers/Entries/Actions.php:219
-#: includes/Controllers/Entries/Actions.php:252
-#: includes/Controllers/Entries/Actions.php:341
-#: includes/Controllers/Entries/Actions.php:380
+#: includes/Controllers/Deliveries/Actions.php:46
+#: includes/Controllers/Deliveries/Actions.php:104
+#: includes/Controllers/Entries/Actions.php:220
+#: includes/Controllers/Entries/Actions.php:253
+#: includes/Controllers/Entries/Actions.php:342
+#: includes/Controllers/Entries/Actions.php:381
 #: includes/Controllers/EntryLabels/Actions.php:237
 msgid "Entry not found."
 msgstr ""
 
-#: includes/Controllers/Deliveries/Actions.php:68
+#: includes/Controllers/Deliveries/Actions.php:69
 msgid "Delivery not found."
 msgstr ""
 
-#: includes/Controllers/Deliveries/Actions.php:76
+#: includes/Controllers/Deliveries/Actions.php:77
 msgid "This delivery cannot be sent again right now."
 msgstr ""
 
-#: includes/Controllers/Deliveries/Actions.php:202
+#: includes/Controllers/Deliveries/Actions.php:226
 #: includes/Controllers/EmailTemplates/Actions.php:121
-#: includes/Controllers/Entries/Actions.php:518
+#: includes/Controllers/Entries/Actions.php:519
+#: includes/Controllers/Recipients/Actions.php:155
 #: includes/Controllers/Settings/Actions.php:78
 #: includes/Controllers/Settings/Actions.php:183
 #: includes/Controllers/Settings/Actions.php:466
@@ -3485,71 +3805,71 @@ msgstr ""
 msgid "You do not have permission to preview email templates."
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:54
+#: includes/Controllers/Entries/Actions.php:55
 msgid "Entry created successfully."
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:60
+#: includes/Controllers/Entries/Actions.php:61
 msgid "Failed to create entry: "
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:197
+#: includes/Controllers/Entries/Actions.php:198
 msgid "Failed to retrieve entries: "
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:231
+#: includes/Controllers/Entries/Actions.php:232
 msgid "Failed to retrieve entry: "
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:296
+#: includes/Controllers/Entries/Actions.php:297
 msgid "Folder not found or does not belong to this mailbox."
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:314
+#: includes/Controllers/Entries/Actions.php:315
 msgid "Entry updated successfully."
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:320
-#: includes/Controllers/Entries/Actions.php:400
+#: includes/Controllers/Entries/Actions.php:321
+#: includes/Controllers/Entries/Actions.php:401
 msgid "Failed to update entry: "
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:353
+#: includes/Controllers/Entries/Actions.php:354
 msgid "Entry moved to trash successfully."
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:358
+#: includes/Controllers/Entries/Actions.php:359
 msgid "Failed to move entry to trash: "
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:394
+#: includes/Controllers/Entries/Actions.php:395
 msgid "Entry marked as read."
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:394
+#: includes/Controllers/Entries/Actions.php:395
 msgid "Entry marked as unread."
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:449
+#: includes/Controllers/Entries/Actions.php:450
 msgid "Failed to retrieve form identifiers: "
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:499
+#: includes/Controllers/Entries/Actions.php:500
 msgid "Failed to retrieve statuses: "
 msgstr ""
 
-#: includes/Controllers/Entries/Actions.php:527
+#: includes/Controllers/Entries/Actions.php:528
 msgid "You do not have permission to empty trash."
 msgstr ""
 
 #. translators: %d: number of permanently deleted entries.
-#: includes/Controllers/Entries/Actions.php:546
+#: includes/Controllers/Entries/Actions.php:547
 msgid "%d entry permanently deleted."
 msgid_plural "%d entries permanently deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Controllers/Entries/Actions.php:559
+#: includes/Controllers/Entries/Actions.php:560
 msgid "Failed to empty trash: "
 msgstr ""
 
@@ -3666,6 +3986,10 @@ msgstr ""
 
 #: includes/Controllers/FileUpload/Actions.php:352
 msgid "Unknown upload error."
+msgstr ""
+
+#: includes/Controllers/Import/GravityForms.php:91
+msgid "Plan or content missing."
 msgstr ""
 
 #: includes/Controllers/InboxFolders/Actions.php:40
@@ -3801,6 +4125,15 @@ msgstr ""
 
 #: includes/Controllers/Providers/Actions.php:421
 msgid "Failed to retrieve provider types: "
+msgstr ""
+
+#: includes/Controllers/Recipients/Actions.php:67
+msgid "Recipient list saved."
+msgstr ""
+
+#. translators: %d: largest number of days.
+#: includes/Controllers/Recipients/Actions.php:130
+msgid "Enter a number of days between 0 and %d."
 msgstr ""
 
 #: includes/Controllers/Select/Actions.php:36
@@ -3989,31 +4322,27 @@ msgstr ""
 msgid "Admin bar menu disabled."
 msgstr ""
 
-#: includes/Controllers/Submissions/Actions.php:57
-msgid "Invalid nonce."
-msgstr ""
-
-#: includes/Controllers/Submissions/Actions.php:74
+#: includes/Controllers/Submissions/Actions.php:71
 msgid "Form identifier is missing."
 msgstr ""
 
-#: includes/Controllers/Submissions/Actions.php:87
+#: includes/Controllers/Submissions/Actions.php:84
 msgid "This form could not be found."
 msgstr ""
 
-#: includes/Controllers/Submissions/Actions.php:109
+#: includes/Controllers/Submissions/Actions.php:106
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
-#: includes/Controllers/Submissions/Actions.php:130
+#: includes/Controllers/Submissions/Actions.php:127
 msgid "Please check the highlighted fields."
 msgstr ""
 
-#: includes/Controllers/Submissions/Actions.php:148
+#: includes/Controllers/Submissions/Actions.php:154
 msgid "Form submitted successfully."
 msgstr ""
 
-#: includes/Controllers/Submissions/Actions.php:154
+#: includes/Controllers/Submissions/Actions.php:160
 msgid "Form submission failed."
 msgstr ""
 
@@ -4047,32 +4376,30 @@ msgstr ""
 msgid "The field \"%s\" has an invalid value."
 msgstr ""
 
-#: includes/Controllers/Submissions/Handler.php:76
+#: includes/Controllers/Submissions/Handler.php:78
 msgid "No provider is configured for this form."
 msgstr ""
 
 #. translators: %s: provider slug.
-#: includes/Controllers/Submissions/Handler.php:93
+#: includes/Controllers/Submissions/Handler.php:95
 msgid "Required provider \"%s\" has no active feed."
 msgstr ""
 
 #. translators: %s: provider slug.
-#: includes/Controllers/Submissions/Handler.php:115
-#: includes/Delivery/Worker.php:449
+#: includes/Controllers/Submissions/Handler.php:117
+#: includes/Delivery/Worker.php:454
 msgid "Provider \"%s\" not found."
 msgstr ""
 
-#. translators: %s: provider title.
-#: includes/Controllers/Submissions/Handler.php:254
-#: includes/Controllers/Submissions/Handler.php:291
-#: includes/Controllers/Submissions/Handler.php:309
-#: includes/Providers/AbstractProvider.php:114
-msgid "Provider \"%s\" could not process the submission."
+#. translators: 1: provider title, 2: error message.
+#: includes/Controllers/Submissions/Handler.php:305
+msgid "Error in Provider \"%1$s\": %2$s"
 msgstr ""
 
-#. translators: 1: provider title, 2: error message.
-#: includes/Controllers/Submissions/Handler.php:314
-msgid "Error in Provider \"%1$s\": %2$s"
+#. translators: %s: provider title.
+#: includes/Controllers/Submissions/Handler.php:323
+#: includes/Providers/AbstractProvider.php:125
+msgid "Provider \"%s\" could not process the submission."
 msgstr ""
 
 #: includes/Controllers/SystemStatus/Actions.php:81
@@ -4198,6 +4525,21 @@ msgstr ""
 msgid "Could not delete form submission %d."
 msgstr ""
 
+#. translators: %d: row number.
+#: includes/Core/Recipients.php:306
+msgid "Row %d: the e-mail address is missing or invalid."
+msgstr ""
+
+#. translators: %d: row number.
+#: includes/Core/Recipients.php:316
+msgid "Row %d: the key may only contain letters, digits and _ . : - (up to 64 characters)."
+msgstr ""
+
+#. translators: 1: row number, 2: key.
+#: includes/Core/Recipients.php:322
+msgid "Row %1$d: the key \"%2$s\" is used twice."
+msgstr ""
+
 #: includes/Core/Skins.php:60
 msgid "Default skin for Streamery Forms."
 msgstr ""
@@ -4245,71 +4587,355 @@ msgstr ""
 msgid "Endpoint returned HTTP %d."
 msgstr ""
 
-#: includes/Delivery/Loopback.php:265
+#: includes/Delivery/Loopback.php:280
 msgid "Request refused."
 msgstr ""
 
-#: includes/Delivery/Worker.php:327
+#: includes/Delivery/Worker.php:332
 msgid "The attempt did not finish within 10 minutes."
 msgstr ""
 
-#: includes/Providers/Database.php:45
+#: includes/Import/GravityForms/Converter.php:249
+#: includes/SystemStatus/Checks/SpamKeys.php:28
+msgid "Spam protection"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:249
+msgid "A honeypot field was added (it was off in Gravity Forms)."
+msgstr ""
+
+#. translators: %d: step number.
+#: includes/Import/GravityForms/Converter.php:322
+msgid "Step %d"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:343
+msgid "Pages"
+msgstr ""
+
+#. translators: %d: number of steps.
+#: includes/Import/GravityForms/Converter.php:345
+msgid "%d pages became steps with navigation."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:366
+msgid "Field is hidden or administrative in Gravity Forms and was not taken over."
+msgstr ""
+
+#. translators: %s: Gravity Forms field type.
+#: includes/Import/GravityForms/Converter.php:372
+#: includes/Import/GravityForms/Converter.php:429
+msgid "Field type \"%s\" has no counterpart in Streamery Forms."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:399
+msgid "HTML content was put into a paragraph; check the formatting."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:409
+msgid "Hidden fields are not supported yet; the value was not taken over."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:413
+msgid "CAPTCHA block added; choose and configure the provider under Settings → CAPTCHA."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:469
+msgid "The second \"confirm e-mail\" field was left out."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:472
+msgid "Minimum and maximum of the number field were not taken over."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:474
+msgid "Input field"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:480
+msgid "Text area"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:486
+msgid "Dropdown"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:492
+msgid "Multi-select became a checkbox group."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:501
+msgid "Radio buttons"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:518
+msgid "Consent checkbox"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:525
+msgid "Date field"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:525
+msgid "Time field"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:551
+msgid "File upload"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:570
+msgid "No visible parts."
+msgstr ""
+
+#. translators: %d: number of input fields.
+#: includes/Import/GravityForms/Converter.php:616
+msgid "Split into %d separate input fields."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:675
+msgid "The default value uses a merge tag and was removed."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:720
+msgid "Only the first preselected choice was kept."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:753
+msgid "A condition could not be taken over (operator not supported); the element is always shown."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:847
+msgid "Notification"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:850
+msgid "Notification is inactive in Gravity Forms."
+msgstr ""
+
+#. translators: %s: Gravity Forms notification event.
+#: includes/Import/GravityForms/Converter.php:857
+msgid "Event \"%s\" is not supported (only \"form submitted\")."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:874
+msgid "Sender address was not a fixed address; the site address is used."
+msgstr ""
+
+#. translators: %s: e-mail header name.
+#: includes/Import/GravityForms/Converter.php:880
+msgid "%s is not supported by the e-mail provider yet and was left out."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:900
+msgid "No e-mail notification was created; submissions only go to the inbox."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:921
+msgid "The recipient field no longer exists; notification left out."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:932
+msgid "A routing rule could not be taken over; that recipient was left out."
+msgstr ""
+
+#. translators: %d: number of e-mail feeds.
+#: includes/Import/GravityForms/Converter.php:941
+msgid "Routing became %d e-mail feeds with conditions."
+msgstr ""
+
+#. translators: %s: recipient as written in Gravity Forms.
+#: includes/Import/GravityForms/Converter.php:976
+msgid "Recipient \"%s\" is not an e-mail address and was left out."
+msgstr ""
+
+#. translators: %d: number of recipients.
+#: includes/Import/GravityForms/Converter.php:982
+msgid "%d recipients became one e-mail feed each."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1006
+msgid "Notification condition (\"any\") and routing could not be combined; only the routing rule applies."
+msgstr ""
+
+#. translators: %s: list of merge tags.
+#: includes/Import/GravityForms/Converter.php:1061
+msgid "Unknown merge tags left as they are: %s"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1082
+#: includes/Import/GravityForms/Converter.php:1090
+msgid "Confirmation"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1083
+msgid "Conditional confirmations are not supported; only the default confirmation was taken over."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1097
+msgid "The confirmation page is not on this site; set the redirect URL by hand."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1100
+msgid "Redirect to the confirmation page."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1107
+msgid "The query string of the redirect was left out."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1109
+msgid "Redirect after sending."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1115
+msgid "The confirmation text contained merge tags; they were removed."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1122
+msgid "Confirmation text taken over (as plain text)."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1131
+msgid "Form settings"
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1133
+msgid "Entry limit is not supported."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1136
+msgid "Form schedule is not supported."
+msgstr ""
+
+#: includes/Import/GravityForms/Converter.php:1139
+msgid "\"Require login\" is not supported."
+msgstr ""
+
+#. translators: %d: number of entries.
+#: includes/Import/GravityForms/Converter.php:1143
+msgid "Entries"
+msgstr ""
+
+#. translators: %d: number of entries.
+#: includes/Import/GravityForms/Converter.php:1143
+msgid "%d entries stay in Gravity Forms; entries are not imported."
+msgstr ""
+
+#: includes/Import/GravityForms/Importer.php:114
+msgid "Missing Gravity Forms form ID."
+msgstr ""
+
+#: includes/Import/GravityForms/Importer.php:120
+msgid "The content does not contain a form block."
+msgstr ""
+
+#. translators: %s: form title.
+#: includes/Import/GravityForms/Importer.php:178
+msgid "Form: %s"
+msgstr ""
+
+#. translators: 1: form title, 2: notification name.
+#: includes/Import/GravityForms/Importer.php:235
+msgid "%1$s – %2$s"
+msgstr ""
+
+#: includes/Import/GravityForms/Notice.php:64
+msgid "Streamery Forms:"
+msgstr ""
+
+#. translators: %d: number of Gravity Forms forms.
+#: includes/Import/GravityForms/Notice.php:68
+msgid "%d Gravity Forms form found on this site. You can import it as a Streamery form."
+msgid_plural "%d Gravity Forms forms found on this site. You can import them as Streamery forms."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Import/GravityForms/Notice.php:73
+msgid "Review and import"
+msgstr ""
+
+#: includes/Import/GravityForms/Source.php:121
+msgid "The file is not a Gravity Forms export (invalid JSON)."
+msgstr ""
+
+#: includes/Import/GravityForms/Source.php:140
+msgid "The file does not contain any Gravity Forms forms."
+msgstr ""
+
+#: includes/Providers/Database.php:52
 msgid "Database Storage"
 msgstr ""
 
-#: includes/Providers/Database.php:196
+#: includes/Providers/Database.php:195
 msgid "Select the mailbox where the entry will be stored."
 msgstr ""
 
-#: includes/Providers/Database.php:207
+#: includes/Providers/Database.php:206
 msgid "Subject for the entry. Placeholders like {form_title} will be replaced."
 msgstr ""
 
-#: includes/Providers/Database.php:216
+#: includes/Providers/Database.php:215
 msgid "Email address of the sender that will be stored in the entry. Placeholders like {field_email} can be used."
 msgstr ""
 
-#: includes/Providers/Email.php:48
+#: includes/Providers/Email.php:80
 msgid "Email Notification"
 msgstr ""
 
-#: includes/Providers/Email.php:109
+#: includes/Providers/Email.php:141
 msgid "wp_mail() returned false. Check the mail configuration of the site."
 msgstr ""
 
-#: includes/Providers/Email.php:321
+#: includes/Providers/Email.php:558
 msgid "The recipient address is missing or invalid."
 msgstr ""
 
-#: includes/Providers/Email.php:331
+#: includes/Providers/Email.php:568
 msgid "The sender address is missing or invalid."
 msgstr ""
 
-#: includes/Providers/Email.php:366
+#: includes/Providers/Email.php:623
 msgid "Email Address"
 msgstr ""
 
-#: includes/Providers/Email.php:370
-msgid "Email address to which the notification will be sent."
+#: includes/Providers/Email.php:627
+msgid "Email address to which the notification will be sent. Separate several addresses with commas."
 msgstr ""
 
-#: includes/Providers/Email.php:379
+#: includes/Providers/Email.php:636
+msgid "A form can pick a recipient from the recipient list (Settings > Recipients), e.g. the contact person of the page. Choose what this notification does with it. Leave it on \"Ignore\" for confirmations to the submitter."
+msgstr ""
+
+#: includes/Providers/Email.php:639
+msgid "Send to it instead of the address above"
+msgstr ""
+
+#: includes/Providers/Email.php:650
+msgid "Address replies go to, e.g. {form_primary_mail} or the placeholder of an e-mail field. Left out if it does not resolve to a valid address."
+msgstr ""
+
+#: includes/Providers/Email.php:660
+msgid "Copies, separated by commas (up to 10). Placeholders are allowed; each must resolve to one valid address, others are left out."
+msgstr ""
+
+#: includes/Providers/Email.php:669
 msgid "Email subject. Placeholders like {form_title} will be replaced."
 msgstr ""
 
-#: includes/Providers/Email.php:387
+#: includes/Providers/Email.php:677
 msgid "Email message. HTML allowed. Placeholders like {field_name} will be replaced. Use {content} to inject form-specific content when the form has \"Use provider layout\" enabled."
 msgstr ""
 
-#: includes/Providers/Email.php:396
+#: includes/Providers/Email.php:686
 msgid "Email address of the sender. Placeholders like {field_email} can be used."
 msgstr ""
 
-#: includes/Providers/Email.php:404
+#: includes/Providers/Email.php:694
 msgid "Name of the sender."
 msgstr ""
 
-#: includes/Providers/Email.php:413
+#: includes/Providers/Email.php:703
 msgid "Template name (internal use)."
 msgstr ""
 
@@ -4456,7 +5082,7 @@ msgstr ""
 
 #. translators: %s: list of table names.
 #: includes/SystemStatus/Checks/Database.php:67
-#: includes/SystemStatus/Checks/Queue.php:103
+#: includes/SystemStatus/Checks/Queue.php:101
 msgid "Missing tables: %s"
 msgstr ""
 
@@ -4521,60 +5147,59 @@ msgstr ""
 msgid "Loopback request"
 msgstr ""
 
-#. translators: %s: URL of the endpoint.
 #: includes/SystemStatus/Checks/InstantDelivery.php:58
-msgid "The server must be allowed to call itself at %s. Check firewall, password protection, security plugins and DNS."
-msgstr ""
-
-#: includes/SystemStatus/Checks/InstantDelivery.php:63
 msgid "Not tested yet."
 msgstr ""
 
 #. translators: 1: HTTP status code, 2: duration in milliseconds.
-#: includes/SystemStatus/Checks/InstantDelivery.php:71
+#: includes/SystemStatus/Checks/InstantDelivery.php:66
 msgid "Status %1$d in %2$d ms"
 msgstr ""
 
 #. translators: %s: error message.
-#: includes/SystemStatus/Checks/InstantDelivery.php:83
+#: includes/SystemStatus/Checks/InstantDelivery.php:78
 msgid "The request failed: %s"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Mail.php:28
+#. translators: %s: URL of the endpoint.
+#: includes/SystemStatus/Checks/InstantDelivery.php:83
+msgid "The server must be allowed to call itself at %s. Check firewall, password protection, security plugins and DNS."
+msgstr ""
+
+#: includes/SystemStatus/Checks/Mail.php:33
 msgid "E-mail"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Mail.php:42
+#: includes/SystemStatus/Checks/Mail.php:48
 msgid "Mail transport"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Mail.php:46
+#: includes/SystemStatus/Checks/Mail.php:52
 msgid "No SMTP plugin or mailbox detected. WordPress sends through the server, which often ends up as spam."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Mail.php:47
+#: includes/SystemStatus/Checks/Mail.php:53
 msgid "Configure SMTP under Settings → SMTP or install an SMTP plugin."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Mail.php:55
-#: includes/SystemStatus/Checks/Mail.php:66
+#: includes/SystemStatus/Checks/Mail.php:58
 msgid "E-mail errors (24 hours)"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Mail.php:55
+#: includes/SystemStatus/Checks/Mail.php:61
 msgid "E-mail logging is off, so there is no error rate."
 msgstr ""
 
 #. translators: 1: failed e-mails, 2: all e-mails.
-#: includes/SystemStatus/Checks/Mail.php:70
+#: includes/SystemStatus/Checks/Mail.php:76
 msgid "%1$d of %2$d e-mails failed."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Mail.php:74
+#: includes/SystemStatus/Checks/Mail.php:80
 msgid "Check the e-mail log under Settings → SMTP."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Mail.php:89
+#: includes/SystemStatus/Checks/Mail.php:94
 msgid "SMTP of Streamery Forms is active."
 msgstr ""
 
@@ -4607,23 +5232,23 @@ msgstr ""
 msgid "Add the webhook hosts to WP_ACCESSIBLE_HOSTS, or ask your host to enable cURL and OpenSSL."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Platform.php:27
+#: includes/SystemStatus/Checks/Platform.php:43
 msgid "Platform"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Platform.php:47
+#: includes/SystemStatus/Checks/Platform.php:62
 msgid "PHP version"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Platform.php:47
+#: includes/SystemStatus/Checks/Platform.php:62
 msgid "Ask your host to switch to PHP 8.1 or newer."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Platform.php:48
+#: includes/SystemStatus/Checks/Platform.php:63
 msgid "WordPress version"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Platform.php:48
+#: includes/SystemStatus/Checks/Platform.php:63
 msgid "Update WordPress to 6.9 or newer."
 msgstr ""
 
@@ -4631,87 +5256,87 @@ msgstr ""
 msgid "Queue"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:88
+#: includes/SystemStatus/Checks/Queue.php:86
 msgid "Action Scheduler"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:89
+#: includes/SystemStatus/Checks/Queue.php:87
 msgid "Reinstall Streamery Forms from an official release package. If the tables are missing, deactivate and activate the plugin."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:92
+#: includes/SystemStatus/Checks/Queue.php:90
 msgid "The Action Scheduler is not loaded."
 msgstr ""
 
 #. translators: 1: version number, 2: folder the code was loaded from.
-#: includes/SystemStatus/Checks/Queue.php:120
+#: includes/SystemStatus/Checks/Queue.php:118
 msgid "Version %1$s, loaded from %2$s"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:135
+#: includes/SystemStatus/Checks/Queue.php:133
 msgid "Queue heartbeat"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/SystemStatus/Checks/Queue.php:141
+#: includes/SystemStatus/Checks/Queue.php:139
 msgid "Last successful run: %s"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:144
+#: includes/SystemStatus/Checks/Queue.php:142
 msgid "No run yet."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:148
+#: includes/SystemStatus/Checks/Queue.php:146
 msgid "The first run is expected within a few minutes."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:154
+#: includes/SystemStatus/Checks/Queue.php:152
 msgid "Deliveries are still sent right after a submission, but failed ones are not retried automatically."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:155
+#: includes/SystemStatus/Checks/Queue.php:153
 msgid "The queue is not running and there is no other way to send in the background."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:167
+#: includes/SystemStatus/Checks/Queue.php:165
 msgid "WP-Cron"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:171
+#: includes/SystemStatus/Checks/Queue.php:169
 msgid "WP-Cron is enabled. It only runs when the site is visited."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:181
+#: includes/SystemStatus/Checks/Queue.php:179
 msgid "DISABLE_WP_CRON is set, but no real cron job seems to run."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:186
+#: includes/SystemStatus/Checks/Queue.php:184
 msgid "DISABLE_WP_CRON is set and the queue is running."
 msgstr ""
 
 #. translators: %s: example crontab line.
-#: includes/SystemStatus/Checks/Queue.php:197
+#: includes/SystemStatus/Checks/Queue.php:195
 msgid "Set up a real cron job that calls WordPress every 5 minutes, for example: %s"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:230
+#: includes/SystemStatus/Checks/Queue.php:228
 msgid "Overdue deliveries"
 msgstr ""
 
 #. translators: %d: number of deliveries.
-#: includes/SystemStatus/Checks/Queue.php:234
+#: includes/SystemStatus/Checks/Queue.php:232
 msgid "Deliveries due for more than 15 minutes: %d"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:237
+#: includes/SystemStatus/Checks/Queue.php:235
 msgid "Check the queue heartbeat and the cron job above."
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:270
+#: includes/SystemStatus/Checks/Queue.php:268
 msgid "Failed queue jobs (24 hours)"
 msgstr ""
 
-#: includes/SystemStatus/Checks/Queue.php:273
+#: includes/SystemStatus/Checks/Queue.php:271
 msgid "See Tools → Scheduled Actions, group \"streamery-forms\", for the error messages."
 msgstr ""
 
@@ -4733,10 +5358,6 @@ msgstr ""
 
 #: includes/SystemStatus/Checks/Rest.php:48
 msgid "Check whether a plugin disables or restricts the REST API."
-msgstr ""
-
-#: includes/SystemStatus/Checks/SpamKeys.php:28
-msgid "Spam protection"
 msgstr ""
 
 #. translators: %s: CAPTCHA service names.
