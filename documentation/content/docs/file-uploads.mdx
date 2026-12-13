@@ -1,0 +1,69 @@
+---
+title: Datei-Uploads absichern
+description: Grenzen, Ablage, Lesezugriff und Aufräumen hochgeladener Dateien (seit 1.2.0)
+---
+
+# Datei-Uploads absichern
+
+Hochgeladene Dateien enthalten oft Personendaten (Ausweiskopie, Lebenslauf). Seit 1.2.0 gilt:
+
+- **Grenzen kommen vom Server.** Ein Upload gehört zu einem Formular und einem Dateifeld
+  (`form_identifier`, `field_name`). Größe, Dateizahl und erlaubte Typen liest das Plugin aus dem
+  gespeicherten Formular, nie aus der Anfrage. Beim Absenden prüft es Typ (echter Inhalt, nicht nur
+  die Endung) und Größe noch einmal an der gespeicherten Datei.
+- **Feste Allowlist.** Standard: JPG, PNG, GIF, WebP, PDF, DOC(X), XLS(X), PPT(X), TXT, CSV.
+  Nicht enthalten: SVG, ZIP, HTML. Das Dateifeld kann die Liste nur einengen. Per Filter lässt sie sich
+  ebenfalls einschränken:
+
+  ```php
+  add_filter('streamery-forms/upload/allowed_mimes', function ($mimes) {
+      return array('pdf' => 'application/pdf', 'jpg|jpeg|jpe' => 'image/jpeg');
+  });
+  ```
+
+- **Rate-Limit** für den Upload-Endpunkt je IP (Standard: 30 pro Minute, 150 pro Stunde),
+  getrennt vom Limit fürs Absenden. Änderbar mit dem Filter `streamery-forms/upload/rate_limits`
+  (gleiche Struktur wie `streamery-forms/submit/rate_limits`).
+- **Zufällige Dateinamen.** Dateien liegen in `wp-content/uploads/streamery-forms/JJJJ/MM/` unter
+  einem zufälligen Namen. Der Originalname steht nur im Eintrag.
+- **Ordner gesperrt.** `.htaccess` (Apache) und `index.php` verhindern Direktaufruf, Auflistung und
+  Ausführung. Im Admin öffnet der Posteingang Dateien über
+  `wp-admin/admin-post.php?action=streamery_forms_file&file=…`; das prüft das Recht
+  „Einträge ansehen“. Die Datei-URL im Eintrag ist also kein öffentlicher Link.
+- **Mails:** Anhänge bleiben. `{all_fields}` und die E-Mail-Vorlage nennen nur den Dateinamen, keinen Link.
+- **Aufräumen:** Ein täglicher Cron-Lauf löscht Dateien in `streamery-forms/`, die älter als 24 Stunden
+  sind und zu keinem Eintrag gehören (Upload ohne Absenden, abgelehnte Absendung). Läuft eine
+  Löschfrist ab oder wird ein Eintrag gelöscht (auch über die Datenschutz-Werkzeuge), gehen die
+  Dateien mit.
+- **Bestehende Einträge:** Beim ersten Admin- oder Cron-Aufruf nach dem Update werden alte Dateien
+  (Originalname, öffentliche URL) auf zufällige Namen umgezogen und die Einträge angepasst. Nichts
+  geht verloren; läuft der Schritt nicht durch, wird er beim nächsten Aufruf fortgesetzt.
+
+## Nginx
+
+Nginx liest `.htaccess` nicht. Die Dateien sind wegen der Zufallsnamen nicht erratbar, sollten aber
+trotzdem gesperrt werden. In den `server`-Block, **vor** die allgemeine `location` für statische
+Dateien und Uploads:
+
+```nginx
+location ^~ /wp-content/uploads/streamery-forms/ {
+    deny all;
+    return 403;
+}
+```
+
+Bei geändertem Upload-Verzeichnis (`UPLOADS` in der `wp-config.php`) den Pfad anpassen. Danach
+prüfen, dass eine Datei-URL von außen `403` oder `404` liefert:
+
+```bash
+curl -sI https://example.com/wp-content/uploads/streamery-forms/2026/12/<name>.pdf | head -1
+```
+
+Anhänge und Posteingang funktionieren unverändert, weil sie nicht über diese URL laufen.
+
+## Hinweise
+
+- Webhooks und CSV-Export enthalten die geschützte Datei-URL. Ein externer Dienst kann sie ohne
+  Anmeldung nicht abrufen. Wer die Dateien an Dritte geben muss, nimmt die Mail-Anhänge.
+- Ältere Frontend-Skripte aus dem Seitencache senden `form_identifier` nicht mit; solche Uploads
+  werden abgelehnt, bis die Seite neu geladen ist.

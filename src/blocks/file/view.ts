@@ -21,7 +21,6 @@ function t(key: string, fallback: string): string {
 }
 
 interface UploadedFile {
-	url: string;
 	name: string;
 	original_name: string;
 	type: string;
@@ -59,6 +58,16 @@ function initFileUploadField(field: HTMLElement) {
 	const multiple = field.getAttribute('data-multiple') === 'true';
 	const acceptTypes = field.getAttribute('data-accept-types') || '';
 	const maxFileSize = parseInt(field.getAttribute('data-max-file-size') || '0', 10);
+	// The server reads size and type limits from the saved form; the upload
+	// only says which form and field it belongs to. The limits here are for
+	// an early, friendly error.
+	let formIdentifier = '';
+	try {
+		const formEl = field.closest('.wp-block-streamery-forms-form');
+		formIdentifier = JSON.parse(formEl?.getAttribute('data-form-options') || '{}').formId || '';
+	} catch (e) {
+		formIdentifier = '';
+	}
 	const maxFiles = parseInt(field.getAttribute('data-max-files') || '5', 10);
 
 	const uploadedFiles: UploadedFile[] = [];
@@ -159,12 +168,7 @@ function initFileUploadField(field: HTMLElement) {
 		const formData = new FormData();
 		formData.append('file', file);
 		formData.append('field_name', fieldName);
-		if (maxFileSize > 0) {
-			formData.append('max_file_size', maxFileSize.toString());
-		}
-		if (acceptTypes) {
-			formData.append('accept_types', acceptTypes);
-		}
+		formData.append('form_identifier', formIdentifier);
 
 		const apiUrl = (window as any).streamery_forms?.apiUrl || '';
 		const namespace = (window as any).streamery_forms?.namespace || 'streamery-forms/v1';
@@ -274,7 +278,7 @@ function initFileUploadField(field: HTMLElement) {
 			
 			item.innerHTML = `
 				<div class="streamery-forms-file-item-info">
-					${isImage ? `<img src="${escapeHtml(uploadedFile.url)}" alt="${escapeHtml(uploadedFile.name)}" class="streamery-forms-file-item-thumbnail" />` : ''}
+					${isImage ? `<img src="${escapeHtml(URL.createObjectURL(state.file))}" alt="${escapeHtml(uploadedFile.name)}" class="streamery-forms-file-item-thumbnail" />` : ''}
 					<span class="streamery-forms-file-item-name">${escapeHtml(uploadedFile.original_name || uploadedFile.name)}</span>
 					<span class="streamery-forms-file-item-size">${fileSize}</span>
 				</div>
@@ -284,7 +288,7 @@ function initFileUploadField(field: HTMLElement) {
 			const removeBtn = item.querySelector('.streamery-forms-file-item-remove');
 			if (removeBtn) {
 				removeBtn.addEventListener('click', () => {
-					const index = uploadedFiles.findIndex(f => f.url === uploadedFile.url);
+					const index = uploadedFiles.findIndex(f => f.token === uploadedFile.token);
 					if (index > -1) {
 						uploadedFiles.splice(index, 1);
 						updateHiddenInput();

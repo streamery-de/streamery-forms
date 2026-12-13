@@ -134,6 +134,19 @@ npm run build
 5. Enable or disable providers as needed
 6. View **Email Logs** to debug sent emails
 
+### File uploads and nginx
+
+Uploaded files (`wp-content/uploads/streamery-forms/`) are personal data. They get random names, the folder is closed with `.htaccess` (Apache only) and the inbox opens files through a handler that checks the capability. Nginx ignores `.htaccess`, so add this to the `server` block, before the generic location for static files and uploads:
+
+```nginx
+location ^~ /wp-content/uploads/streamery-forms/ {
+    deny all;
+    return 403;
+}
+```
+
+Details (limits, allowlist, rate limit, cleanup): `documentation/content/docs/file-uploads.mdx`.
+
 ### Managing Mailboxes
 
 1. Navigate to **Streamery Forms > Settings > Mailboxes**
@@ -228,7 +241,7 @@ All API endpoints are prefixed with `/streamery-forms/v1/`
 - `GET /forms/usage` - Get forms usage (posts/pages with embedded forms)
 
 #### File Upload
-- `POST /upload` - Upload file(s)
+- `POST /upload` - Upload file(s) for a form field (`form_identifier`, `field_name`, `file`); limits come from the saved form, rate limited
 - `POST /upload-from-url` - Upload from URL
 
 #### Mailboxes

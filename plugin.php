@@ -109,6 +109,11 @@ final class StreameryForms
 		PopulatedSelect::get_instance()->init();
 		ConditionalBlocks::get_instance()->init();
 		\StreameryForms\Core\Retention::get_instance()->init();
+		// Uploaded files: closed folder, reads only via the capability-checked
+		// handler, daily sweep of orphans, move of pre-1.2.0 files.
+		\StreameryForms\Core\FileServer::get_instance()->init();
+		\StreameryForms\Core\OrphanFiles::get_instance()->init();
+		\StreameryForms\Core\UploadMigration::get_instance()->init();
 		// Signed per-page recipient on rendered forms (see Core\Recipients).
 		\StreameryForms\Core\Recipients::get_instance()->init();
 		Frontend::get_instance()->bootstrap();

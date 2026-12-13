@@ -89,11 +89,37 @@ class SpamProtection
 	}
 
 	/**
-	 * Per-IP rate limiting via transients: 10 requests/minute, 50/hour by default.
+	 * Rate limit of the file upload endpoint, per IP, counted apart from
+	 * the submit limit: a form with a few files needs several uploads per
+	 * submission. 30 uploads/minute and 150/hour by default.
 	 *
 	 * @return \WP_Error|null
 	 */
-	private function check_rate_limit(): ?\WP_Error
+	public function check_upload_rate_limit(): ?\WP_Error
+	{
+		$limits = apply_filters('streamery-forms/upload/rate_limits', array(
+			array(
+				'window'           => MINUTE_IN_SECONDS,
+				'max'              => 30,
+				'transient_suffix' => 'um',
+			),
+			array(
+				'window'           => HOUR_IN_SECONDS,
+				'max'              => 150,
+				'transient_suffix' => 'uh',
+			),
+		));
+
+		return $this->check_rate_limit($limits);
+	}
+
+	/**
+	 * Per-IP rate limiting via transients: 10 requests/minute, 50/hour by default.
+	 *
+	 * @param array|null $limits Windows to apply; null for the submit limits.
+	 * @return \WP_Error|null
+	 */
+	private function check_rate_limit(?array $limits = null): ?\WP_Error
 	{
 		$ip = $this->get_client_ip();
 		if ('' === $ip) {
@@ -102,7 +128,7 @@ class SpamProtection
 			return null;
 		}
 
-		$limits = apply_filters('streamery-forms/submit/rate_limits', array(
+		$limits = $limits ?? apply_filters('streamery-forms/submit/rate_limits', array(
 			array(
 				'window'   => MINUTE_IN_SECONDS,
 				'max'      => 10,

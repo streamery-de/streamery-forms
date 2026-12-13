@@ -746,7 +746,9 @@ class Email extends AbstractProvider
      * the submission payload -- Controllers\Submissions\Actions has already
      * resolved every file field from its upload token, so the 'url' present
      * here can only be one this site generated for a file it actually wrote
-     * to wp-content/uploads/streamery-forms/. This never fetches a remote URL.
+     * to wp-content/uploads/streamery-forms/ (a path relative to that folder,
+     * or the old public URL of an entry from before 1.2.0). This never fetches
+     * a remote URL.
      *
      * @param array $submission_data The form submission data.
      * @return array Array of local file paths for wp_mail() attachments.
@@ -754,29 +756,17 @@ class Email extends AbstractProvider
     private function get_file_attachments(array $submission_data): array
     {
         $attachments = array();
-        $upload_dir  = wp_upload_dir();
 
         foreach ($submission_data as $field_value) {
-            if (! is_array($field_value) || empty($field_value) || ! is_array($field_value[0]) || ! isset($field_value[0]['url'])) {
+            if (! is_array($field_value) || empty($field_value) || ! is_array($field_value[0]) || ! (isset($field_value[0]['file']) || isset($field_value[0]['url']))) {
                 continue;
             }
 
             foreach ($field_value as $file_data) {
-                if (! isset($file_data['url']) || ! is_string($file_data['url'])) {
-                    continue;
-                }
-
-                if (strpos($file_data['url'], $upload_dir['baseurl']) !== 0) {
-                    continue;
-                }
-
-                $file_path = str_replace($upload_dir['baseurl'], $upload_dir['basedir'], $file_data['url']);
-                $real_path = realpath($file_path);
-                $real_base = realpath($upload_dir['basedir']);
-
-                // Containment check: the resolved path must stay inside the uploads dir.
-                if ($real_path && $real_base && 0 === strpos($real_path, $real_base) && is_file($real_path)) {
-                    $attachments[] = $real_path;
+                // Resolved against uploads/streamery-forms/ only.
+                $path = is_array($file_data) ? \StreameryForms\Core\EntryFiles::path_of($file_data) : null;
+                if (null !== $path) {
+                    $attachments[] = $path;
                 }
             }
         }

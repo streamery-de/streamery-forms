@@ -6156,3 +6156,43 @@ msgstr "Textbereich-Block für Streamery Forms."
 
 #~ msgid "Email address to which the notification will be sent."
 #~ msgstr "E-Mail-Adresse, an die die Benachrichtigung gesendet wird."
+
+#: includes/Controllers/FileUpload/Actions.php
+msgid "The upload does not say which form and field it belongs to."
+msgstr "Der Upload nennt weder Formular noch Feld."
+
+#: includes/Controllers/FileUpload/Actions.php
+msgid "This form has no file field with that name."
+msgstr "Dieses Formular hat kein Dateifeld mit diesem Namen."
+
+#. translators: %d: maximum number of files.
+#: includes/Controllers/FileUpload/Actions.php
+msgid "At most %d file(s) are allowed."
+msgstr "Es sind höchstens %d Datei(en) erlaubt."
+
+#: includes/Controllers/FileUpload/Actions.php
+msgid "The file could not be stored."
+msgstr "Die Datei konnte nicht gespeichert werden."
+
+#. translators: 1: form field name, 2: maximum file size in megabytes.
+#: includes/Controllers/Submissions/FieldValidator.php
+msgid "A file in the field \"%1$s\" is too large. Maximum size is %2$s MB."
+msgstr "Eine Datei im Feld „%1$s“ ist zu groß. Die maximale Größe beträgt %2$s MB."
+
+#. translators: %s: form field name.
+#: includes/Controllers/Submissions/FieldValidator.php
+msgid "A file in the field \"%s\" has a file type that is not allowed."
+msgstr "Eine Datei im Feld „%s“ hat einen nicht erlaubten Dateityp."
+
+#. translators: %s: form field name.
+#: includes/Controllers/Submissions/FieldValidator.php
+msgid "A file in the field \"%s\" is no longer available. Please upload it again."
+msgstr "Eine Datei im Feld „%s“ ist nicht mehr verfügbar. Bitte laden Sie sie erneut hoch."
+
+#: includes/Core/FileServer.php
+msgid "You are not allowed to view this file."
+msgstr "Sie dürfen diese Datei nicht ansehen."
+
+#: includes/Core/FileServer.php
+msgid "File not found."
+msgstr "Datei nicht gefunden."

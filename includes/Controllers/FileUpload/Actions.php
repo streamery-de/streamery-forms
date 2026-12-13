@@ -11,6 +11,9 @@
 
 namespace StreameryForms\Controllers\FileUpload;
 
+use StreameryForms\Core\FormRegistry;
+use StreameryForms\Core\SpamProtection;
+use StreameryForms\Core\UploadStore;
 use StreameryForms\Core\UploadTokens;
 
 defined('ABSPATH') || exit;
@@ -20,59 +23,17 @@ defined('ABSPATH') || exit;
  *
  * Handles REST API requests for file uploads.
  *
- * This endpoint is reachable by anonymous visitors (form submitters), so every
- * uploaded file is run through WordPress' own upload pipeline
- * (wp_handle_upload()) with a server-side MIME allowlist that the client
- * cannot widen -- the accept_types request parameter is only ever used to
- * narrow that allowlist for a nicer error message, never to bypass it.
- * Successful uploads are stored outside any web-executable context and handed
- * back only as an opaque, single-use token; no attachment_id, path, or URL
- * that a submission could use to reference an arbitrary existing file.
+ * This endpoint is reachable by anonymous visitors (form submitters), so an
+ * upload is bound to one form and one of its file fields. Size and accepted
+ * types come from the stored form (Core\FormRegistry), never from the
+ * request. Every file runs through WordPress' own upload pipeline
+ * (wp_handle_upload()) with the server-side allowlist of Core\UploadStore,
+ * is stored under a random name in a folder closed to direct reading and is
+ * handed back only as an opaque, single-use token -- no path or URL that a
+ * submission could use to reference another file. Requests are rate limited.
  */
 class Actions
 {
-	/**
-	 * MIME types this endpoint will ever accept, regardless of what the
-	 * client requests. Intersected with WordPress' own
-	 * get_allowed_mime_types() at request time, and filterable for sites
-	 * that need to widen (never narrow-bypass) this set.
-	 *
-	 * @return array<string, string> extension(s) => mime type, as expected by wp_handle_upload()'s 'mimes' override.
-	 */
-	private function get_allowed_mimes(): array
-	{
-		$allowed = array(
-			'jpg|jpeg|jpe' => 'image/jpeg',
-			'gif'          => 'image/gif',
-			'png'          => 'image/png',
-			'webp'         => 'image/webp',
-			'svg'          => 'image/svg+xml',
-			'pdf'          => 'application/pdf',
-			'doc'          => 'application/msword',
-			'docx'         => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-			'xls'          => 'application/vnd.ms-excel',
-			'xlsx'         => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-			'ppt'          => 'application/vnd.ms-powerpoint',
-			'pptx'         => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-			'txt'          => 'text/plain',
-			'csv'          => 'text/csv',
-			'zip'          => 'application/zip',
-		);
-
-		/**
-		 * Filters the MIME allowlist for Streamery Forms' public file upload endpoint.
-		 * This is always intersected with WordPress' own get_allowed_mime_types(),
-		 * so it can only narrow, never grant a type WordPress itself disallows.
-		 *
-		 * @param array<string, string> $allowed extension(s) => mime type.
-		 */
-		$allowed = apply_filters('streamery-forms/upload/allowed_mimes', $allowed);
-
-		$wp_mimes = get_allowed_mime_types();
-
-		return array_intersect($allowed, $wp_mimes);
-	}
-
 	/**
 	 * Handles file upload request.
 	 *
@@ -81,6 +42,41 @@ class Actions
 	 */
 	public function upload(\WP_REST_Request $request)
 	{
+		$rate_limit_error = (new SpamProtection())->check_upload_rate_limit();
+		if (null !== $rate_limit_error) {
+			return $rate_limit_error;
+		}
+
+		$form_identifier = sanitize_text_field((string) ($request->get_param('form_identifier') ?? ''));
+		$field_name      = sanitize_text_field((string) ($request->get_param('field_name') ?? ''));
+
+		if ('' === $form_identifier || '' === $field_name) {
+			return new \WP_Error(
+				'missing_parameters',
+				__('The upload does not say which form and field it belongs to.', 'streamery-forms'),
+				array('status' => 400)
+			);
+		}
+
+		// Limits come from the stored form, never from the request.
+		$form_config = FormRegistry::get_instance()->get_form_config($form_identifier);
+		if (null === $form_config) {
+			return new \WP_Error(
+				'unknown_form',
+				__('This form could not be found.', 'streamery-forms'),
+				array('status' => 404)
+			);
+		}
+
+		$field = $this->find_file_field($form_config['fields'] ?? array(), $field_name);
+		if (null === $field) {
+			return new \WP_Error(
+				'unknown_field',
+				__('This form has no file field with that name.', 'streamery-forms'),
+				array('status' => 404)
+			);
+		}
+
 		$uploaded = $request->get_file_params();
 		if (empty($uploaded['file']) || ! is_array($uploaded['file'])) {
 			return new \WP_Error(
@@ -90,15 +86,23 @@ class Actions
 			);
 		}
 
-		$field_name    = sanitize_text_field($request->get_param('field_name') ?? '');
-		$max_file_size = absint($request->get_param('max_file_size') ?? 0);
-		$accept_types  = sanitize_text_field($request->get_param('accept_types') ?? '');
-
 		$file_field = $uploaded['file'];
 		$files      = array();
 		if (isset($file_field['name']) && is_array($file_field['name'])) {
-			$file_count = count($file_field['name']);
-			for ($i = 0; $i < $file_count; $i++) {
+			$max_files = ! empty($field['multiple']) ? max(1, (int) ($field['max_files'] ?? 1)) : 1;
+			if (count($file_field['name']) > $max_files) {
+				return new \WP_Error(
+					'too_many_files',
+					sprintf(
+						/* translators: %d: maximum number of files. */
+						__('At most %d file(s) are allowed.', 'streamery-forms'),
+						$max_files
+					),
+					array('status' => 400)
+				);
+			}
+
+			foreach (array_keys($file_field['name']) as $i) {
 				if (! isset($file_field['name'][$i], $file_field['tmp_name'][$i])) {
 					continue;
 				}
@@ -109,7 +113,7 @@ class Actions
 					'error'    => isset($file_field['error'][$i]) ? absint($file_field['error'][$i]) : UPLOAD_ERR_NO_FILE,
 					'size'     => isset($file_field['size'][$i]) ? absint($file_field['size'][$i]) : 0,
 				);
-				$result = $this->process_single_file($file, $field_name, $max_file_size, $accept_types);
+				$result = $this->process_single_file($file, $form_identifier, $field);
 				if (is_wp_error($result)) {
 					return $result;
 				}
@@ -130,7 +134,7 @@ class Actions
 				'error'    => isset($file_field['error']) ? absint($file_field['error']) : UPLOAD_ERR_NO_FILE,
 				'size'     => isset($file_field['size']) ? absint($file_field['size']) : 0,
 			);
-			$result = $this->process_single_file($file, $field_name, $max_file_size, $accept_types);
+			$result = $this->process_single_file($file, $form_identifier, $field);
 			if (is_wp_error($result)) {
 				return $result;
 			}
@@ -144,15 +148,32 @@ class Actions
 	}
 
 	/**
+	 * Finds a file field of a form by its name.
+	 *
+	 * @param array  $fields     Field schema of the form.
+	 * @param string $field_name Field name.
+	 * @return array|null
+	 */
+	private function find_file_field(array $fields, string $field_name): ?array
+	{
+		foreach ($fields as $field) {
+			if (is_array($field) && 'file' === ($field['type'] ?? '') && ($field['name'] ?? '') === $field_name) {
+				return $field;
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Processes a single file upload.
 	 *
-	 * @param array  $file          The file array (single-file $_FILES shape).
-	 * @param string $field_name    The field name.
-	 * @param int    $max_file_size Maximum file size in MB (0 = use WordPress limit).
-	 * @param string $accept_types  Client-requested accepted file types (a UI hint, not authoritative).
+	 * @param array  $file            The file array (single-file $_FILES shape).
+	 * @param string $form_identifier The form the file is uploaded for.
+	 * @param array  $field           The file field's schema entry (size and types).
 	 * @return array|\WP_Error File data (with an upload token) or error.
 	 */
-	private function process_single_file($file, $field_name, $max_file_size, $accept_types)
+	private function process_single_file($file, string $form_identifier, array $field)
 	{
 		if ($file['error'] !== UPLOAD_ERR_OK) {
 			return new \WP_Error(
@@ -162,37 +183,21 @@ class Actions
 			);
 		}
 
-		$file_size_mb  = $file['size'] / 1024 / 1024;
-		$wp_max_size   = wp_max_upload_size() / 1024 / 1024;
-		$effective_max = $max_file_size > 0 ? min($max_file_size, $wp_max_size) : $wp_max_size;
+		$max_bytes = UploadStore::max_bytes($field);
 
-		if ($file_size_mb > $effective_max) {
+		if ($file['size'] > $max_bytes) {
 			return new \WP_Error(
 				'file_too_large',
 				sprintf(
 					/* translators: %s: maximum file size in megabytes. */
 					__('File is too large. Maximum size is %s MB.', 'streamery-forms'),
-					$effective_max
+					round($max_bytes / MB_IN_BYTES, 1)
 				),
 				array('status' => 400)
 			);
 		}
 
-		$allowed_mimes = $this->get_allowed_mimes();
-
-		// If the block declared accepted types, use them to narrow the allowlist
-		// for this request (better error message) -- but never to widen it.
-		if (! empty($accept_types)) {
-			$requested = $this->filter_mimes_by_accept($allowed_mimes, $accept_types);
-			if (empty($requested)) {
-				return new \WP_Error(
-					'invalid_file_type',
-					__('Invalid file type. Please check the accepted file types.', 'streamery-forms'),
-					array('status' => 400)
-				);
-			}
-			$allowed_mimes = $requested;
-		}
+		$allowed_mimes = UploadStore::narrow_mimes(UploadStore::allowed_mimes(), (string) ($field['accept'] ?? ''));
 
 		if (empty($allowed_mimes)) {
 			return new \WP_Error(
@@ -204,126 +209,71 @@ class Actions
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
-		add_filter('upload_dir', array($this, 'filter_upload_dir'));
+		add_filter('upload_dir', array(UploadStore::class, 'filter_upload_dir'));
 		$overrides = array(
-			'test_form' => false,
-			'mimes'     => $allowed_mimes,
+			'test_form'                => false,
+			'mimes'                    => $allowed_mimes,
+			'unique_filename_callback' => array(UploadStore::class, 'random_name'),
 		);
-		$handled = wp_handle_upload($file, $overrides);
-		remove_filter('upload_dir', array($this, 'filter_upload_dir'));
+		$handled = $this->store($file, $overrides);
+		remove_filter('upload_dir', array(UploadStore::class, 'filter_upload_dir'));
 
 		if (isset($handled['error'])) {
 			return new \WP_Error(
 				'upload_failed',
-				$handled['error'],
-				array('status' => 400)
+				__('This file type is not allowed.', 'streamery-forms'),
+				array('status' => 400, 'reason' => $handled['error'])
 			);
 		}
 
-		$this->ensure_directory_protected(dirname($handled['file']));
+		UploadStore::protect(dirname($handled['file']));
+
+		$relative = UploadStore::relative($handled['file']);
+		if (null === $relative) {
+			wp_delete_file($handled['file']);
+
+			return new \WP_Error(
+				'upload_failed',
+				__('The file could not be stored.', 'streamery-forms'),
+				array('status' => 500)
+			);
+		}
 
 		$file_data = array(
 			'name'          => wp_basename($handled['file']),
 			'original_name' => sanitize_file_name($file['name']),
 			'type'          => $handled['type'],
-			'size'          => (int) $file['size'],
-			'path'          => $handled['file'],
-			'url'           => $handled['url'],
+			'size'          => (int) filesize($handled['file']),
+			'file'          => $relative,
+			'url'           => UploadStore::admin_url($relative),
+			'form'          => $form_identifier,
+			'field'         => (string) $field['name'],
 		);
 
 		$token = UploadTokens::issue($file_data);
 
+		// Nothing here points at the file: the visitor only gets the token.
 		return array(
 			'token'         => $token,
 			'name'          => $file_data['name'],
 			'original_name' => $file_data['original_name'],
 			'type'          => $file_data['type'],
 			'size'          => $file_data['size'],
-			'url'           => $file_data['url'],
 		);
 	}
 
 	/**
-	 * Narrows a mime allowlist to entries matching the client's requested
-	 * accept_types (extensions and/or MIME wildcards like image/*).
+	 * Moves the uploaded file into place through WordPress' upload pipeline
+	 * (type check against the real content, name sanitising, move).
+	 * Separate so tests can feed files that are not real HTTP uploads.
 	 *
-	 * @param array<string, string> $allowed_mimes extension(s) => mime type.
-	 * @param string                $accept_types  Comma-separated list from the request.
-	 * @return array<string, string>
-	 */
-	private function filter_mimes_by_accept(array $allowed_mimes, string $accept_types): array
-	{
-		$accepted = array_map('trim', explode(',', $accept_types));
-		$matched  = array();
-
-		foreach ($allowed_mimes as $ext_pattern => $mime) {
-			$extensions = explode('|', $ext_pattern);
-
-			foreach ($accepted as $accept) {
-				if (strpos($accept, '*') !== false) {
-					$pattern = str_replace('*', '.*', preg_quote($accept, '/'));
-					if (preg_match('/^' . $pattern . '$/i', $mime)) {
-						$matched[$ext_pattern] = $mime;
-						continue 2;
-					}
-				} elseif ($accept === $mime) {
-					$matched[$ext_pattern] = $mime;
-					continue 2;
-				} elseif (strpos($accept, '.') === 0) {
-					$ext = strtolower(substr($accept, 1));
-					if (in_array($ext, $extensions, true)) {
-						$matched[$ext_pattern] = $mime;
-						continue 2;
-					}
-				}
-			}
-		}
-
-		return $matched;
-	}
-
-	/**
-	 * Redirects wp_handle_upload() into wp-content/uploads/streamery-forms/Y/m/
-	 * instead of the default uploads root.
-	 *
-	 * @param array $dirs WordPress upload dir info.
+	 * @param array $file      File array.
+	 * @param array $overrides wp_handle_upload() overrides.
 	 * @return array
 	 */
-	public function filter_upload_dir($dirs)
+	protected function store(array $file, array $overrides)
 	{
-		$dirs['subdir'] = '/streamery-forms' . $dirs['subdir'];
-		$dirs['path']   = $dirs['basedir'] . $dirs['subdir'];
-		$dirs['url']    = $dirs['baseurl'] . $dirs['subdir'];
-
-		return $dirs;
-	}
-
-	/**
-	 * Ensures a .htaccess (Apache) and index.php (any server) exist in the
-	 * upload directory to stop uploaded files from ever being executed as
-	 * PHP, and to stop directory listing.
-	 *
-	 * @param string $dir Absolute directory path.
-	 * @return void
-	 */
-	private function ensure_directory_protected(string $dir): void
-	{
-		$htaccess = $dir . '/.htaccess';
-		if (! file_exists($htaccess)) {
-			file_put_contents(
-				$htaccess,
-				"# Deny execution of any script in this directory.\n" .
-					"<FilesMatch \"\\.(php|php[0-9]?|phtml|pl|py|cgi|asp|aspx|sh|exe)$\">\n" .
-					"  Require all denied\n" .
-					"</FilesMatch>\n" .
-					"php_flag engine off\n"
-			);
-		}
-
-		$index = $dir . '/index.php';
-		if (! file_exists($index)) {
-			file_put_contents($index, "<?php\n// Silence is golden.\n");
-		}
+		return wp_handle_upload($file, $overrides);
 	}
 
 	/**

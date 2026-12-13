@@ -4,7 +4,7 @@
  * Entry Files
  *
  * Files uploaded with a submission live in wp-content/uploads/streamery-forms/
- * and are reachable by URL. They are personal data of the entry and have to
+ * (see UploadStore). They are personal data of the entry and have to
  * go when the entry is deleted for good (retention period, privacy erasure,
  * emptying the trash).
  *
@@ -84,14 +84,6 @@ class EntryFiles {
 	 * @return array<int, string>
 	 */
 	public static function paths( array $data ): array {
-		$uploads = wp_upload_dir( null, false );
-		$base    = realpath( trailingslashit( (string) $uploads['basedir'] ) . 'streamery-forms' );
-		$baseurl = trailingslashit( (string) $uploads['baseurl'] ) . 'streamery-forms/';
-
-		if ( false === $base ) {
-			return array();
-		}
-
 		$paths = array();
 
 		foreach ( $data as $value ) {
@@ -100,24 +92,39 @@ class EntryFiles {
 			}
 
 			foreach ( $value as $file ) {
-				if ( ! is_array( $file ) || ! isset( $file['url'] ) || ! is_string( $file['url'] ) ) {
-					continue;
-				}
-
-				$url = $file['url'];
-				if ( 0 !== strpos( $url, $baseurl ) ) {
-					continue;
-				}
-
-				$relative = rawurldecode( substr( $url, strlen( $baseurl ) ) );
-				$real     = realpath( $base . '/' . $relative );
-
-				if ( false !== $real && 0 === strpos( $real, $base . DIRECTORY_SEPARATOR ) && is_file( $real ) ) {
-					$paths[] = $real;
+				$path = is_array( $file ) ? self::path_of( $file ) : null;
+				if ( null !== $path ) {
+					$paths[] = $path;
 				}
 			}
 		}
 
 		return array_values( array_unique( $paths ) );
+	}
+
+	/**
+	 * Local path of one file value of an entry: from its stored relative
+	 * path, or -- for entries written before 1.2.0 -- from its public URL.
+	 *
+	 * @param array $file File value ({file, url, name, ...}).
+	 * @return string|null
+	 */
+	public static function path_of( array $file ): ?string {
+		if ( isset( $file['file'] ) && is_string( $file['file'] ) && '' !== $file['file'] ) {
+			return UploadStore::resolve( $file['file'] );
+		}
+
+		if ( ! isset( $file['url'] ) || ! is_string( $file['url'] ) ) {
+			return null;
+		}
+
+		$uploads = wp_upload_dir( null, false );
+		$baseurl = trailingslashit( (string) $uploads['baseurl'] ) . UploadStore::FOLDER . '/';
+
+		if ( 0 !== strpos( $file['url'], $baseurl ) ) {
+			return null;
+		}
+
+		return UploadStore::resolve( rawurldecode( strtok( substr( $file['url'], strlen( $baseurl ) ), '?#' ) ) );
 	}
 }

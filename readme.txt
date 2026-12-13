@@ -123,7 +123,7 @@ No. The database provider is always active, so submissions land in the inbox as 
 
 = Where are file uploads stored? =
 
-In `wp-content/uploads/streamery-forms/`. The directory is protected against script execution, uploads are restricted to a server-side list of allowed file types, and an upload is only ever linked to a submission through a single-use token — a submission cannot reference some other file on your site.
+In `wp-content/uploads/streamery-forms/`, under random file names. The folder is closed to direct access (`.htaccess` on Apache; on nginx add the rule from the documentation) and files are opened in the inbox only by users who may view entries. Size and file types are enforced on the server from the saved form and checked against the real file content; there is no SVG, ZIP or HTML upload by default. An upload is only ever linked to a submission through a single-use token for that form and field. Files that never end up in an entry are deleted after 24 hours.
 
 = Can editors manage submissions without being administrators? =
 
@@ -162,6 +162,9 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 == Changelog ==
 
 = 1.2.0 =
+* Security: Uploads are bound to a form and its file field. The upload endpoint reads size and accepted types from the saved form instead of the request, checks the real file content, and is rate limited. Size and type are checked again when the form is submitted. SVG and ZIP are no longer accepted by default (filter streamery-forms/upload/allowed_mimes narrows the list).
+* Security: Uploaded files get random names and the upload folder is closed to direct access (.htaccess and index.php; nginx needs the rule from the documentation). The inbox opens files through a handler that checks the capability. Mail text and {all_fields} no longer contain a file link; attachments stay. Files from before 1.2.0 are renamed and their entries updated automatically.
+* Privacy: A daily job deletes uploaded files older than 24 hours that belong to no entry (upload without submitting, rejected submission).
 * New: Recipient list under Settings > Recipients. A form can send its notifications to an entry of the list, chosen in the form settings or per page by the theme (filter streamery-forms/form/recipient_ref), e.g. the contact person of the page. The page only carries a signed key, never an address, so the form cannot be used to send mail to addresses of the visitor's choice.
 * New: Email notifications have a Reply-To (e.g. the submitter's e-mail field) and a CC list. Both accept placeholders; every address is validated. In the provider you also set what the notification does with the recipient of the page (ignore, send to it instead, send to it in addition). A form can only change the Reply-To, and only to one of its fields.
 * New: Global retention period for entries under Settings > General (suggested: 365 days). A form without its own period uses it; 0 keeps entries forever, which stays the default. Forms usage shows the period of each form.

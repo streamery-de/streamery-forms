@@ -44,6 +44,15 @@ class Actions {
 	private const MAX_STRING_LEN      = 20000;
 
 	/**
+	 * Upload tokens a submission used; consumed only once the submission
+	 * passed validation, so a fixable validation error does not cost the
+	 * visitor their uploaded files.
+	 *
+	 * @var array<int, string>
+	 */
+	private $claimed_tokens = array();
+
+	/**
 	 * Processes a form submission.
 	 *
 	 * @param \WP_REST_Request $request
@@ -113,7 +122,7 @@ class Actions {
 		// 5. Resolve file fields from their upload tokens -- never from client-supplied
 		// attachment_id/url/path. Fields with a missing/expired/already-used token are
 		// dropped rather than failing the whole submission.
-		$submission_data = $this->resolve_file_fields( $submission_data );
+		$submission_data = $this->resolve_file_fields( $submission_data, $form_identifier );
 
 		// 6. Validate against the server-side field schema: enforce required
 		// fields, check select/radio/checkbox values against the options the
@@ -133,6 +142,10 @@ class Actions {
 		}
 
 		$submission_data = $validation['data'];
+
+		foreach ( $this->claimed_tokens as $token ) {
+			UploadTokens::consume( $token );
+		}
 
 		// The page may pick a recipient from the server-side list. Only a
 		// reference signed for this form counts, never an address from the
@@ -266,10 +279,13 @@ class Actions {
 	 * attachment_id/path is discarded -- only what UploadTokens has on file is
 	 * ever used downstream (Database/Email providers).
 	 *
-	 * @param array $submission_data Sanitized submission_data.
+	 * A token only counts for the form and the field it was issued for.
+	 *
+	 * @param array  $submission_data Sanitized submission_data.
+	 * @param string $form_identifier Form the submission is for.
 	 * @return array
 	 */
-	private function resolve_file_fields( array $submission_data ): array {
+	private function resolve_file_fields( array $submission_data, string $form_identifier ): array {
 		foreach ( $submission_data as $key => $value ) {
 			if ( ! is_array( $value ) || ! $this->looks_like_file_field( $value ) ) {
 				continue;
@@ -278,14 +294,23 @@ class Actions {
 			$resolved = array();
 			foreach ( $value as $file_ref ) {
 				$token     = $file_ref['token'] ?? '';
-				$file_data = '' !== $token ? UploadTokens::consume( $token ) : null;
+				$file_data = '' !== $token ? UploadTokens::peek( $token ) : null;
 
 				if ( null === $file_data ) {
 					continue; // Missing/expired/already-used token -- drop this file.
 				}
 
+				// Uploaded for another form or field (or before uploads were
+				// bound to one): not usable here, and left unconsumed.
+				if ( ( $file_data['form'] ?? '' ) !== $form_identifier || ( $file_data['field'] ?? '' ) !== (string) $key ) {
+					continue;
+				}
+
+				$this->claimed_tokens[] = $token;
+
 				$resolved[] = array(
 					'url'           => $file_data['url'] ?? '',
+					'file'          => $file_data['file'] ?? '',
 					'name'          => $file_data['name'] ?? '',
 					'original_name' => $file_data['original_name'] ?? '',
 					'type'          => $file_data['type'] ?? '',

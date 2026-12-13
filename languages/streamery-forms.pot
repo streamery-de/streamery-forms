@@ -5682,3 +5682,43 @@ msgstr ""
 msgctxt "block description"
 msgid "Textarea block for Streamery Forms."
 msgstr ""
+
+#: includes/Controllers/FileUpload/Actions.php
+msgid "The upload does not say which form and field it belongs to."
+msgstr ""
+
+#: includes/Controllers/FileUpload/Actions.php
+msgid "This form has no file field with that name."
+msgstr ""
+
+#. translators: %d: maximum number of files.
+#: includes/Controllers/FileUpload/Actions.php
+msgid "At most %d file(s) are allowed."
+msgstr ""
+
+#: includes/Controllers/FileUpload/Actions.php
+msgid "The file could not be stored."
+msgstr ""
+
+#. translators: 1: form field name, 2: maximum file size in megabytes.
+#: includes/Controllers/Submissions/FieldValidator.php
+msgid "A file in the field \"%1$s\" is too large. Maximum size is %2$s MB."
+msgstr ""
+
+#. translators: %s: form field name.
+#: includes/Controllers/Submissions/FieldValidator.php
+msgid "A file in the field \"%s\" has a file type that is not allowed."
+msgstr ""
+
+#. translators: %s: form field name.
+#: includes/Controllers/Submissions/FieldValidator.php
+msgid "A file in the field \"%s\" is no longer available. Please upload it again."
+msgstr ""
+
+#: includes/Core/FileServer.php
+msgid "You are not allowed to view this file."
+msgstr ""
+
+#: includes/Core/FileServer.php
+msgid "File not found."
+msgstr ""

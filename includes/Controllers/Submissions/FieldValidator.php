@@ -15,6 +15,8 @@
 
 namespace StreameryForms\Controllers\Submissions;
 
+use StreameryForms\Core\UploadStore;
+
 defined('ABSPATH') || exit;
 
 /**
@@ -67,6 +69,13 @@ class FieldValidator
         foreach ($schema as $key => $field) {
             $present = array_key_exists($key, $submission_data);
             $value   = $present ? $submission_data[$key] : null;
+
+            // An empty file field posts its <input type="file"> next to the
+            // hidden field that carries the uploaded files, which leaves
+            // scalar leftovers in the list. Only resolved files count.
+            if ('file' === ($field['type'] ?? '') && is_array($value)) {
+                $value = array_values(array_filter($value, 'is_array'));
+            }
 
             if (! $present || $this->is_empty($value)) {
                 // A field hidden by unmet conditional logic legitimately submits
@@ -240,7 +249,53 @@ class FieldValidator
             );
         }
 
+        // Size and real content type are checked again here, on the stored
+        // file, with the limits of the saved form -- the upload endpoint's
+        // checks happened earlier and are not the last word.
+        foreach ($value as $file) {
+            $relative = is_array($file) ? (string) ($file['file'] ?? '') : '';
+            $path     = '' !== $relative ? UploadStore::resolve($relative) : null;
+            $reason   = null === $path
+                ? 'missing'
+                : UploadStore::check_file($path, (string) ($file['original_name'] ?? ''), $field);
+
+            if (null !== $reason) {
+                return $this->file_error($field, $reason);
+            }
+        }
+
         return null;
+    }
+
+    /**
+     * @param array  $field  Field definition.
+     * @param string $reason Reason code from UploadStore::check_file().
+     * @return string
+     */
+    private function file_error(array $field, string $reason): string
+    {
+        if ('size' === $reason) {
+            return sprintf(
+                /* translators: 1: form field name, 2: maximum file size in megabytes. */
+                __('A file in the field "%1$s" is too large. Maximum size is %2$s MB.', 'streamery-forms'),
+                $field['name'],
+                round(UploadStore::max_bytes($field) / MB_IN_BYTES, 1)
+            );
+        }
+
+        if ('type' === $reason) {
+            return sprintf(
+                /* translators: %s: form field name. */
+                __('A file in the field "%s" has a file type that is not allowed.', 'streamery-forms'),
+                $field['name']
+            );
+        }
+
+        return sprintf(
+            /* translators: %s: form field name. */
+            __('A file in the field "%s" is no longer available. Please upload it again.', 'streamery-forms'),
+            $field['name']
+        );
     }
 
     /**
