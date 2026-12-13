@@ -7,7 +7,7 @@ export default function Settings() {
   const location = useLocation()
   
   // Check if we have nested routes (mailboxes, providers, labels, captcha, or smtp)
-  const hasNestedRoute = location.pathname.includes("/mailboxes") || location.pathname.includes("/providers") || location.pathname.includes("/labels") || location.pathname.includes("/captcha") || location.pathname.includes("/smtp")
+  const hasNestedRoute = location.pathname.includes("/mailboxes") || location.pathname.includes("/providers") || location.pathname.includes("/labels") || location.pathname.includes("/captcha") || location.pathname.includes("/smtp") || location.pathname.includes("/system-status")
   
   return (
     <SettingsLayout>

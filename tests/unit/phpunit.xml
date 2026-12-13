@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+	Unit tests that run without WordPress (minimal stubs in tests/unit/bootstrap.php).
+	Run: composer test:unit
+	The full suite including the database tests runs in wp-env: npm run test:php
+-->
+<phpunit
+	bootstrap="bootstrap.php"
+	colors="true"
+	beStrictAboutTestsThatDoNotTestAnything="true"
+	>
+	<testsuites>
+		<testsuite name="unit">
+			<directory suffix="Test.php">.</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

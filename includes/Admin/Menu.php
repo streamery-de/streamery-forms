@@ -2,6 +2,7 @@
 
 namespace StreameryForms\Admin;
 
+use StreameryForms\Delivery\Overview;
 use StreameryForms\Traits\Base;
 
 defined('ABSPATH') || exit;
@@ -81,6 +82,14 @@ class Menu
 				'menu_slug'   => $settings_slug,
 				'function'    => array($this, 'admin_page'),
 			),
+			array(
+				'parent_slug' => $this->parent_slug,
+				'page_title'  => __('Import', 'streamery-forms'),
+				'menu_title'  => __('Import', 'streamery-forms'),
+				'capability'  => 'manage_options',
+				'menu_slug'   => $this->parent_slug . '-import',
+				'function'    => array($this, 'admin_page'),
+			),
 		);
 
 		$plugin_submenu_pages = apply_filters('streamery-forms/submenu_pages', $submenu_pages);
@@ -94,6 +103,59 @@ class Menu
 				$submenu['menu_slug'],
 				$submenu['function']
 			);
+		}
+
+		$this->add_failed_delivery_counter();
+	}
+
+	/**
+	 * Shows the number of entries with a failed delivery at the menu entry
+	 * and at "Inbox".
+	 *
+	 * Added to the registered menu items afterwards: WordPress derives the
+	 * screen IDs of the subpages from the parent's menu title, so markup
+	 * passed to add_menu_page() would change them.
+	 *
+	 * @return void
+	 */
+	private function add_failed_delivery_counter()
+	{
+		global $menu, $submenu;
+
+		if (! current_user_can('manage_options')) {
+			return;
+		}
+
+		$count = Overview::failed_entry_count();
+		if ($count <= 0) {
+			return;
+		}
+
+		$bubble = sprintf(
+			' <span class="awaiting-mod count-%1$d"><span class="pending-count" aria-hidden="true">%2$s</span><span class="screen-reader-text">%3$s</span></span>',
+			$count,
+			esc_html(number_format_i18n($count)),
+			esc_html(
+				sprintf(
+					/* translators: %s: number of entries. */
+					_n('%s entry with a failed delivery', '%s entries with a failed delivery', $count, 'streamery-forms'),
+					number_format_i18n($count)
+				)
+			)
+		);
+
+		foreach ((array) $menu as $position => $item) {
+			if (isset($item[2]) && $item[2] === $this->parent_slug) {
+				$menu[$position][0] .= $bubble; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the documented way to add a menu bubble.
+				break;
+			}
+		}
+
+		foreach ((array) ($submenu[$this->parent_slug] ?? array()) as $position => $item) {
+			if (isset($item[2]) && $item[2] === $this->parent_slug) {
+				$submenu[$this->parent_slug][$position][0] .= $bubble; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the documented way to add a menu bubble.
+				break;
+			}
 		}
 	}
 
@@ -118,6 +180,8 @@ class Menu
 			$default_route = '#/settings';
 		} elseif ($page === $forms_usage_slug) {
 			$default_route = '#/forms-usage';
+		} elseif ($page === $this->parent_slug . '-import') {
+			$default_route = '#/import';
 		}
 
 		if ('' !== $default_route) {

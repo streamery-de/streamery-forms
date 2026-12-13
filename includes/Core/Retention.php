@@ -13,6 +13,7 @@
 
 namespace StreameryForms\Core;
 
+use StreameryForms\Delivery\Cleanup;
 use StreameryForms\Models\Entries;
 use StreameryForms\Models\Forms;
 use StreameryForms\Traits\Base;
@@ -88,10 +89,18 @@ class Retention
 			$cutoff = gmdate('Y-m-d H:i:s', time() - ($days * DAY_IN_SECONDS));
 
 			try {
-				$deleted += (int) Entries::where('form_identifier', $form->form_identifier)
+				$ids = Entries::where('form_identifier', $form->form_identifier)
 					->where('date_created', '<', $cutoff)
-					->delete();
-			} catch (\Exception $e) {
+					->pluck('id')
+					->all();
+
+				foreach (array_chunk($ids, 500) as $chunk) {
+					// Deliveries first: they must not outlive their entry.
+					Cleanup::delete_for_entries($chunk);
+					Entries::whereIn('id', $chunk)->delete();
+					$deleted += count($chunk);
+				}
+			} catch (\Throwable $e) {
 				$this->log('Failed to purge entries for "' . $form->form_identifier . '": ' . $e->getMessage());
 			}
 		}

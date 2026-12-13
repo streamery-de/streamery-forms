@@ -9,6 +9,11 @@ export interface Provider {
   settings: Record<string, any>;
   is_active: boolean;
   date_created: string;
+  /** Only in the feed list (providers/get). */
+  delivery_stats?: {
+    last_delivery: { time: string; success: boolean; code: string } | null;
+    failed_last_7_days: number;
+  } | null;
 }
 
 export interface ProviderTypeField {

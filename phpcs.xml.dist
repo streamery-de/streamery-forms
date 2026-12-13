@@ -3,9 +3,9 @@
 
 	<description>Coding standards for Streamery Forms, aligned with what the WordPress.org plugin review checks.</description>
 
-	<!-- Match the plugin header: Requires PHP 7.4, Requires at least 6.5. -->
+	<!-- Match the plugin header: Requires PHP 7.4, Requires at least 6.9. -->
 	<config name="testVersion" value="7.4-"/>
-	<config name="minimum_supported_wp_version" value="6.5" />
+	<config name="minimum_supported_wp_version" value="6.9" />
 	<config name="text_domain" value="streamery-forms"/>
 
 	<rule ref="PHPCompatibilityWP">

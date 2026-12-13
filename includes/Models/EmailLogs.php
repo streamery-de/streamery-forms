@@ -66,6 +66,7 @@ class EmailLogs extends Model
         'error_message',
         'date_sent',
         'date_created',
+        'delivery_id',
     );
 
     /**

@@ -10,6 +10,8 @@ export interface InboxFilters {
   page: number;
   per_page: number;
   folder_id: number | null;
+  /** Only entries with a failed delivery, across mailboxes and folders. */
+  delivery_failed: boolean;
 }
 
 export const $inboxFilters = atom<InboxFilters>({
@@ -22,6 +24,7 @@ export const $inboxFilters = atom<InboxFilters>({
   page: 1,
   per_page: 10,
   folder_id: null,
+  delivery_failed: false,
 });
 
 export const setInboxFilters = (data: Partial<InboxFilters>) => {

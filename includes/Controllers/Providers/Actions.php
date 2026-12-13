@@ -12,6 +12,7 @@
 namespace StreameryForms\Controllers\Providers;
 
 use StreameryForms\Core\Crypto;
+use StreameryForms\Delivery\Overview;
 use StreameryForms\Models\Providers;
 use StreameryForms\Providers\Registry;
 
@@ -185,8 +186,11 @@ class Actions
 
 			$providers = $query->orderBy('date_created', 'DESC')->get();
 
+			$delivery_stats = Overview::feed_stats($providers->pluck('id')->all());
+
 			foreach ($providers as $provider) {
 				$this->mask_secrets($provider);
+				$provider->setAttribute('delivery_stats', $delivery_stats[(int) $provider->id] ?? null);
 			}
 
 			return array(

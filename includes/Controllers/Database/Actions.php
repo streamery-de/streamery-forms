@@ -8,6 +8,8 @@ use StreameryForms\Database\Migrations\Mailboxes;
 use StreameryForms\Database\Migrations\Entries;
 use StreameryForms\Database\Migrations\EntryLabels;
 use StreameryForms\Database\Migrations\Providers;
+use StreameryForms\Database\Migrations\Deliveries;
+use StreameryForms\Database\Migrations\DeliveryAttempts;
 
 /**
  * Class Actions
@@ -86,6 +88,8 @@ class Actions
 		try {
 			// Drop tables in reverse order of dependencies. DROP removes the rows.
 			Debug::log('Streamery Forms: Starting database table removal...');
+			DeliveryAttempts::down();
+			Deliveries::down();
 			Entries::down();
 			EntryLabels::down();
 			Mailboxes::down();

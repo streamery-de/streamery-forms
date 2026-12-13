@@ -11,6 +11,10 @@ use StreameryForms\Database\Migrations\AddFolderIdToEntries;
 use StreameryForms\Database\Migrations\EmailLogs;
 use StreameryForms\Database\Migrations\Forms;
 use StreameryForms\Database\Migrations\InboxFolders;
+use StreameryForms\Database\Migrations\Deliveries;
+use StreameryForms\Database\Migrations\DeliveryAttempts;
+use StreameryForms\Database\Migrations\AddDeliveryIdToEmailLogs;
+use StreameryForms\Database\Migrations\RemoveWebhookLastDelivery;
 use StreameryForms\Database\Seeders\EntryLabelsSeeder as SeedersEntryLabels;
 use StreameryForms\Database\Seeders\MailboxesSeeder as SeedersMailboxes;
 use StreameryForms\Database\Seeders\DatabaseProviderSeeder;
@@ -33,12 +37,12 @@ class Install
 	 * column migration, so existing installs pick it up on the next request
 	 * instead of only on (re)activation.
 	 */
-	public const DB_VERSION = '2';
+	public const DB_VERSION = '4';
 
 	/**
 	 * Option key holding the installed schema version.
 	 */
-	private const DB_VERSION_OPTION = 'streamery_forms_db_version';
+	public const DB_VERSION_OPTION = 'streamery_forms_db_version';
 
 	/**
 	 * Initialize the class
@@ -93,6 +97,11 @@ class Install
 		EmailLogs::up();
 		// Server-side form index (provider feeds + field schema) -- see Core\FormRegistry.
 		Forms::up();
+		// Asynchronous provider delivery (since 1.1.0) -- see Delivery\Worker.
+		Deliveries::up();
+		DeliveryAttempts::up();
+		AddDeliveryIdToEmailLogs::up();
+		RemoveWebhookLastDelivery::up();
 	}
 
 	/**

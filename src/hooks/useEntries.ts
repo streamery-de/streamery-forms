@@ -24,6 +24,8 @@ export interface Entry {
   status?: string;
   subject?: string;
   from_mail?: string;
+  /** Number of deliveries that failed for good; set in the entry list. */
+  failed_deliveries?: number;
 }
 
 export interface CreateEntryData {
@@ -58,6 +60,7 @@ export function useEntries(inboxFilters?: (InboxFilters | undefined)) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [total, setTotal] = useState(0);
+  const [deliveryFailedCount, setDeliveryFailedCount] = useState(0);
   const [page, setPage] = useState(inboxFilters?.page || 1);
   const [perPage, setPerPage] = useState(inboxFilters?.per_page || 10);
 
@@ -77,14 +80,18 @@ export function useEntries(inboxFilters?: (InboxFilters | undefined)) {
       }
       if (filters?.status) params.append('status', filters.status);
       if (filters?.search) params.append('search', filters.search);
+      if (filters?.delivery_failed) params.append('delivery_failed', '1');
       params.append('page', page.toString());
       params.append('per_page', perPage.toString());
 
-      const response = await apiGet<ApiResponse<Entry[]>>(`entries/get?${params.toString()}`);
+      const response = await apiGet<ApiResponse<Entry[]> & { delivery_failed_count?: number }>(
+        `entries/get?${params.toString()}`
+      );
       
       if (response.success && response.data) {
         setEntries(response.data);
         setTotal(response.total || 0);
+        setDeliveryFailedCount(response.delivery_failed_count || 0);
       } else {
         throw new Error(response.message || 'Failed to fetch entries');
       }
@@ -105,6 +112,7 @@ export function useEntries(inboxFilters?: (InboxFilters | undefined)) {
     loading,
     error,
     total,
+    deliveryFailedCount,
     page,
     perPage,
     setPage,

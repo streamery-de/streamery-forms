@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/tooltip"
 import { EntryLabel, useEntryLabels, useUpdateEntry, Entry } from "@/hooks"
 import { __ } from "@/lib/i18n"
+import { DeliveriesPanel } from "@/components/inbox/deliveries-panel"
 import { entryValueToText, formatFieldLabel, isFileArray, visibleEntryFields } from "@/lib/utils"
 import { useProviderByType } from "@/hooks/useProviders"
 import { useEffect, useMemo, ReactNode } from "react"
@@ -505,6 +506,14 @@ export function MailDisplay({ mail, onRefresh, folders = [], mailboxes = [], onM
           <Separator />
           <div className="flex-1 text-sm overflow-y-auto">
             {renderedBody}
+            {mail.entry && (
+              <DeliveriesPanel
+                key={mail.entry.id}
+                entryId={mail.entry.id}
+                refreshToken={mail.entry}
+                onChanged={onRefresh}
+              />
+            )}
           </div>
           <Separator className="mt-auto" />
         </div>
