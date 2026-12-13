@@ -146,6 +146,36 @@ class Email extends AbstractProvider
     }
 
     /**
+     * A form may only set Reply-To to the placeholder of one of its fields
+     * (or empty), never to a fixed address: Reply-To values in block
+     * attributes come from post authors, not from admins.
+     *
+     * @param array $requested Raw per-form settings overrides.
+     * @return array
+     */
+    public function filter_form_settings_overrides(array $requested): array
+    {
+        $allowed = parent::filter_form_settings_overrides($requested);
+
+        if (array_key_exists('reply_to', $allowed) && ! self::is_field_placeholder((string) $allowed['reply_to'])) {
+            unset($allowed['reply_to']);
+        }
+
+        return $allowed;
+    }
+
+    /**
+     * Whether a value is empty or exactly one placeholder like {email}.
+     *
+     * @param string $value Value.
+     * @return bool
+     */
+    public static function is_field_placeholder(string $value): bool
+    {
+        return '' === $value || 1 === preg_match('/^\{[A-Za-z0-9_\-\[\]]{1,191}\}$/', $value);
+    }
+
+    /**
      * Fixes the recipients at submit time: a delivery that runs later (or a
      * retry) sends to the addresses of the submission, even if the page's
      * contact or a filter would give another address by then.
@@ -639,7 +669,9 @@ class Email extends AbstractProvider
                     array('value' => self::RECIPIENT_REPLACE, 'label' => __('Send to it instead of the address above', 'streamery-forms')),
                     array('value' => self::RECIPIENT_ADD, 'label' => __('Send to it in addition', 'streamery-forms')),
                 ),
-                'allow_form_override' => true,
+                // Not per form: a block attribute must not redirect where the
+                // feed's notifications go (form authors are not admins).
+                'allow_form_override' => false,
             ),
             array(
                 'name'                => 'reply_to',
@@ -649,6 +681,7 @@ class Email extends AbstractProvider
                 'default'             => '',
                 'description'         => __('Address replies go to, e.g. {form_primary_mail} or the placeholder of an e-mail field. Left out if it does not resolve to a valid address.', 'streamery-forms'),
                 'placeholder'         => '{form_primary_mail}',
+                // Per form only as a field placeholder, see filter_form_settings_overrides().
                 'allow_form_override' => true,
             ),
             array(
@@ -658,7 +691,8 @@ class Email extends AbstractProvider
                 'required'            => false,
                 'default'             => '',
                 'description'         => __('Copies, separated by commas (up to 10). Placeholders are allowed; each must resolve to one valid address, others are left out.', 'streamery-forms'),
-                'allow_form_override' => true,
+                // Not per form: an author could copy every submission to themselves.
+                'allow_form_override' => false,
             ),
             array(
                 'name'        => 'subject',

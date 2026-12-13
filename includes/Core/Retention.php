@@ -112,7 +112,8 @@ class Retention
 	{
 		$days = $config['settings']['privacy']['retention_days'] ?? null;
 
-		if (null === $days || '' === $days) {
+		// Unset, empty or invalid (negative) all mean "use the global period".
+		if (null === $days || '' === $days || ! is_numeric($days) || (int) $days < 0) {
 			return array(
 				'days'   => self::default_days(),
 				'source' => 'global',
@@ -147,9 +148,13 @@ class Retention
 			return 0;
 		}
 
+		$global  = self::default_days();
+		$indexed = array();
+
 		foreach ($forms as $form) {
 			$identifier = (string) $form->form_identifier;
 			$config     = is_array($form->config) ? $form->config : array();
+			$indexed[]  = $identifier;
 
 			// Rows indexed by an older version are refreshed first, so an
 			// empty period is read as "global" and not as "forever".
@@ -158,33 +163,82 @@ class Retention
 				$config = is_array($fresh['config'] ?? null) ? $fresh['config'] : $config;
 			}
 
+			// Could not be refreshed (post gone): before 1.2.0 an empty field
+			// was stored as 0, so 0 cannot be told apart from "global" here.
+			if ((int) ($config['index_version'] ?? 1) < FormRegistry::INDEX_VERSION
+				&& 0 === (int) ($config['settings']['privacy']['retention_days'] ?? 0)) {
+				$config['settings']['privacy']['retention_days'] = null;
+			}
+
 			$days = self::for_config($config)['days'];
 
 			if ($days <= 0) {
 				continue;
 			}
 
-			$cutoff = gmdate('Y-m-d H:i:s', $now - ($days * DAY_IN_SECONDS));
-
 			try {
 				$ids = Entries::where('form_identifier', $identifier)
-					->where('date_created', '<', $cutoff)
+					->where('date_created', '<', self::cutoff($now, $days))
 					->pluck('id')
 					->all();
 
-				foreach (array_chunk($ids, 500) as $chunk) {
-					// Deliveries first: they must not outlive their entry.
-					Cleanup::delete_for_entries($chunk);
-					Entries::whereIn('id', $chunk)->delete();
-					$deleted += count($chunk);
-				}
+				$deleted += $this->delete_entries($ids);
 			} catch (\Throwable $e) {
 				$this->log('Failed to purge entries for "' . $identifier . '": ' . $e->getMessage());
 			}
 		}
 
+		// Entries of forms that are no longer in the index (deleted page or
+		// form) have no period of their own: the global one applies.
+		if ($global > 0) {
+			try {
+				$query = Entries::where('date_created', '<', self::cutoff($now, $global));
+				if (! empty($indexed)) {
+					$query = $query->whereNotIn('form_identifier', $indexed);
+				}
+
+				$deleted += $this->delete_entries($query->pluck('id')->all());
+			} catch (\Throwable $e) {
+				$this->log('Failed to purge entries of removed forms: ' . $e->getMessage());
+			}
+		}
+
 		if ($deleted > 0) {
 			$this->log(sprintf('Purged %d expired entries.', $deleted));
+		}
+
+		return $deleted;
+	}
+
+	/**
+	 * Oldest creation time that is kept. Entries store date_created in the
+	 * site's time zone (current_time('mysql')), so the cutoff is local too.
+	 *
+	 * @param int $now  Unix time.
+	 * @param int $days Retention period.
+	 * @return string
+	 */
+	public static function cutoff(int $now, int $days): string
+	{
+		return wp_date('Y-m-d H:i:s', $now - ($days * DAY_IN_SECONDS));
+	}
+
+	/**
+	 * Deletes entries with their files, deliveries, attempts and mail logs.
+	 *
+	 * @param array $ids Entry IDs.
+	 * @return int Number of deleted entries.
+	 */
+	private function delete_entries(array $ids): int
+	{
+		$deleted = 0;
+
+		foreach (array_chunk($ids, 500) as $chunk) {
+			EntryFiles::delete_for_entries($chunk);
+			// Deliveries first: they must not outlive their entry.
+			Cleanup::delete_for_entries($chunk);
+			Entries::whereIn('id', $chunk)->delete();
+			$deleted += count($chunk);
 		}
 
 		return $deleted;

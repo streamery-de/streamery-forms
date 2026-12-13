@@ -87,6 +87,7 @@ jobs:
           database/Migrations/AddDeliveryIdToEmailLogs.php
           database/Migrations/RemoveWebhookLastDelivery.php
           includes/Core/Recipients.php
+          includes/Core/EntryFiles.php
           includes/Controllers/Recipients
 
   integration:

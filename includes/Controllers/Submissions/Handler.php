@@ -188,6 +188,9 @@ class Handler
             // Record (and queue) them now: a later feed in this request may
             // die with a fatal error or time out.
             $context = $this->capture_context($config, $overrides, $post_id, $form_identifier, $recipient);
+            if (! empty($form_config['recipient_rejected'])) {
+                $context['recipient_rejected'] = true;
+            }
 
             foreach ($skipped as $skipped_feed) {
                 $this->create_delivery($entry_id, $skipped_feed, $context, Deliveries::STATUS_SKIPPED);

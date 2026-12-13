@@ -18,6 +18,8 @@ interface EmailFieldProps {
   onChange: (value: string) => void
   placeholder?: string
   required?: boolean
+  /** Allow a comma-separated list of addresses (native email input "multiple"). */
+  multiple?: boolean
 }
 
 const EMAIL_PLACEHOLDERS = [
@@ -29,6 +31,7 @@ export function EmailField({
   onChange,
   placeholder,
   required,
+  multiple,
 }: EmailFieldProps) {
   const [usePlaceholder, setUsePlaceholder] = useState(() => {
     // Check if current value is a placeholder
@@ -90,6 +93,7 @@ export function EmailField({
       ) : (
         <Input
           type="email"
+          multiple={multiple}
           value={value}
           onChange={handleTextChange}
           placeholder={placeholder}

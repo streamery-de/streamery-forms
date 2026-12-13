@@ -72,6 +72,9 @@ function summary(delivery: Delivery): string {
   if (delivery.next_attempt_at && delivery.attempts > 0) {
     parts.push(__("deliveryNextAttempt").replace("%s", formatTime(delivery.next_attempt_at)))
   }
+  if (delivery.recipient_rejected) {
+    parts.push(__("deliveryRecipientRejected", "Recipient of the page rejected (invalid key)"))
+  }
 
   return parts.join(" · ")
 }

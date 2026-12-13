@@ -7,6 +7,7 @@
 namespace StreameryForms\Tests\Integration;
 
 use StreameryForms\Core\FormRegistry;
+use StreameryForms\Core\Privacy;
 use StreameryForms\Core\Retention;
 use StreameryForms\Models\Deliveries;
 use StreameryForms\Models\Entries;
@@ -20,7 +21,106 @@ class RetentionTest extends \WP_UnitTestCase
 	public function tear_down()
 	{
 		delete_option(Retention::DEFAULT_OPTION);
+		update_option('timezone_string', '');
+		update_option('gmt_offset', 0);
 		parent::tear_down();
+	}
+
+	public function test_entries_of_removed_forms_use_the_global_period()
+	{
+		$orphan = $this->entry('deleted-form', 400);
+		$young  = $this->entry('deleted-form', 10);
+
+		$this->assertSame(0, (new Retention())->purge_expired_entries(), 'Nothing while the global period is "forever".');
+
+		Retention::set_default_days(365);
+		$this->form('forever-form', 0);
+		$kept = $this->entry('forever-form', 400);
+
+		$this->assertSame(1, (new Retention())->purge_expired_entries());
+		$this->assertNull(Entries::find($orphan));
+		$this->assertNotNull(Entries::find($young));
+		$this->assertNotNull(Entries::find($kept), 'A form that keeps entries forever is not an orphan.');
+	}
+
+	public function test_uploaded_files_are_deleted_with_the_entry()
+	{
+		Retention::set_default_days(30);
+		$this->form('file-form', null);
+
+		$file    = $this->upload('cv.pdf');
+		$foreign = $this->foreign_file();
+		$entry   = $this->entry('file-form', 40, array(
+			'cv'    => array(array('url' => $file['url'], 'name' => 'cv.pdf')),
+			// Must never be touched: outside uploads/streamery-forms/.
+			'other' => array(array('url' => $foreign['url'], 'name' => 'logo.png')),
+			// Path traversal out of the folder.
+			'trick' => array(array('url' => wp_upload_dir()['baseurl'] . '/streamery-forms/../2026/12/logo.png', 'name' => 'x')),
+		));
+
+		$this->assertSame(1, (new Retention())->purge_expired_entries());
+		$this->assertNull(Entries::find($entry));
+		$this->assertFileDoesNotExist($file['path']);
+		$this->assertFileExists($foreign['path']);
+	}
+
+	public function test_privacy_erasure_deletes_uploaded_files()
+	{
+		$file = $this->upload('id.png');
+		$this->entry('erase-form', 1, array(
+			'email' => 'erase-me@example.org',
+			'scan'  => array(array('url' => $file['url'], 'name' => 'id.png')),
+		));
+
+		$result = Privacy::get_instance()->erase_entries('erase-me@example.org');
+
+		$this->assertSame(1, $result['items_removed']);
+		$this->assertFileDoesNotExist($file['path']);
+	}
+
+	public function test_cutoff_uses_the_site_time_zone()
+	{
+		// UTC-5: local time is five hours behind UTC.
+		update_option('timezone_string', 'America/New_York');
+		$this->form('tz-form', 1);
+
+		$now     = time();
+		$fresh   = $this->entry_at('tz-form', wp_date('Y-m-d H:i:s', $now - 23 * HOUR_IN_SECONDS));
+		$expired = $this->entry_at('tz-form', wp_date('Y-m-d H:i:s', $now - 25 * HOUR_IN_SECONDS));
+
+		$this->assertSame(1, (new Retention())->purge_expired_entries($now));
+		$this->assertNotNull(Entries::find($fresh), 'Only 23 hours old: kept.');
+		$this->assertNull(Entries::find($expired));
+	}
+
+	public function test_old_rows_that_cannot_be_refreshed_use_the_global_period()
+	{
+		Retention::set_default_days(30);
+
+		$form                  = new Forms();
+		$form->form_identifier = 'gone-form';
+		$form->post_id         = 999999;
+		$form->config          = array('settings' => array('privacy' => array('retention_days' => 0)));
+		$form->save();
+
+		$old = $this->entry('gone-form', 40);
+
+		$this->assertSame(1, (new Retention())->purge_expired_entries());
+		$this->assertNull(Entries::find($old));
+	}
+
+	public function test_negative_period_means_global()
+	{
+		Retention::set_default_days(30);
+
+		self::factory()->post->create(array(
+			'post_content' => '<!-- wp:streamery-forms/form {"formId":"negative-form","formSettings":{"privacy":{"retentionDays":-5}}} --><form class="wp-block-streamery-forms-form"></form><!-- /wp:streamery-forms/form -->',
+		));
+		$config = FormRegistry::get_instance()->get_form_config('negative-form')['config'];
+
+		$this->assertNull($config['settings']['privacy']['retention_days']);
+		$this->assertSame(array('days' => 30, 'source' => 'global'), Retention::for_config($config));
+		$this->assertSame('global', Retention::for_config(array('settings' => array('privacy' => array('retention_days' => -5))))['source']);
 	}
 
 	public function test_default_keeps_entries_forever()
@@ -157,24 +257,77 @@ class RetentionTest extends \WP_UnitTestCase
 	}
 
 	/**
+	 * Entry created $age_days ago, in the site's time zone like real entries.
+	 *
 	 * @param string $identifier Form identifier.
 	 * @param int    $age_days   Age of the entry.
+	 * @param array  $data       Entry data.
 	 * @return int Entry ID.
 	 */
-	private function entry(string $identifier, int $age_days): int
+	private function entry(string $identifier, int $age_days, array $data = array('email' => 'visitor@example.org')): int
+	{
+		return $this->entry_at($identifier, wp_date('Y-m-d H:i:s', time() - $age_days * DAY_IN_SECONDS), $data);
+	}
+
+	/**
+	 * @param string $identifier Form identifier.
+	 * @param string $created    date_created (local time).
+	 * @param array  $data       Entry data.
+	 * @return int Entry ID.
+	 */
+	private function entry_at(string $identifier, string $created, array $data = array('email' => 'visitor@example.org')): int
 	{
 		global $wpdb;
 
-		$created = gmdate('Y-m-d H:i:s', time() - $age_days * DAY_IN_SECONDS);
-		$entry   = Entries::create(array(
+		$entry = Entries::create(array(
 			'mailbox_id'      => 1,
 			'form_identifier' => $identifier,
-			'data'            => array('email' => 'visitor@example.org'),
+			'data'            => $data,
 			'date_created'    => $created,
 		));
 		$wpdb->update($wpdb->prefix . 'streamery_forms_entries', array('date_created' => $created), array('id' => $entry->id));
 
 		return (int) $entry->id;
+	}
+
+	/**
+	 * A file in uploads/streamery-forms/ as the upload route writes it.
+	 *
+	 * @param string $name File name.
+	 * @return array{path: string, url: string, base: string}
+	 */
+	private function upload(string $name): array
+	{
+		$uploads = wp_upload_dir();
+		$dir     = $uploads['basedir'] . '/streamery-forms/2026/12';
+		wp_mkdir_p($dir);
+		$path = $dir . '/' . wp_unique_filename($dir, $name);
+		file_put_contents($path, 'test'); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+
+		return array(
+			'path' => $path,
+			'url'  => $uploads['baseurl'] . '/streamery-forms/2026/12/' . basename($path),
+			'base' => $uploads['baseurl'] . '/streamery-forms/2026/12/',
+		);
+	}
+
+	/**
+	 * A file outside the plugin's folder.
+	 *
+	 * @return array{path: string, url: string}
+	 */
+	private function foreign_file(): array
+	{
+		$uploads = wp_upload_dir();
+		$dir     = $uploads['basedir'] . '/2026/12';
+		wp_mkdir_p($dir);
+		$path = $dir . '/logo.png';
+		file_put_contents($path, 'logo'); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+
+		return array(
+			'path' => $path,
+			'url'  => $uploads['baseurl'] . '/2026/12/logo.png',
+		);
 	}
 
 	/**

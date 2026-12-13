@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { apiGet } from '../lib/api';
 
-export type RecipientChoice = { ref: string; label: string; email: string };
+/** email is only sent to users who may manage the settings. */
+export type RecipientChoice = { ref: string; label: string; email?: string };
 
 /**
  * Recipients a form may pick (settings list plus entries added by themes via

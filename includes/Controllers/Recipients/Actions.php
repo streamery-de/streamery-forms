@@ -12,6 +12,7 @@
 
 namespace StreameryForms\Controllers\Recipients;
 
+use StreameryForms\Core\Capabilities;
 use StreameryForms\Core\Recipients;
 use StreameryForms\Core\Retention;
 
@@ -78,13 +79,19 @@ class Actions {
 	public function get_choices( \WP_REST_Request $request ) {
 		$form_identifier = sanitize_text_field( (string) ( $request->get_param( 'form_identifier' ) ?? '' ) );
 
+		// Authors may pick a recipient, but only admins see the addresses.
+		$show_email = Capabilities::can_manage_settings();
+
 		$choices = array();
 		foreach ( Recipients::choices( $form_identifier ) as $choice ) {
-			$choices[] = array(
+			$item = array(
 				'ref'   => $choice['ref'],
 				'label' => $choice['label'],
-				'email' => $choice['email'],
 			);
+			if ( $show_email ) {
+				$item['email'] = $choice['email'];
+			}
+			$choices[] = $item;
 		}
 
 		return array(

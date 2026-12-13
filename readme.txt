@@ -163,8 +163,10 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 
 = 1.2.0 =
 * New: Recipient list under Settings > Recipients. A form can send its notifications to an entry of the list, chosen in the form settings or per page by the theme (filter streamery-forms/form/recipient_ref), e.g. the contact person of the page. The page only carries a signed key, never an address, so the form cannot be used to send mail to addresses of the visitor's choice.
-* New: Email notifications have a Reply-To (e.g. the submitter's e-mail field) and a CC list. Both accept placeholders; every address is validated. A form can override them per notification, as well as what the notification does with the recipient of the page (ignore, send to it instead, send to it in addition).
+* New: Email notifications have a Reply-To (e.g. the submitter's e-mail field) and a CC list. Both accept placeholders; every address is validated. In the provider you also set what the notification does with the recipient of the page (ignore, send to it instead, send to it in addition). A form can only change the Reply-To, and only to one of its fields.
 * New: Global retention period for entries under Settings > General (suggested: 365 days). A form without its own period uses it; 0 keeps entries forever, which stays the default. Forms usage shows the period of each form.
+* Privacy: Files uploaded with a submission are deleted together with the entry (retention period, personal data erasure, emptying the trash). Entries of deleted forms fall under the global retention period.
+* Security: A post can no longer take over the configuration of a form on another post by reusing its form ID, unless its author may edit that post.
 * Changed: With background sending, the recipients of a notification are fixed when the form is submitted and kept for later attempts.
 * Changed: The address of an email notification may list several recipients separated by commas. A placeholder has to resolve to exactly one valid address.
 * Developers: New filters streamery-forms/email/recipients, streamery-forms/email/recipient_choices and streamery-forms/form/recipient_ref, placeholders {recipient_name} and {recipient_email}, and AbstractProvider::capture_delivery_context().

@@ -24,7 +24,7 @@ export function RecipientSection({ attributes, setAttributes }: Props) {
 
 	const options = [
 		{ value: '', label: __('recipientNone', 'None (addresses of the e-mail providers)') },
-		...choices.map((c) => ({ value: c.ref, label: `${c.label} <${c.email}>` })),
+		...choices.map((c) => ({ value: c.ref, label: c.email ? `${c.label} <${c.email}>` : c.label })),
 	];
 	if (current && !known && !loading) {
 		options.push({ value: current, label: `${current} (${__('recipientMissing', 'no longer in the list')})` });
@@ -55,7 +55,7 @@ export function RecipientSection({ attributes, setAttributes }: Props) {
 					onChange={(recipientRef) => setAttributes({ recipientRef })}
 					help={__(
 						'recipientHelp',
-						'Only used by e-mail providers whose option "Recipient chosen by the page" is not "Ignore" (Providers & Actions).'
+						'Only used by e-mail providers whose option "Recipient chosen by the page" is not "Ignore" (Settings > Providers).'
 					)}
 					__next40pxDefaultSize={true}
 					__nextHasNoMarginBottom={true}

@@ -56,7 +56,8 @@ Das Plugin schreibt dann `data-recipient="<ref>.<signatur>"` auf das `<form>`-El
 Signatur ist ein HMAC über Formular und Referenz mit dem Salt der Seite; sie ist für alle
 Besucher gleich und verträgt Full-Page-Caches. Beim Absenden prüft der Server die Signatur und
 schlägt die Referenz erneut in der Liste nach. Ein ungültiger Token wird ignoriert; die
-Benachrichtigung geht dann an die Adresse des Feeds.
+Benachrichtigung geht dann an die Adresse des Feeds, und der Posteingang zeigt bei der Zustellung
+„Empfänger der Seite abgelehnt“ (`context.recipient_rejected`).
 
 ## E-Mail-Feed
 
@@ -67,8 +68,15 @@ Benachrichtigung geht dann an die Adresse des Feeds.
 | `reply_to` | Eine Adresse, z. B. `{form_primary_mail}` oder `{email}`. Entfällt, wenn sie nicht aufgelöst werden kann. |
 | `cc` | Bis zu 10 Adressen, Platzhalter erlaubt. Ungültige und bereits in To enthaltene entfallen. |
 
-`recipient_mode`, `reply_to` und `cc` können je Formular überschrieben werden (Formulareinstellungen
-→ Anbieter & Aktionen). Bestätigungen an den Absender bleiben auf `ignore`.
+Je Formular (Formulareinstellungen → Anbieter & Aktionen) lässt sich nur `reply_to` überschreiben,
+und nur mit dem Platzhalter eines Felds (z. B. `{email}`) oder leer. `recipient_mode`, `cc` und
+`to_email` bleiben beim Feed: Block-Attribute schreiben Autoren, nicht Admins, und ein Autor soll
+Benachrichtigungen weder umleiten noch sich in Kopie setzen können. Bestätigungen an den Absender
+bleiben auf `ignore`.
+
+Ein Beitrag übernimmt die `formId` eines anderen Beitrags nur, wenn der ursprüngliche Beitrag das
+Formular nicht mehr enthält, gelöscht ist oder der speichernde Benutzer ihn bearbeiten darf
+(`FormRegistry::may_take_over()`).
 
 Neue Platzhalter: `{recipient_name}`, `{recipient_email}`.
 
@@ -98,7 +106,13 @@ Andere Provider können dasselbe mit `AbstractProvider::capture_delivery_context
 - **Je Formular:** Formulareinstellungen → Datenschutz. Leer = globale Einstellung, 0 = unbegrenzt.
 
 Der tägliche Cron-Job `streamery_forms_purge_expired_entries` löscht abgelaufene Einträge samt
-Zustellungen, Versuchen und verknüpften E-Mail-Logs. „Formular-Verwendung“ zeigt die wirksame
+hochgeladener Dateien (`uploads/streamery-forms/`), Zustellungen, Versuchen und verknüpften
+E-Mail-Logs. Einträge von Formularen, die nicht mehr im Index stehen (Seite oder Formular gelöscht),
+fallen unter die globale Frist. Gerechnet wird in der Zeitzone der Website, wie `date_created`
+gespeichert ist. Ein negativer Wert gilt als „global“.
+
+Hochgeladene Dateien werden auch bei der Datenschutz-Löschung und beim Leeren des Papierkorbs
+entfernt (`Core\EntryFiles`). „Formular-Verwendung“ zeigt die wirksame
 Frist und ob sie vom Formular oder global kommt. Formular-Indexzeilen älterer Versionen werden vor
 dem Löschen neu indiziert (`FormRegistry::INDEX_VERSION`), damit ein leeres Feld als „global“ und
 nicht als „unbegrenzt“ gilt.
@@ -109,7 +123,7 @@ nicht als „unbegrenzt“ gilt.
 |---|---|
 | `GET/POST settings/recipients` | Einstellungen verwalten |
 | `GET/POST settings/entry-retention` | Einstellungen verwalten |
-| `GET recipients/choices` | `edit_posts` (Block-Editor) |
+| `GET recipients/choices` | `edit_posts` (Block-Editor); Adressen nur mit dem Recht „Einstellungen verwalten“ |
 | `POST submit` | öffentlich; neuer optionaler Parameter `recipient` (Token) |
 
 ## Wichtige Dateien

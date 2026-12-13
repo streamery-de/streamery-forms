@@ -7,6 +7,7 @@
 namespace StreameryForms\Tests\Integration;
 
 use StreameryForms\Controllers\Submissions\Handler;
+use StreameryForms\Core\FormRegistry;
 use StreameryForms\Core\Recipients;
 use StreameryForms\Delivery\Dispatcher;
 use StreameryForms\Delivery\Worker;
@@ -248,22 +249,103 @@ class RecipientsTest extends \WP_UnitTestCase
 		}
 	}
 
-	public function test_form_may_override_reply_to_cc_and_mode()
+	public function test_form_may_only_set_reply_to_to_a_field()
 	{
 		$email   = Registry::get_instance()->get_provider('email');
 		$allowed = $email->filter_form_settings_overrides(array(
 			'reply_to'       => '{email}',
-			'cc'             => 'boss@example.com',
+			'cc'             => 'author@example.com',
 			'recipient_mode' => 'replace',
 			'to_email'       => 'attacker@example.com',
 		));
 
-		$this->assertSame(
-			array('recipient_mode' => 'replace', 'reply_to' => '{email}', 'cc' => 'boss@example.com'),
-			$allowed,
-			'A form can never rewrite the feed address.'
+		$this->assertSame(array('reply_to' => '{email}'), $allowed, 'CC, mode and address stay with the feed.');
+		$this->assertSame(array(), $email->filter_form_settings_overrides(array('reply_to' => 'author@example.com')), 'No fixed address.');
+		$this->assertSame(array(), $email->filter_form_settings_overrides(array('reply_to' => '{email}, author@example.com')));
+		$this->assertSame(array('reply_to' => ''), $email->filter_form_settings_overrides(array('reply_to' => '')));
+	}
+
+	public function test_cc_in_block_attributes_is_ignored_when_sending()
+	{
+		$this->email_feed(array('cc' => ''));
+
+		$form_config = array(
+			'config'  => array(
+				'provider_ids'       => array($this->email_feed_id),
+				'form_title'         => 'Contact',
+				'settings'           => array(),
+				'provider_overrides' => array(
+					$this->email_feed_id => array('settings' => array('cc' => 'author@example.com', 'recipient_mode' => 'replace')),
+				),
+			),
+			'post_id' => 0,
+			'recipient' => Recipients::resolve('sales', self::FORM),
 		);
-		$this->assertSame(array(), $email->filter_form_settings_overrides(array('recipient_mode' => 'everyone')));
+		(new Handler())->process(array('name' => 'Ada', 'email' => 'ada@example.com'), self::FORM, $form_config);
+		Worker::get_instance()->process((int) $this->only_delivery()->id, 'queue');
+
+		$this->assertSame('ops@example.com', $this->mails[0]['to']);
+		$this->assertStringNotContainsString('author@example.com', wp_json_encode($this->mails[0]));
+	}
+
+	public function test_author_cannot_take_over_the_form_id_of_another_post()
+	{
+		$admin = self::factory()->user->create(array('role' => 'administrator'));
+		$author = self::factory()->user->create(array('role' => 'author'));
+
+		wp_set_current_user($admin);
+		$original = self::factory()->post->create(array('post_author' => $admin, 'post_content' => $this->form_markup('taken-form', 1)));
+		$this->assertSame($original, FormRegistry::get_instance()->get_form_config('taken-form')['post_id']);
+
+		wp_set_current_user($author);
+		self::factory()->post->create(array('post_author' => $author, 'post_content' => $this->form_markup('taken-form', 999)));
+
+		$config = FormRegistry::get_instance()->get_form_config('taken-form');
+		$this->assertSame($original, $config['post_id'], 'The original post keeps the form.');
+		$this->assertSame(array(1), $config['config']['provider_ids']);
+
+		// Once the original no longer has the form, another post may index it.
+		wp_set_current_user($admin);
+		wp_update_post(array('ID' => $original, 'post_content' => 'No form any more.'));
+		wp_set_current_user($author);
+		$copy = self::factory()->post->create(array('post_author' => $author, 'post_content' => $this->form_markup('taken-form', 7)));
+		$this->assertSame($copy, FormRegistry::get_instance()->get_form_config('taken-form')['post_id']);
+	}
+
+	public function test_admin_may_move_a_form_to_another_post()
+	{
+		wp_set_current_user(self::factory()->user->create(array('role' => 'administrator')));
+		self::factory()->post->create(array('post_content' => $this->form_markup('moved-form', 1)));
+		$copy = self::factory()->post->create(array('post_content' => $this->form_markup('moved-form', 2)));
+
+		$this->assertSame($copy, FormRegistry::get_instance()->get_form_config('moved-form')['post_id']);
+	}
+
+	public function test_rejected_token_is_recorded_and_shown()
+	{
+		$this->email_feed(array('recipient_mode' => 'replace'));
+		$post_id = self::factory()->post->create(array('post_content' => $this->form_markup(self::FORM, $this->email_feed_id)));
+		$this->assertGreaterThan(0, $post_id);
+
+		$request = new \WP_REST_Request('POST', '/' . STREAMERY_FORMS_ROUTE_PREFIX . '/submit');
+		$request->set_header('Content-Type', 'application/json');
+		$request->set_body(wp_json_encode(array(
+			'form_identifier' => self::FORM,
+			'submission_data' => array('email' => 'ada@example.com'),
+			'rendered_at'     => time() - 60,
+			'recipient'       => Recipients::sign('sales', 'other-form'),
+		)));
+		$response = rest_do_request($request);
+		$this->assertSame(200, $response->get_status(), wp_json_encode($response->get_data()));
+
+		$delivery = $this->only_delivery();
+		$this->assertTrue($delivery->context['recipient_rejected']);
+		$this->assertArrayNotHasKey('recipient', $delivery->context);
+		$this->assertSame(array('ops@example.com'), $delivery->context['email_recipients']);
+
+		wp_set_current_user(self::factory()->user->create(array('role' => 'administrator')));
+		$list = rest_do_request(new \WP_REST_Request('GET', '/' . STREAMERY_FORMS_ROUTE_PREFIX . '/entries/' . (int) $delivery->entry_id . '/deliveries'));
+		$this->assertStringContainsString('"recipient_rejected":true', wp_json_encode($list->get_data()));
 	}
 
 	public function test_sync_mode_uses_the_recipient_of_the_request()
@@ -313,9 +395,26 @@ class RecipientsTest extends \WP_UnitTestCase
 		$this->assertSame(200, $choices->get_status());
 		$this->assertSame('team@example.com', $choices->get_data()['choices'][0]['email']);
 
+		wp_set_current_user(self::factory()->user->create(array('role' => 'author')));
+		$for_author = rest_do_request(new \WP_REST_Request('GET', '/' . STREAMERY_FORMS_ROUTE_PREFIX . '/recipients/choices'));
+		$this->assertSame(200, $for_author->get_status());
+		$this->assertSame(array('ref' => 'team', 'label' => 'Team'), $for_author->get_data()['choices'][0], 'Authors do not see addresses.');
+
 		wp_set_current_user(self::factory()->user->create(array('role' => 'subscriber')));
 		$denied = rest_do_request(new \WP_REST_Request('GET', '/' . STREAMERY_FORMS_ROUTE_PREFIX . '/recipients/choices'));
 		$this->assertSame(403, $denied->get_status());
+	}
+
+	/**
+	 * Post content with one form block.
+	 *
+	 * @param string $form_id Form ID.
+	 * @param int    $feed_id Provider feed of the form.
+	 * @return string
+	 */
+	private function form_markup(string $form_id, int $feed_id): string
+	{
+		return '<!-- wp:streamery-forms/form {"formId":"' . $form_id . '","providerIds":[' . $feed_id . ']} --><form class="wp-block-streamery-forms-form"></form><!-- /wp:streamery-forms/form -->';
 	}
 
 	/**

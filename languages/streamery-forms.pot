@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T01:24:25+00:00\n"
+"POT-Creation-Date: 2026-12-13T01:49:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: streamery-forms\n"
@@ -51,7 +51,7 @@ msgstr ""
 #: includes/Import/GravityForms/Converter.php:866
 #: includes/Providers/Database.php:105
 #: includes/Providers/Database.php:205
-#: includes/Providers/Email.php:668
+#: includes/Providers/Email.php:702
 msgid "New Form Submission: {form_title}"
 msgstr ""
 
@@ -673,12 +673,12 @@ msgstr ""
 #. translators: placeholders are filled in by the admin app.
 #. translators: %s: number of days (filled in by the admin app).
 #: includes/Assets/Strings.php:180
-#: includes/Assets/Strings.php:1034
+#: includes/Assets/Strings.php:1033
 msgid "%s days"
 msgstr ""
 
 #: includes/Assets/Strings.php:181
-#: includes/Controllers/Recipients/Actions.php:139
+#: includes/Controllers/Recipients/Actions.php:146
 #: includes/Controllers/Settings/Actions.php:721
 msgid "Retention period saved."
 msgstr ""
@@ -1071,7 +1071,7 @@ msgid "No labels found. Create your first label to get started."
 msgstr ""
 
 #: includes/Assets/Strings.php:289
-#: includes/Assets/Strings.php:1015
+#: includes/Assets/Strings.php:1013
 msgid "Name"
 msgstr ""
 
@@ -1867,7 +1867,7 @@ msgstr ""
 
 #: includes/Assets/Strings.php:500
 #: includes/Assets/Strings.php:508
-#: includes/Providers/Email.php:673
+#: includes/Providers/Email.php:707
 msgid "Message"
 msgstr ""
 
@@ -1893,7 +1893,7 @@ msgstr ""
 
 #: includes/Assets/Strings.php:507
 #: includes/Providers/Database.php:202
-#: includes/Providers/Email.php:665
+#: includes/Providers/Email.php:699
 msgid "Subject"
 msgstr ""
 
@@ -2908,7 +2908,7 @@ msgstr ""
 
 #: includes/Assets/Strings.php:796
 #: includes/Providers/Database.php:211
-#: includes/Providers/Email.php:682
+#: includes/Providers/Email.php:716
 msgid "From Email"
 msgstr ""
 
@@ -2917,7 +2917,7 @@ msgid "The email address that will appear as the sender."
 msgstr ""
 
 #: includes/Assets/Strings.php:798
-#: includes/Providers/Email.php:690
+#: includes/Providers/Email.php:724
 msgid "From Name"
 msgstr ""
 
@@ -3261,7 +3261,7 @@ msgid "System"
 msgstr ""
 
 #: includes/Assets/Strings.php:902
-#: includes/Providers/Email.php:699
+#: includes/Providers/Email.php:733
 msgid "Template"
 msgstr ""
 
@@ -3569,7 +3569,7 @@ msgid "no longer in the list"
 msgstr ""
 
 #: includes/Assets/Strings.php:998
-msgid "Only used by e-mail providers whose option \"Recipient chosen by the page\" is not \"Ignore\" (Providers & Actions)."
+msgid "Only used by e-mail providers whose option \"Recipient chosen by the page\" is not \"Ignore\" (Settings > Providers)."
 msgstr ""
 
 #: includes/Assets/Strings.php:999
@@ -3581,125 +3581,116 @@ msgid "Themes can pick the recipient per page with the filter streamery-forms/fo
 msgstr ""
 
 #: includes/Assets/Strings.php:1001
-#: includes/Providers/Email.php:632
-msgid "Recipient chosen by the page"
-msgstr ""
-
-#: includes/Assets/Strings.php:1002
-msgid "What this notification does with the recipient picked under \"Recipient\". Keep \"Ignore\" for confirmations to the submitter."
-msgstr ""
-
-#: includes/Assets/Strings.php:1003
-#: includes/Providers/Email.php:638
+#: includes/Providers/Email.php:668
 msgid "Ignore"
 msgstr ""
 
-#: includes/Assets/Strings.php:1004
+#: includes/Assets/Strings.php:1002
 msgid "Send to it instead of the address of the provider"
 msgstr ""
 
-#: includes/Assets/Strings.php:1005
-#: includes/Providers/Email.php:640
+#: includes/Assets/Strings.php:1003
+#: includes/Providers/Email.php:670
 msgid "Send to it in addition"
 msgstr ""
 
-#: includes/Assets/Strings.php:1006
+#: includes/Assets/Strings.php:1004
 msgid "As in the provider"
 msgstr ""
 
-#: includes/Assets/Strings.php:1007
-#: includes/Providers/Email.php:646
+#: includes/Assets/Strings.php:1005
+#: includes/Providers/Email.php:678
 msgid "Reply-To"
 msgstr ""
 
-#: includes/Assets/Strings.php:1008
+#: includes/Assets/Strings.php:1006
 msgid "Replies to the notification go to this address. Left out if the field is empty or not a valid address."
 msgstr ""
 
-#: includes/Assets/Strings.php:1009
+#: includes/Assets/Strings.php:1007
 msgid "No Reply-To"
 msgstr ""
 
-#: includes/Assets/Strings.php:1010
+#: includes/Assets/Strings.php:1008
 msgid "Primary e-mail field"
 msgstr ""
 
+#. translators: 1: recipient mode, 2: CC addresses (filled in by the editor).
+#: includes/Assets/Strings.php:1010
+msgid "Recipient chosen by the page: %1$s. CC: %2$s. Set in the provider (Settings > Providers)."
+msgstr ""
+
 #: includes/Assets/Strings.php:1011
-#: includes/Providers/Email.php:656
-msgid "CC"
-msgstr ""
-
-#: includes/Assets/Strings.php:1012
-msgid "Copies, separated by commas (up to 10). Placeholders such as {field} are allowed. Leave empty to use the provider setting."
-msgstr ""
-
-#: includes/Assets/Strings.php:1013
 msgid "Recipients"
 msgstr ""
 
-#: includes/Assets/Strings.php:1014
+#: includes/Assets/Strings.php:1012
 msgid "Addresses a form can send its notifications to, e.g. the contact person of a page. Pick one per form under Form settings > Recipient. Visitors cannot enter an address of their own: forms only carry the key, signed for the form."
 msgstr ""
 
-#: includes/Assets/Strings.php:1016
+#: includes/Assets/Strings.php:1014
 msgid "E-mail address"
 msgstr ""
 
-#: includes/Assets/Strings.php:1017
+#: includes/Assets/Strings.php:1015
 msgid "Key"
 msgstr ""
 
-#: includes/Assets/Strings.php:1018
+#: includes/Assets/Strings.php:1016
 msgid "Sales Munich"
 msgstr ""
 
-#: includes/Assets/Strings.php:1019
+#: includes/Assets/Strings.php:1017
 msgid "generated from the name"
 msgstr ""
 
-#: includes/Assets/Strings.php:1020
+#: includes/Assets/Strings.php:1018
 msgid "Changing a key disconnects the forms that use it. Letters, digits and _ . : - only."
 msgstr ""
 
-#: includes/Assets/Strings.php:1021
+#: includes/Assets/Strings.php:1019
 msgid "No recipients yet."
 msgstr ""
 
-#: includes/Assets/Strings.php:1022
+#: includes/Assets/Strings.php:1020
 msgid "Add recipient"
 msgstr ""
 
-#: includes/Assets/Strings.php:1023
+#: includes/Assets/Strings.php:1021
+msgid "Recipient of the page rejected (invalid key)"
+msgstr ""
+
+#: includes/Assets/Strings.php:1022
 msgid "Added by the theme or a plugin"
 msgstr ""
 
-#: includes/Assets/Strings.php:1026
+#: includes/Assets/Strings.php:1025
 msgid "Delete entries after"
 msgstr ""
 
 #. translators: %d: suggested number of days (filled in by the admin app).
-#: includes/Assets/Strings.php:1028
+#: includes/Assets/Strings.php:1027
 msgid "Days after which a daily job permanently deletes entries, with their deliveries and mail logs, for all forms without a period of their own (Form settings > Privacy). 0 keeps entries forever. Suggested: %d days."
 msgstr ""
 
 #. translators: 1: current global setting, 2: suggested number of days (filled in by the editor).
-#: includes/Assets/Strings.php:1030
+#: includes/Assets/Strings.php:1029
 msgid "Empty uses the global setting (currently: %1$s). 0 keeps entries forever. Otherwise a daily job permanently deletes entries of this form, with their deliveries, once they are older than this. Suggested: %2$d days."
 msgstr ""
 
-#: includes/Assets/Strings.php:1031
+#: includes/Assets/Strings.php:1030
 msgid "the global setting"
 msgstr ""
 
-#: includes/Assets/Strings.php:1032
+#: includes/Assets/Strings.php:1031
 msgid "keep forever"
 msgstr ""
 
-#: includes/Assets/Strings.php:1035
+#: includes/Assets/Strings.php:1034
 msgid "Deleted after"
 msgstr ""
 
-#: includes/Assets/Strings.php:1036
+#: includes/Assets/Strings.php:1035
 msgid "global setting"
 msgstr ""
 
@@ -3745,10 +3736,10 @@ msgstr ""
 msgid "This delivery cannot be sent again right now."
 msgstr ""
 
-#: includes/Controllers/Deliveries/Actions.php:226
+#: includes/Controllers/Deliveries/Actions.php:229
 #: includes/Controllers/EmailTemplates/Actions.php:121
 #: includes/Controllers/Entries/Actions.php:519
-#: includes/Controllers/Recipients/Actions.php:155
+#: includes/Controllers/Recipients/Actions.php:162
 #: includes/Controllers/Settings/Actions.php:78
 #: includes/Controllers/Settings/Actions.php:183
 #: includes/Controllers/Settings/Actions.php:466
@@ -3863,13 +3854,13 @@ msgid "You do not have permission to empty trash."
 msgstr ""
 
 #. translators: %d: number of permanently deleted entries.
-#: includes/Controllers/Entries/Actions.php:547
+#: includes/Controllers/Entries/Actions.php:549
 msgid "%d entry permanently deleted."
 msgid_plural "%d entries permanently deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Controllers/Entries/Actions.php:560
+#: includes/Controllers/Entries/Actions.php:562
 msgid "Failed to empty trash: "
 msgstr ""
 
@@ -4127,12 +4118,12 @@ msgstr ""
 msgid "Failed to retrieve provider types: "
 msgstr ""
 
-#: includes/Controllers/Recipients/Actions.php:67
+#: includes/Controllers/Recipients/Actions.php:68
 msgid "Recipient list saved."
 msgstr ""
 
 #. translators: %d: largest number of days.
-#: includes/Controllers/Recipients/Actions.php:130
+#: includes/Controllers/Recipients/Actions.php:137
 msgid "Enter a number of days between 0 and %d."
 msgstr ""
 
@@ -4338,11 +4329,11 @@ msgstr ""
 msgid "Please check the highlighted fields."
 msgstr ""
 
-#: includes/Controllers/Submissions/Actions.php:154
+#: includes/Controllers/Submissions/Actions.php:158
 msgid "Form submitted successfully."
 msgstr ""
 
-#: includes/Controllers/Submissions/Actions.php:160
+#: includes/Controllers/Submissions/Actions.php:164
 msgid "Form submission failed."
 msgstr ""
 
@@ -4392,12 +4383,12 @@ msgid "Provider \"%s\" not found."
 msgstr ""
 
 #. translators: 1: provider title, 2: error message.
-#: includes/Controllers/Submissions/Handler.php:305
+#: includes/Controllers/Submissions/Handler.php:308
 msgid "Error in Provider \"%1$s\": %2$s"
 msgstr ""
 
 #. translators: %s: provider title.
-#: includes/Controllers/Submissions/Handler.php:323
+#: includes/Controllers/Submissions/Handler.php:326
 #: includes/Providers/AbstractProvider.php:125
 msgid "Provider \"%s\" could not process the submission."
 msgstr ""
@@ -4521,7 +4512,7 @@ msgid "Form submission deliveries"
 msgstr ""
 
 #. translators: %d: submission ID that could not be deleted.
-#: includes/Core/Privacy.php:221
+#: includes/Core/Privacy.php:223
 msgid "Could not delete form submission %d."
 msgstr ""
 
@@ -4887,55 +4878,63 @@ msgstr ""
 msgid "wp_mail() returned false. Check the mail configuration of the site."
 msgstr ""
 
-#: includes/Providers/Email.php:558
+#: includes/Providers/Email.php:588
 msgid "The recipient address is missing or invalid."
 msgstr ""
 
-#: includes/Providers/Email.php:568
+#: includes/Providers/Email.php:598
 msgid "The sender address is missing or invalid."
 msgstr ""
 
-#: includes/Providers/Email.php:623
+#: includes/Providers/Email.php:653
 msgid "Email Address"
 msgstr ""
 
-#: includes/Providers/Email.php:627
+#: includes/Providers/Email.php:657
 msgid "Email address to which the notification will be sent. Separate several addresses with commas."
 msgstr ""
 
-#: includes/Providers/Email.php:636
+#: includes/Providers/Email.php:662
+msgid "Recipient chosen by the page"
+msgstr ""
+
+#: includes/Providers/Email.php:666
 msgid "A form can pick a recipient from the recipient list (Settings > Recipients), e.g. the contact person of the page. Choose what this notification does with it. Leave it on \"Ignore\" for confirmations to the submitter."
 msgstr ""
 
-#: includes/Providers/Email.php:639
+#: includes/Providers/Email.php:669
 msgid "Send to it instead of the address above"
 msgstr ""
 
-#: includes/Providers/Email.php:650
+#: includes/Providers/Email.php:682
 msgid "Address replies go to, e.g. {form_primary_mail} or the placeholder of an e-mail field. Left out if it does not resolve to a valid address."
 msgstr ""
 
-#: includes/Providers/Email.php:660
+#: includes/Providers/Email.php:689
+msgid "CC"
+msgstr ""
+
+#: includes/Providers/Email.php:693
 msgid "Copies, separated by commas (up to 10). Placeholders are allowed; each must resolve to one valid address, others are left out."
 msgstr ""
 
-#: includes/Providers/Email.php:669
+#: includes/Providers/Email.php:703
 msgid "Email subject. Placeholders like {form_title} will be replaced."
 msgstr ""
 
-#: includes/Providers/Email.php:677
+#: includes/Providers/Email.php:711
 msgid "Email message. HTML allowed. Placeholders like {field_name} will be replaced. Use {content} to inject form-specific content when the form has \"Use provider layout\" enabled."
 msgstr ""
 
-#: includes/Providers/Email.php:686
+#: includes/Providers/Email.php:720
 msgid "Email address of the sender. Placeholders like {field_email} can be used."
 msgstr ""
 
-#: includes/Providers/Email.php:694
+#: includes/Providers/Email.php:728
 msgid "Name of the sender."
 msgstr ""
 
-#: includes/Providers/Email.php:703
+#: includes/Providers/Email.php:737
 msgid "Template name (internal use)."
 msgstr ""
 

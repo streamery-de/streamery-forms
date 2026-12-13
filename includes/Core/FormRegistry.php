@@ -170,6 +170,14 @@ class FormRegistry
 			if (! $row) {
 				$row = new Forms();
 				$row->form_identifier = $form_identifier;
+			} elseif (! $this->may_take_over($row, $form_identifier, $post_id)) {
+				$this->log(sprintf(
+					'Kept the index of form "%s" from post %d: post %d uses the same form ID, and the current user may not edit the original.',
+					$form_identifier,
+					(int) $row->post_id,
+					$post_id
+				));
+				return;
 			}
 
 			$row->post_id    = $post_id;
@@ -180,6 +188,41 @@ class FormRegistry
 		} catch (\Exception $e) {
 			$this->log('Failed to index form "' . $form_identifier . '": ' . $e->getMessage());
 		}
+	}
+
+	/**
+	 * Whether a post may replace the index row of a form that another post
+	 * owns. The row decides which feeds run and with which overrides, so an
+	 * author who copies the form ID of an existing form must not take it
+	 * over. Allowed when the original post is gone, no longer contains the
+	 * form, or the current user may edit it.
+	 *
+	 * @param Forms  $row             Existing row.
+	 * @param string $form_identifier Form identifier.
+	 * @param int    $post_id         Post being indexed.
+	 * @return bool
+	 */
+	private function may_take_over($row, string $form_identifier, int $post_id): bool
+	{
+		$owner_id = (int) $row->post_id;
+		if ($owner_id === $post_id || $owner_id <= 0) {
+			return true;
+		}
+
+		$owner = get_post($owner_id);
+		if (! $owner instanceof \WP_Post || in_array($owner->post_status, array('trash', 'auto-draft'), true)) {
+			return true;
+		}
+
+		$still_there = false;
+		foreach (BlockScanner::find_form_blocks(parse_blocks((string) $owner->post_content)) as $form) {
+			if (isset($form['attrs']['formId']) && (string) $form['attrs']['formId'] === $form_identifier) {
+				$still_there = true;
+				break;
+			}
+		}
+
+		return ! $still_there || current_user_can('edit_post', $owner_id);
 	}
 
 	/**
@@ -374,8 +417,9 @@ class FormRegistry
 
 		// Empty means "use the global setting" (null); 0 keeps entries forever.
 		$retention_days = null;
-		if (isset($privacy['retentionDays']) && '' !== $privacy['retentionDays'] && is_numeric($privacy['retentionDays'])) {
-			$retention_days = min(absint($privacy['retentionDays']), Retention::MAX_DAYS);
+		// A negative or non-numeric value is invalid and also means "global".
+		if (isset($privacy['retentionDays']) && is_numeric($privacy['retentionDays']) && (int) $privacy['retentionDays'] >= 0) {
+			$retention_days = min((int) $privacy['retentionDays'], Retention::MAX_DAYS);
 		}
 
 		return array(

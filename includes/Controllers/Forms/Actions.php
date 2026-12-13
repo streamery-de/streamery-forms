@@ -154,7 +154,7 @@ class Actions
 				$retention = \StreameryForms\Core\Retention::for_config(array(
 					'settings' => array(
 						'privacy' => array(
-							'retention_days' => (is_array($privacy) && isset($privacy['retentionDays']) && is_numeric($privacy['retentionDays']))
+							'retention_days' => (is_array($privacy) && isset($privacy['retentionDays']) && is_numeric($privacy['retentionDays']) && (int) $privacy['retentionDays'] >= 0)
 								? (int) $privacy['retentionDays']
 								: null,
 						),

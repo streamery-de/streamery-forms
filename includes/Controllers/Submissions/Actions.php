@@ -141,6 +141,10 @@ class Actions {
 		$recipient       = Recipients::from_request( is_string( $recipient_token ) ? substr( $recipient_token, 0, 200 ) : '', $form_identifier );
 		if ( null !== $recipient ) {
 			$form_config['recipient'] = $recipient;
+		} elseif ( is_string( $recipient_token ) && '' !== $recipient_token ) {
+			// Recorded with the deliveries, so the inbox can show why the
+			// notification went to the feed's own address.
+			$form_config['recipient_rejected'] = true;
 		}
 
 		// 7. Call Submission Handler with the server-resolved configuration.
