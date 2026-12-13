@@ -15,18 +15,20 @@ msgstr ""
 "X-Generator: WP-CLI 2.11.0\n"
 
 #. Plugin Name of the plugin
-#: streamery-forms.php
-#: includes/Admin/AdminBar.php:79
-#: includes/Admin/Menu.php:49
-#: includes/Admin/Menu.php:50
+#: streamery-forms.php includes/Admin/AdminBar.php:79
+#: includes/Admin/Menu.php:49 includes/Admin/Menu.php:50
 #: includes/Assets/Strings.php:648
 msgid "Streamery Forms"
 msgstr "Streamery Forms"
 
 #. Description of the plugin
 #: streamery-forms.php
-msgid "Build forms in the block editor, collect submissions in a built-in inbox, and forward them by email or webhook."
-msgstr "Erstellen Sie Formulare im Block-Editor, sammeln Sie Übermittlungen in einem integrierten Posteingang und leiten Sie sie per E-Mail oder Webhook weiter."
+msgid ""
+"Build forms in the block editor, collect submissions in a built-in inbox, "
+"and forward them by email or webhook."
+msgstr ""
+"Erstellen Sie Formulare im Block-Editor, sammeln Sie Übermittlungen in einem "
+"integrierten Posteingang und leiten Sie sie per E-Mail oder Webhook weiter."
 
 #. Author of the plugin
 #: streamery-forms.php
@@ -43,14 +45,12 @@ msgid "Database Provider (Default)"
 msgstr "Datenbank-Anbieter (Standard)"
 
 #: database/Seeders/DatabaseProviderSeeder.php:54
-#: includes/Providers/Database.php:106
-#: includes/Providers/Database.php:206
+#: includes/Providers/Database.php:106 includes/Providers/Database.php:206
 #: includes/Providers/Email.php:378
 msgid "New Form Submission: {form_title}"
 msgstr "Neue Formular-Übermittlung: {form_title}"
 
-#: database/Seeders/EntryLabelsSeeder.php:46
-#: includes/Assets/Strings.php:86
+#: database/Seeders/EntryLabelsSeeder.php:46 includes/Assets/Strings.php:86
 msgid "Follow Up"
 msgstr "Nachfassung"
 
@@ -58,29 +58,23 @@ msgstr "Nachfassung"
 msgid "Entries that need follow-up"
 msgstr "Einträge, die nachverfolgt werden müssen"
 
-#: database/Seeders/MailboxesSeeder.php:44
-#: includes/Assets/Strings.php:227
+#: database/Seeders/MailboxesSeeder.php:44 includes/Assets/Strings.php:227
 #: includes/Providers/Database.php:185
 msgid "Default Mailbox"
 msgstr "Standard-Postfach"
 
-#: includes/Admin/AdminBar.php:129
-#: includes/Admin/Menu.php:79
-#: includes/Admin/Menu.php:80
-#: includes/Assets/Strings.php:652
+#: includes/Admin/AdminBar.php:129 includes/Admin/Menu.php:79
+#: includes/Admin/Menu.php:80 includes/Assets/Strings.php:652
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: includes/Admin/Menu.php:63
-#: includes/Admin/Menu.php:64
+#: includes/Admin/Menu.php:63 includes/Admin/Menu.php:64
 #: includes/Assets/Strings.php:76
 msgid "Inbox"
 msgstr "Posteingang"
 
-#: includes/Admin/Menu.php:71
-#: includes/Admin/Menu.php:72
-#: includes/Assets/Strings.php:89
-#: includes/Assets/Strings.php:90
+#: includes/Admin/Menu.php:71 includes/Admin/Menu.php:72
+#: includes/Assets/Strings.php:89 includes/Assets/Strings.php:90
 msgid "Forms"
 msgstr "Formulare"
 
@@ -96,13 +90,11 @@ msgstr "Streamery Forms bewerten"
 msgid "Cancel upload"
 msgstr "Upload abbrechen"
 
-#: includes/Assets/Frontend.php:141
-#: includes/Assets/Strings.php:700
+#: includes/Assets/Frontend.php:141 includes/Assets/Strings.php:700
 msgid "Remove file"
 msgstr "Datei entfernen"
 
-#: includes/Assets/Frontend.php:142
-#: includes/Assets/Strings.php:696
+#: includes/Assets/Frontend.php:142 includes/Assets/Strings.php:696
 msgid "Upload failed"
 msgstr "Upload fehlgeschlagen"
 
@@ -114,10 +106,10 @@ msgstr "Netzwerkfehler"
 msgid "Thank you! Your submission has been received."
 msgstr "Vielen Dank! Ihre Nachricht ist bei uns eingegangen."
 
-#: includes/Assets/Frontend.php:145
-#: includes/Assets/Strings.php:338
+#: includes/Assets/Frontend.php:145 includes/Assets/Strings.php:338
 msgid "Your submission could not be sent. Please try again."
-msgstr "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
+msgstr ""
+"Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
 
 #: includes/Assets/Strings.php:28
 msgid "Loading..."
@@ -131,13 +123,11 @@ msgstr "Fehler"
 msgid "An error occurred"
 msgstr "Ein Fehler ist aufgetreten"
 
-#: includes/Assets/Strings.php:31
-#: includes/Assets/Strings.php:854
+#: includes/Assets/Strings.php:31 includes/Assets/Strings.php:854
 msgid "Save"
 msgstr "Speichern"
 
-#: includes/Assets/Strings.php:32
-#: includes/Assets/Strings.php:701
+#: includes/Assets/Strings.php:32 includes/Assets/Strings.php:701
 #: includes/Core/Deactivate.php:80
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -146,8 +136,7 @@ msgstr "Abbrechen"
 msgid "Delete"
 msgstr "Löschen"
 
-#: includes/Assets/Strings.php:34
-#: includes/Assets/Strings.php:855
+#: includes/Assets/Strings.php:34 includes/Assets/Strings.php:855
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -163,13 +152,11 @@ msgstr "Aktualisieren"
 msgid "Close"
 msgstr "Schließen"
 
-#: includes/Assets/Strings.php:38
-#: includes/Providers/AbstractProvider.php:487
+#: includes/Assets/Strings.php:38 includes/Providers/AbstractProvider.php:487
 msgid "Yes"
 msgstr "Ja"
 
-#: includes/Assets/Strings.php:39
-#: includes/Providers/AbstractProvider.php:487
+#: includes/Assets/Strings.php:39 includes/Providers/AbstractProvider.php:487
 msgid "No"
 msgstr "Nein"
 
@@ -235,7 +222,9 @@ msgstr "Fügen Sie Ihren ersten E-Mail-Anbieter hinzu"
 
 #: includes/Assets/Strings.php:61
 msgid "Configure an email provider to receive form submissions via email."
-msgstr "Konfigurieren Sie einen E-Mail-Anbieter, um Formular-Übermittlungen per E-Mail zu erhalten."
+msgstr ""
+"Konfigurieren Sie einen E-Mail-Anbieter, um Formular-Übermittlungen per E-"
+"Mail zu erhalten."
 
 #: includes/Assets/Strings.php:62
 msgid "Create your first Mailbox"
@@ -243,7 +232,9 @@ msgstr "Erstellen Sie Ihr erstes Postfach"
 
 #: includes/Assets/Strings.php:63
 msgid "Organize form submissions into mailboxes for better management."
-msgstr "Organisieren Sie Formular-Übermittlungen in Postfächern für besseres Management."
+msgstr ""
+"Organisieren Sie Formular-Übermittlungen in Postfächern für besseres "
+"Management."
 
 #: includes/Assets/Strings.php:64
 msgid "Add your first Label"
@@ -251,7 +242,9 @@ msgstr "Fügen Sie Ihr erstes Label hinzu"
 
 #: includes/Assets/Strings.php:65
 msgid "Create labels to categorize and organize your form entries."
-msgstr "Erstellen Sie Labels, um Ihre Formulareinträge zu kategorisieren und zu organisieren."
+msgstr ""
+"Erstellen Sie Labels, um Ihre Formulareinträge zu kategorisieren und zu "
+"organisieren."
 
 #: includes/Assets/Strings.php:66
 msgid "Create your first Form"
@@ -259,7 +252,9 @@ msgstr "Erstellen Sie Ihr erstes Formular"
 
 #: includes/Assets/Strings.php:67
 msgid "Build a form in the block editor and start collecting submissions."
-msgstr "Erstellen Sie ein Formular mit Blöcken im Block-Editor und beginnen Sie mit dem Sammeln von Übermittlungen."
+msgstr ""
+"Erstellen Sie ein Formular mit Blöcken im Block-Editor und beginnen Sie mit "
+"dem Sammeln von Übermittlungen."
 
 #: includes/Assets/Strings.php:68
 msgid "Build Your first Form"
@@ -317,8 +312,7 @@ msgstr "Markiert"
 msgid "Unstarred"
 msgstr "Nicht markiert"
 
-#: includes/Assets/Strings.php:85
-#: includes/Assets/Strings.php:637
+#: includes/Assets/Strings.php:85 includes/Assets/Strings.php:637
 msgid "Important"
 msgstr "Wichtig"
 
@@ -330,13 +324,11 @@ msgstr "Keine Beiträge mit eingebetteten Formularen gefunden."
 msgid "Form ID"
 msgstr "Formular-ID"
 
-#: includes/Assets/Strings.php:93
-#: includes/Assets/Strings.php:223
+#: includes/Assets/Strings.php:93 includes/Assets/Strings.php:223
 msgid "Title"
 msgstr "Titel"
 
-#: includes/Assets/Strings.php:94
-#: includes/Providers/Database.php:192
+#: includes/Assets/Strings.php:94 includes/Providers/Database.php:192
 msgid "Mailbox"
 msgstr "Postfach"
 
@@ -362,7 +354,9 @@ msgstr "Geben Sie Ihren Lizenzschlüssel ein"
 
 #: includes/Assets/Strings.php:102
 msgid "Enter your Streamery Forms license key to unlock premium features."
-msgstr "Geben Sie Ihren Streamery Forms-Lizenzschlüssel ein, um Premium-Funktionen freizuschalten."
+msgstr ""
+"Geben Sie Ihren Streamery Forms-Lizenzschlüssel ein, um Premium-Funktionen "
+"freizuschalten."
 
 #: includes/Assets/Strings.php:103
 msgid "Settings saved"
@@ -388,13 +382,11 @@ msgstr "Anbieter"
 msgid "Manage your form submission providers."
 msgstr "Verwalten Sie Ihre Formular-Übermittlungsanbieter."
 
-#: includes/Assets/Strings.php:111
-#: includes/Assets/Strings.php:116
+#: includes/Assets/Strings.php:111 includes/Assets/Strings.php:116
 msgid "Add Provider"
 msgstr "Anbieter hinzufügen"
 
-#: includes/Assets/Strings.php:112
-#: includes/Assets/Strings.php:113
+#: includes/Assets/Strings.php:112 includes/Assets/Strings.php:113
 msgid "More"
 msgstr "Mehr"
 
@@ -439,16 +431,24 @@ msgid "Email Preview"
 msgstr "E-Mail-Vorschau"
 
 #: includes/Assets/Strings.php:125
-msgid "Preview how your email template will look. Placeholders are highlighted in yellow."
-msgstr "Sehen Sie, wie Ihre E-Mail-Vorlage aussehen wird. Platzhalter sind gelb hervorgehoben."
+msgid ""
+"Preview how your email template will look. Placeholders are highlighted in "
+"yellow."
+msgstr ""
+"Sehen Sie, wie Ihre E-Mail-Vorlage aussehen wird. Platzhalter sind gelb "
+"hervorgehoben."
 
 #: includes/Assets/Strings.php:126
 msgid "Debug Mode"
 msgstr "Debug-Modus"
 
 #: includes/Assets/Strings.php:127
-msgid "Enable debug mode to see detailed information about form submissions in the frontend. Only visible to logged-in users."
-msgstr "Aktivieren Sie den Debug-Modus, um im Frontend detaillierte Informationen zu Formular-Übermittlungen zu sehen. Nur für angemeldete Benutzer sichtbar."
+msgid ""
+"Enable debug mode to see detailed information about form submissions in the "
+"frontend. Only visible to logged-in users."
+msgstr ""
+"Aktivieren Sie den Debug-Modus, um im Frontend detaillierte Informationen zu "
+"Formular-Übermittlungen zu sehen. Nur für angemeldete Benutzer sichtbar."
 
 #: includes/Assets/Strings.php:128
 msgid "Debug mode has been enabled."
@@ -475,8 +475,12 @@ msgid "Empty Trash"
 msgstr "Papierkorb leeren"
 
 #: includes/Assets/Strings.php:165
-msgid "Are you sure you want to permanently delete all entries in trash? This action cannot be undone."
-msgstr "Möchten Sie wirklich alle Einträge im Papierkorb endgültig löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+msgid ""
+"Are you sure you want to permanently delete all entries in trash? This "
+"action cannot be undone."
+msgstr ""
+"Möchten Sie wirklich alle Einträge im Papierkorb endgültig löschen? Diese "
+"Aktion kann nicht rückgängig gemacht werden."
 
 #: includes/Assets/Strings.php:166
 msgid "Trash emptied"
@@ -490,8 +494,7 @@ msgstr "Alle Einträge im Papierkorb wurden endgültig gelöscht."
 msgid "Emptying..."
 msgstr "Wird geleert..."
 
-#: includes/Assets/Strings.php:169
-#: includes/Assets/Strings.php:170
+#: includes/Assets/Strings.php:169 includes/Assets/Strings.php:170
 #: includes/Assets/Strings.php:673
 msgid "selected"
 msgstr "ausgewählt"
@@ -500,8 +503,7 @@ msgstr "ausgewählt"
 msgid "Select All"
 msgstr "Alle auswählen"
 
-#: includes/Assets/Strings.php:172
-#: includes/Assets/Strings.php:238
+#: includes/Assets/Strings.php:172 includes/Assets/Strings.php:238
 msgid "Add Label"
 msgstr "Label hinzufügen"
 
@@ -605,15 +607,15 @@ msgstr "Sind Sie sicher, dass Sie diesen Anbieter löschen möchten?"
 msgid "Loading providers..."
 msgstr "Anbieter werden geladen..."
 
-#: includes/Assets/Strings.php:198
-#: includes/Assets/Strings.php:221
+#: includes/Assets/Strings.php:198 includes/Assets/Strings.php:221
 #: includes/Assets/Strings.php:249
 msgid "Error:"
 msgstr "Fehler:"
 
 #: includes/Assets/Strings.php:199
 msgid "No providers found. Create your first provider to get started."
-msgstr "Keine Anbieter gefunden. Erstellen Sie Ihren ersten Anbieter, um zu beginnen."
+msgstr ""
+"Keine Anbieter gefunden. Erstellen Sie Ihren ersten Anbieter, um zu beginnen."
 
 #: includes/Assets/Strings.php:200
 msgid "Provider Type"
@@ -685,7 +687,8 @@ msgstr "Standard-Postfach kann nicht gelöscht werden"
 
 #: includes/Assets/Strings.php:219
 msgid "Please set another mailbox as default before deleting this one."
-msgstr "Bitte setzen Sie ein anderes Postfach als Standard, bevor Sie dieses löschen."
+msgstr ""
+"Bitte setzen Sie ein anderes Postfach als Standard, bevor Sie dieses löschen."
 
 #: includes/Assets/Strings.php:220
 msgid "Loading mailboxes..."
@@ -693,7 +696,8 @@ msgstr "Postfächer werden geladen..."
 
 #: includes/Assets/Strings.php:222
 msgid "No mailboxes found. Create your first mailbox to get started."
-msgstr "Keine Postfächer gefunden. Erstellen Sie Ihr erstes Postfach, um zu beginnen."
+msgstr ""
+"Keine Postfächer gefunden. Erstellen Sie Ihr erstes Postfach, um zu beginnen."
 
 #: includes/Assets/Strings.php:224
 msgid "Title is required"
@@ -709,17 +713,18 @@ msgstr "Ein beschreibender Name für dieses Postfach."
 
 #: includes/Assets/Strings.php:228
 msgid "Set this mailbox as the default for new form submissions."
-msgstr "Setzen Sie dieses Postfach als Standard für neue Formular-Übermittlungen."
+msgstr ""
+"Setzen Sie dieses Postfach als Standard für neue Formular-Übermittlungen."
 
-#: includes/Assets/Strings.php:229
-#: includes/Core/Skins.php:59
+#: includes/Assets/Strings.php:229 includes/Core/Skins.php:59
 #: includes/Providers/Database.php:177
 msgid "Default"
 msgstr "Standard"
 
 #: includes/Assets/Strings.php:230
 msgid "Create a new mailbox to receive form submissions."
-msgstr "Erstellen Sie ein neues Postfach, um Formular-Übermittlungen zu erhalten."
+msgstr ""
+"Erstellen Sie ein neues Postfach, um Formular-Übermittlungen zu erhalten."
 
 #: includes/Assets/Strings.php:231
 msgid "Update the mailbox details below."
@@ -829,8 +834,7 @@ msgstr "Erforderlich"
 msgid "Field value"
 msgstr "Feldwert"
 
-#: includes/Assets/Strings.php:264
-#: includes/Providers/AbstractProvider.php:496
+#: includes/Assets/Strings.php:264 includes/Providers/AbstractProvider.php:496
 msgid "Field"
 msgstr "Feld"
 
@@ -851,8 +855,12 @@ msgid "Fallback"
 msgstr "Ersatztext"
 
 #: includes/Assets/Strings.php:269
-msgid "Shown while the field is empty. Leave empty to hide the block until there is a value."
-msgstr "Wird angezeigt, solange das Feld leer ist. Leer lassen, um den Block auszublenden, bis ein Wert vorhanden ist."
+msgid ""
+"Shown while the field is empty. Leave empty to hide the block until there is "
+"a value."
+msgstr ""
+"Wird angezeigt, solange das Feld leer ist. Leer lassen, um den Block "
+"auszublenden, bis ein Wert vorhanden ist."
 
 #: includes/Assets/Strings.php:270
 msgid "Show option labels instead of values"
@@ -938,8 +946,7 @@ msgstr "Anzeigen, wenn Feld"
 msgid "Condition"
 msgstr "Bedingung"
 
-#: includes/Assets/Strings.php:291
-#: includes/Assets/Strings.php:668
+#: includes/Assets/Strings.php:291 includes/Assets/Strings.php:668
 #: includes/Providers/AbstractProvider.php:496
 #: includes/Providers/Webhook.php:714
 msgid "Value"
@@ -1023,7 +1030,9 @@ msgstr "Absenden-Button"
 
 #: includes/Assets/Strings.php:311
 msgid "Shown on the last visible step (e.g. when using conditional steps)."
-msgstr "Wird auf dem letzten sichtbaren Schritt angezeigt (z. B. bei bedingten Schritten)."
+msgstr ""
+"Wird auf dem letzten sichtbaren Schritt angezeigt (z. B. bei bedingten "
+"Schritten)."
 
 #: includes/Assets/Strings.php:312
 msgid "Enter label"
@@ -1078,32 +1087,48 @@ msgid "Storage & Inbox"
 msgstr "Speicherung & Posteingang"
 
 #: includes/Assets/Strings.php:325
-msgid "Every submission of this form is stored in the inbox. Choose where it lands."
-msgstr "Jede Übermittlung dieses Formulars wird im Posteingang gespeichert. Wählen Sie, wo sie landet."
+msgid ""
+"Every submission of this form is stored in the inbox. Choose where it lands."
+msgstr ""
+"Jede Übermittlung dieses Formulars wird im Posteingang gespeichert. Wählen "
+"Sie, wo sie landet."
 
 #: includes/Assets/Strings.php:326
 msgid "Providers & Actions"
 msgstr "Anbieter & Aktionen"
 
 #: includes/Assets/Strings.php:327
-msgid "These run in order every time the form is submitted. Storage always runs first, so a failing integration can never lose a submission."
-msgstr "Diese werden bei jeder Übermittlung der Reihe nach ausgeführt. Die Speicherung läuft immer zuerst, sodass eine fehlerhafte Integration nie eine Übermittlung verlieren kann."
+msgid ""
+"These run in order every time the form is submitted. Storage always runs "
+"first, so a failing integration can never lose a submission."
+msgstr ""
+"Diese werden bei jeder Übermittlung der Reihe nach ausgeführt. Die "
+"Speicherung läuft immer zuerst, sodass eine fehlerhafte Integration nie eine "
+"Übermittlung verlieren kann."
 
 #: includes/Assets/Strings.php:328
 msgid "Spam Protection"
 msgstr "Spamschutz"
 
 #: includes/Assets/Strings.php:329
-msgid "Rate limiting and submit-timing checks always run and are not configurable per form."
-msgstr "Ratenbegrenzung und Zeitprüfung beim Absenden laufen immer und sind nicht pro Formular einstellbar."
+msgid ""
+"Rate limiting and submit-timing checks always run and are not configurable "
+"per form."
+msgstr ""
+"Ratenbegrenzung und Zeitprüfung beim Absenden laufen immer und sind nicht "
+"pro Formular einstellbar."
 
 #: includes/Assets/Strings.php:330
 msgid "After Submit"
 msgstr "Nach dem Absenden"
 
 #: includes/Assets/Strings.php:331
-msgid "You edit the success screen from the toolbar. Use the fields below for the error message and an optional redirect."
-msgstr "Die Erfolgsansicht bearbeiten Sie über die Werkzeugleiste. Nutzen Sie die Felder unten für die Fehlermeldung und eine optionale Weiterleitung."
+msgid ""
+"You edit the success screen from the toolbar. Use the fields below for the "
+"error message and an optional redirect."
+msgstr ""
+"Die Erfolgsansicht bearbeiten Sie über die Werkzeugleiste. Nutzen Sie die "
+"Felder unten für die Fehlermeldung und eine optionale Weiterleitung."
 
 #: includes/Assets/Strings.php:332
 msgid "Privacy"
@@ -1122,8 +1147,11 @@ msgid "Enable provider"
 msgstr "Anbieter aktivieren"
 
 #: includes/Assets/Strings.php:336
-msgid "No additional providers yet. Add them under Streamery Forms → Providers."
-msgstr "Noch keine weiteren Anbieter. Fügen Sie sie unter Streamery Forms → Anbieter hinzu."
+msgid ""
+"No additional providers yet. Add them under Streamery Forms → Providers."
+msgstr ""
+"Noch keine weiteren Anbieter. Fügen Sie sie unter Streamery Forms → Anbieter "
+"hinzu."
 
 #: includes/Assets/Strings.php:337
 msgid "Error message"
@@ -1134,24 +1162,38 @@ msgid "Redirect URL"
 msgstr "Weiterleitungs-URL"
 
 #: includes/Assets/Strings.php:340
-msgid "If set, the visitor is sent here after a successful submission instead of seeing the success screen."
-msgstr "Wenn gesetzt, wird der Besucher nach erfolgreicher Übermittlung hierhin weitergeleitet, statt die Erfolgsansicht zu sehen."
+msgid ""
+"If set, the visitor is sent here after a successful submission instead of "
+"seeing the success screen."
+msgstr ""
+"Wenn gesetzt, wird der Besucher nach erfolgreicher Übermittlung hierhin "
+"weitergeleitet, statt die Erfolgsansicht zu sehen."
 
 #: includes/Assets/Strings.php:341
 msgid "Enter an absolute URL (https://…) or a path starting with a slash."
-msgstr "Geben Sie eine absolute URL (https://…) oder einen Pfad ein, der mit einem Schrägstrich beginnt."
+msgstr ""
+"Geben Sie eine absolute URL (https://…) oder einen Pfad ein, der mit einem "
+"Schrägstrich beginnt."
 
 #: includes/Assets/Strings.php:342
 msgid "Entry subject"
 msgstr "Betreff des Eintrags"
 
 #: includes/Assets/Strings.php:343
-msgid "Shown as the entry title in the inbox. Placeholders like {form_title} are replaced."
-msgstr "Wird im Posteingang als Titel des Eintrags angezeigt. Platzhalter wie {form_title} werden ersetzt."
+msgid ""
+"Shown as the entry title in the inbox. Placeholders like {form_title} are "
+"replaced."
+msgstr ""
+"Wird im Posteingang als Titel des Eintrags angezeigt. Platzhalter wie "
+"{form_title} werden ersetzt."
 
 #: includes/Assets/Strings.php:344
-msgid "Choosing a new template will replace all current form content. This cannot be undone."
-msgstr "Eine neue Vorlage ersetzt den gesamten aktuellen Formularinhalt. Dies kann nicht rückgängig gemacht werden."
+msgid ""
+"Choosing a new template will replace all current form content. This cannot "
+"be undone."
+msgstr ""
+"Eine neue Vorlage ersetzt den gesamten aktuellen Formularinhalt. Dies kann "
+"nicht rückgängig gemacht werden."
 
 #: includes/Assets/Strings.php:345
 msgid "Skin"
@@ -1296,7 +1338,9 @@ msgstr "Richten Sie Ihr erstes Postfach ein"
 
 #: includes/Assets/Strings.php:381
 msgid "Create a custom mailbox to organize your form entries"
-msgstr "Erstellen Sie ein benutzerdefiniertes Postfach, um Ihre Formulareinträge zu organisieren"
+msgstr ""
+"Erstellen Sie ein benutzerdefiniertes Postfach, um Ihre Formulareinträge zu "
+"organisieren"
 
 #: includes/Assets/Strings.php:382
 msgid "Are The Labels (default) ok or change something?"
@@ -1308,7 +1352,9 @@ msgstr "Überprüfen und passen Sie Ihre Eintrags-Labels an"
 
 #: includes/Assets/Strings.php:384
 msgid "Configure an email provider to receive form submissions"
-msgstr "Konfigurieren Sie einen E-Mail-Anbieter, um Formular-Übermittlungen zu erhalten"
+msgstr ""
+"Konfigurieren Sie einen E-Mail-Anbieter, um Formular-Übermittlungen zu "
+"erhalten"
 
 #: includes/Assets/Strings.php:387
 msgid "Select Field Settings"
@@ -1319,8 +1365,14 @@ msgid "Populate options"
 msgstr "Optionen dynamisch befüllen"
 
 #: includes/Assets/Strings.php:389
-msgid "Options are not managed in the editor. They are filled when the page loads via the streamery-forms/select/populated_options filter in your theme or plugin."
-msgstr "Die Optionen werden nicht im Editor verwaltet. Sie werden beim Laden der Seite über den Filter streamery-forms/select/populated_options in Ihrem Theme oder Plugin befüllt."
+msgid ""
+"Options are not managed in the editor. They are filled when the page loads "
+"via the streamery-forms/select/populated_options filter in your theme or "
+"plugin."
+msgstr ""
+"Die Optionen werden nicht im Editor verwaltet. Sie werden beim Laden der "
+"Seite über den Filter streamery-forms/select/populated_options in Ihrem "
+"Theme oder Plugin befüllt."
 
 #: includes/Assets/Strings.php:390
 msgid "Example"
@@ -1346,23 +1398,19 @@ msgstr "Newsletter"
 msgid "Subscribe to newsletter"
 msgstr "Newsletter abonnieren"
 
-#: includes/Assets/Strings.php:398
-#: includes/Assets/Strings.php:406
+#: includes/Assets/Strings.php:398 includes/Assets/Strings.php:406
 msgid "Standard"
 msgstr "Standard"
 
-#: includes/Assets/Strings.php:399
-#: includes/Assets/Strings.php:407
+#: includes/Assets/Strings.php:399 includes/Assets/Strings.php:407
 msgid "Schalter"
 msgstr "Schalter"
 
-#: includes/Assets/Strings.php:400
-#: includes/Assets/Strings.php:409
+#: includes/Assets/Strings.php:400 includes/Assets/Strings.php:409
 msgid "Karten"
 msgstr "Karten"
 
-#: includes/Assets/Strings.php:401
-#: includes/Assets/Strings.php:408
+#: includes/Assets/Strings.php:401 includes/Assets/Strings.php:408
 msgid "Badges"
 msgstr "Badges"
 
@@ -1372,7 +1420,8 @@ msgstr "Stil"
 
 #: includes/Assets/Strings.php:403
 msgid "Add options via sidebar (Checkbox Field Settings)."
-msgstr "Fügen Sie Optionen über die Seitenleiste hinzu (Checkbox-Einstellungen)."
+msgstr ""
+"Fügen Sie Optionen über die Seitenleiste hinzu (Checkbox-Einstellungen)."
 
 #: includes/Assets/Strings.php:405
 msgid "Radio Field Settings"
@@ -1382,13 +1431,11 @@ msgstr "Radio-Einstellungen"
 msgid "Layout"
 msgstr "Layout"
 
-#: includes/Assets/Strings.php:411
-#: includes/Assets/Strings.php:428
+#: includes/Assets/Strings.php:411 includes/Assets/Strings.php:428
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: includes/Assets/Strings.php:412
-#: includes/Assets/Strings.php:429
+#: includes/Assets/Strings.php:412 includes/Assets/Strings.php:429
 msgid "Vertical"
 msgstr "Vertikal"
 
@@ -1396,14 +1443,12 @@ msgstr "Vertikal"
 msgid "Date / Time Field Settings"
 msgstr "Datum/Uhrzeit-Einstellungen"
 
-#: includes/Assets/Strings.php:415
-#: includes/Assets/Strings.php:521
+#: includes/Assets/Strings.php:415 includes/Assets/Strings.php:521
 #: includes/Assets/Strings.php:810
 msgid "Date"
 msgstr "Datum"
 
-#: includes/Assets/Strings.php:416
-#: includes/Assets/Strings.php:522
+#: includes/Assets/Strings.php:416 includes/Assets/Strings.php:522
 msgid "Time"
 msgstr "Uhrzeit"
 
@@ -1439,8 +1484,7 @@ msgstr "Min."
 msgid "Max"
 msgstr "Max."
 
-#: includes/Assets/Strings.php:426
-#: includes/Assets/Strings.php:887
+#: includes/Assets/Strings.php:426 includes/Assets/Strings.php:887
 msgid "Step"
 msgstr "Schritt"
 
@@ -1534,10 +1578,11 @@ msgstr "Mehrstufig"
 
 #: includes/Assets/Strings.php:451
 msgid "Choose a template to get started. You can adjust the fields afterwards."
-msgstr "Wählen Sie eine Vorlage für den Einstieg. Die Felder können Sie anschließend anpassen."
+msgstr ""
+"Wählen Sie eine Vorlage für den Einstieg. Die Felder können Sie anschließend "
+"anpassen."
 
-#: includes/Assets/Strings.php:452
-#: includes/Assets/Strings.php:850
+#: includes/Assets/Strings.php:452 includes/Assets/Strings.php:850
 msgid "Blank"
 msgstr "Leer"
 
@@ -1577,8 +1622,7 @@ msgstr "Projektanfrage (mehrstufig)"
 msgid "Personal data"
 msgstr "Persönliche Daten"
 
-#: includes/Assets/Strings.php:462
-#: includes/Assets/Strings.php:470
+#: includes/Assets/Strings.php:462 includes/Assets/Strings.php:470
 #: includes/Providers/Email.php:383
 msgid "Message"
 msgstr "Nachricht"
@@ -1603,8 +1647,7 @@ msgstr "Vorname"
 msgid "Last name"
 msgstr "Nachname"
 
-#: includes/Assets/Strings.php:469
-#: includes/Providers/Database.php:203
+#: includes/Assets/Strings.php:469 includes/Providers/Database.php:203
 #: includes/Providers/Email.php:375
 msgid "Subject"
 msgstr "Betreff"
@@ -1865,13 +1908,11 @@ msgstr "Wie Lieferadresse"
 msgid "General enquiry"
 msgstr "Allgemeine Anfrage"
 
-#: includes/Assets/Strings.php:537
-#: includes/Assets/Strings.php:653
+#: includes/Assets/Strings.php:537 includes/Assets/Strings.php:653
 msgid "Support"
 msgstr "Support"
 
-#: includes/Assets/Strings.php:538
-#: includes/Assets/Strings.php:866
+#: includes/Assets/Strings.php:538 includes/Assets/Strings.php:866
 #: includes/SystemStatus/Checks/Misc.php:27
 msgid "Other"
 msgstr "Sonstiges"
@@ -2024,8 +2065,7 @@ msgstr "Verkäufe"
 msgid "Active Now"
 msgstr "Jetzt aktiv"
 
-#: includes/Assets/Strings.php:578
-#: includes/Assets/Strings.php:702
+#: includes/Assets/Strings.php:578 includes/Assets/Strings.php:702
 msgid "Download"
 msgstr "Herunterladen"
 
@@ -2098,8 +2138,12 @@ msgid "Folder deleted"
 msgstr "Ordner gelöscht"
 
 #: includes/Assets/Strings.php:600
-msgid "Are you sure you want to delete this folder? Entries will be removed from the folder but not deleted."
-msgstr "Möchten Sie diesen Ordner wirklich löschen? Die Einträge werden aus dem Ordner entfernt, aber nicht gelöscht."
+msgid ""
+"Are you sure you want to delete this folder? Entries will be removed from "
+"the folder but not deleted."
+msgstr ""
+"Möchten Sie diesen Ordner wirklich löschen? Die Einträge werden aus dem "
+"Ordner entfernt, aber nicht gelöscht."
 
 #: includes/Assets/Strings.php:601
 msgid "Create Subfolder"
@@ -2142,8 +2186,12 @@ msgid "Leave empty for global provider"
 msgstr "Leer lassen für globalen Anbieter"
 
 #: includes/Assets/Strings.php:613
-msgid "Form-specific provider. Leave empty for global provider that can be used by all forms."
-msgstr "Formularspezifischer Anbieter. Leer lassen für globalen Anbieter, der von allen Formularen verwendet werden kann."
+msgid ""
+"Form-specific provider. Leave empty for global provider that can be used by "
+"all forms."
+msgstr ""
+"Formularspezifischer Anbieter. Leer lassen für globalen Anbieter, der von "
+"allen Formularen verwendet werden kann."
 
 #: includes/Assets/Strings.php:614
 msgid "Enable or disable this provider."
@@ -2186,8 +2234,13 @@ msgid "Use provider layout"
 msgstr "Layout des Anbieters verwenden"
 
 #: includes/Assets/Strings.php:624
-msgid "When enabled, your content replaces the {content} placeholder in the provider template. When disabled, this HTML is used as the full email body."
-msgstr "Wenn aktiviert, ersetzt Ihr Inhalt den Platzhalter {content} in der Vorlage des Anbieters. Wenn deaktiviert, wird dieses HTML als vollständiger E-Mail-Text verwendet."
+msgid ""
+"When enabled, your content replaces the {content} placeholder in the "
+"provider template. When disabled, this HTML is used as the full email body."
+msgstr ""
+"Wenn aktiviert, ersetzt Ihr Inhalt den Platzhalter {content} in der Vorlage "
+"des Anbieters. Wenn deaktiviert, wird dieses HTML als vollständiger E-Mail-"
+"Text verwendet."
 
 #: includes/Assets/Strings.php:625
 msgid "Content (replaces {content})"
@@ -2219,7 +2272,9 @@ msgstr "Entfernen"
 
 #: includes/Assets/Strings.php:634
 msgid "Manage labels for organizing and categorizing form entries."
-msgstr "Verwalten Sie Labels zur Organisation und Kategorisierung von Formulareinträgen."
+msgstr ""
+"Verwalten Sie Labels zur Organisation und Kategorisierung von "
+"Formulareinträgen."
 
 #: includes/Assets/Strings.php:635
 msgid "Update the label details below."
@@ -2227,7 +2282,8 @@ msgstr "Aktualisieren Sie die Label-Details unten."
 
 #: includes/Assets/Strings.php:636
 msgid "Create a new label to organize your form entries."
-msgstr "Erstellen Sie ein neues Label, um Ihre Formulareinträge zu organisieren."
+msgstr ""
+"Erstellen Sie ein neues Label, um Ihre Formulareinträge zu organisieren."
 
 #: includes/Assets/Strings.php:638
 msgid "A unique name for this label."
@@ -2292,7 +2348,8 @@ msgstr "Mehrere Optionen hinzufügen"
 
 #: includes/Assets/Strings.php:663
 msgid "Enter options separated by commas. Use format: Label or Label:value"
-msgstr "Geben Sie Optionen durch Kommas getrennt ein. Format: Label oder Label:Wert"
+msgstr ""
+"Geben Sie Optionen durch Kommas getrennt ein. Format: Label oder Label:Wert"
 
 #: includes/Assets/Strings.php:664
 msgid "Example: Red,Blue,Green or Red:red,Blue:blue,Green:green"
@@ -2359,8 +2416,12 @@ msgid "Accepted file types"
 msgstr "Erlaubte Dateitypen"
 
 #: includes/Assets/Strings.php:684
-msgid "Comma-separated MIME types or file extensions (e.g., image/*,application/pdf,.doc,.docx)"
-msgstr "Kommagetrennte MIME-Typen oder Dateiendungen (z. B. image/*,application/pdf,.doc,.docx)"
+msgid ""
+"Comma-separated MIME types or file extensions (e.g., image/*,application/"
+"pdf,.doc,.docx)"
+msgstr ""
+"Kommagetrennte MIME-Typen oder Dateiendungen (z. B. image/*,application/"
+"pdf,.doc,.docx)"
 
 #: includes/Assets/Strings.php:685
 msgid "Maximum file size (MB)"
@@ -2373,7 +2434,9 @@ msgstr "Maximum: %s MB (WordPress-Upload-Limit)"
 
 #: includes/Assets/Strings.php:688
 msgid "Maximum file size is limited by WordPress upload settings"
-msgstr "Die maximale Dateigröße ist durch die Upload-Einstellungen von WordPress begrenzt"
+msgstr ""
+"Die maximale Dateigröße ist durch die Upload-Einstellungen von WordPress "
+"begrenzt"
 
 #: includes/Assets/Strings.php:689
 msgid "Allow URL upload"
@@ -2419,8 +2482,7 @@ msgstr "Maximale Anzahl an Dateien erreicht"
 msgid "View file"
 msgstr "Datei ansehen"
 
-#: includes/Assets/Strings.php:706
-#: includes/Assets/Strings.php:791
+#: includes/Assets/Strings.php:706 includes/Assets/Strings.php:791
 msgid "SMTP Settings"
 msgstr "SMTP-Einstellungen"
 
@@ -2429,17 +2491,22 @@ msgid "Configure SMTP settings for sending emails via wp_mail()."
 msgstr "Konfigurieren Sie SMTP für den E-Mail-Versand über wp_mail()."
 
 #: includes/Assets/Strings.php:708
-msgid "To configure SMTP and send form submission emails reliably, please activate the WP Mail SMTP plugin."
-msgstr "Um SMTP zu konfigurieren und E-Mails zu Formular-Übermittlungen zuverlässig zu versenden, aktivieren Sie bitte das Plugin WP Mail SMTP."
+msgid ""
+"To configure SMTP and send form submission emails reliably, please activate "
+"the WP Mail SMTP plugin."
+msgstr ""
+"Um SMTP zu konfigurieren und E-Mails zu Formular-Übermittlungen zuverlässig "
+"zu versenden, aktivieren Sie bitte das Plugin WP Mail SMTP."
 
-#: includes/Assets/Strings.php:709
-#: includes/Assets/Strings.php:735
+#: includes/Assets/Strings.php:709 includes/Assets/Strings.php:735
 msgid "WP Mail SMTP plugin"
 msgstr "Plugin WP Mail SMTP"
 
 #: includes/Assets/Strings.php:710
 msgid "For email logging and debugging, you can also use the"
-msgstr "Für E-Mail-Protokollierung und Fehlersuche können Sie auch Folgendes verwenden:"
+msgstr ""
+"Für E-Mail-Protokollierung und Fehlersuche können Sie auch Folgendes "
+"verwenden:"
 
 #: includes/Assets/Strings.php:711
 msgid "WP Mail Logging plugin"
@@ -2450,8 +2517,12 @@ msgid "CAPTCHA Settings"
 msgstr "CAPTCHA-Einstellungen"
 
 #: includes/Assets/Strings.php:715
-msgid "Site-wide keys for the CAPTCHA block. Every form with a CAPTCHA block uses the active provider."
-msgstr "Website-weite Schlüssel für den CAPTCHA-Block. Jedes Formular mit CAPTCHA-Block nutzt den aktiven Anbieter."
+msgid ""
+"Site-wide keys for the CAPTCHA block. Every form with a CAPTCHA block uses "
+"the active provider."
+msgstr ""
+"Website-weite Schlüssel für den CAPTCHA-Block. Jedes Formular mit CAPTCHA-"
+"Block nutzt den aktiven Anbieter."
 
 #: includes/Assets/Strings.php:716
 msgid "Active provider"
@@ -2471,7 +2542,9 @@ msgstr "Google reCAPTCHA v3"
 
 #: includes/Assets/Strings.php:720
 msgid "Only one provider can be active. Keys of the other provider are kept."
-msgstr "Es kann nur ein Anbieter aktiv sein. Die Schlüssel des anderen Anbieters bleiben gespeichert."
+msgstr ""
+"Es kann nur ein Anbieter aktiv sein. Die Schlüssel des anderen Anbieters "
+"bleiben gespeichert."
 
 #: includes/Assets/Strings.php:721
 msgid "Site key"
@@ -2482,20 +2555,32 @@ msgid "Secret key"
 msgstr "Geheimer Schlüssel"
 
 #: includes/Assets/Strings.php:723
-msgid "Stored encrypted and never shown again. Leave unchanged to keep the saved key."
-msgstr "Wird verschlüsselt gespeichert und nicht mehr angezeigt. Unverändert lassen, um den gespeicherten Schlüssel zu behalten."
+msgid ""
+"Stored encrypted and never shown again. Leave unchanged to keep the saved "
+"key."
+msgstr ""
+"Wird verschlüsselt gespeichert und nicht mehr angezeigt. Unverändert lassen, "
+"um den gespeicherten Schlüssel zu behalten."
 
 #: includes/Assets/Strings.php:724
 msgid "Get your keys"
 msgstr "Schlüssel erstellen"
 
 #: includes/Assets/Strings.php:725
-msgid "reCAPTCHA loads a script from Google and sends visitor data to Google. Mention this in your privacy policy."
-msgstr "reCAPTCHA lädt ein Skript von Google und sendet Besucherdaten an Google. Erwähnen Sie das in Ihrer Datenschutzerklärung."
+msgid ""
+"reCAPTCHA loads a script from Google and sends visitor data to Google. "
+"Mention this in your privacy policy."
+msgstr ""
+"reCAPTCHA lädt ein Skript von Google und sendet Besucherdaten an Google. "
+"Erwähnen Sie das in Ihrer Datenschutzerklärung."
 
 #: includes/Assets/Strings.php:726
-msgid "The Friendly Captcha widget ships with the plugin. It fetches puzzles from the Friendly Captcha API, which also verifies each submission."
-msgstr "Das Friendly-Captcha-Widget ist im Plugin enthalten. Es lädt Rätsel von der Friendly-Captcha-API, die auch jede Einsendung prüft."
+msgid ""
+"The Friendly Captcha widget ships with the plugin. It fetches puzzles from "
+"the Friendly Captcha API, which also verifies each submission."
+msgstr ""
+"Das Friendly-Captcha-Widget ist im Plugin enthalten. Es lädt Rätsel von der "
+"Friendly-Captcha-API, die auch jede Einsendung prüft."
 
 #: includes/Assets/Strings.php:727
 msgid "Enter both the site key and the secret key."
@@ -2506,28 +2591,45 @@ msgid "Active provider:"
 msgstr "Aktiver Anbieter:"
 
 #: includes/Assets/Strings.php:729
-msgid "No CAPTCHA provider is active. Set one up under Streamery Forms → Settings → CAPTCHA."
-msgstr "Kein CAPTCHA-Anbieter aktiv. Richten Sie einen unter Streamery Forms → Einstellungen → CAPTCHA ein."
+msgid ""
+"No CAPTCHA provider is active. Set one up under Streamery Forms → Settings → "
+"CAPTCHA."
+msgstr ""
+"Kein CAPTCHA-Anbieter aktiv. Richten Sie einen unter Streamery Forms → "
+"Einstellungen → CAPTCHA ein."
 
 #: includes/Assets/Strings.php:730
 msgid "No CAPTCHA provider active"
 msgstr "Kein CAPTCHA-Anbieter aktiv"
 
 #: includes/Assets/Strings.php:731
-msgid "Site key and secret are configured once under Streamery Forms → Settings → CAPTCHA, not per block."
-msgstr "Websiteschlüssel und geheimer Schlüssel werden einmal unter Streamery Forms → Einstellungen → CAPTCHA festgelegt, nicht pro Block."
+msgid ""
+"Site key and secret are configured once under Streamery Forms → Settings → "
+"CAPTCHA, not per block."
+msgstr ""
+"Websiteschlüssel und geheimer Schlüssel werden einmal unter Streamery Forms "
+"→ Einstellungen → CAPTCHA festgelegt, nicht pro Block."
 
 #: includes/Assets/Strings.php:732
 msgid "CAPTCHA will be displayed here on the frontend"
 msgstr "Das CAPTCHA wird hier im Frontend angezeigt"
 
 #: includes/Assets/Strings.php:733
-msgid "Add a CAPTCHA block to each form that should be protected. It can be switched off per form under Form Settings → Spam Protection."
-msgstr "Fügen Sie jedem Formular, das geschützt werden soll, einen CAPTCHA-Block hinzu. Pro Formular lässt er sich unter Formulareinstellungen → Spamschutz abschalten."
+msgid ""
+"Add a CAPTCHA block to each form that should be protected. It can be "
+"switched off per form under Form Settings → Spam Protection."
+msgstr ""
+"Fügen Sie jedem Formular, das geschützt werden soll, einen CAPTCHA-Block "
+"hinzu. Pro Formular lässt er sich unter Formulareinstellungen → Spamschutz "
+"abschalten."
 
 #: includes/Assets/Strings.php:734
-msgid "For advanced SMTP features like email logging, conditional routing, and multiple providers, consider using the"
-msgstr "Für erweiterte SMTP-Funktionen wie E-Mail-Protokollierung, bedingtes Routing und mehrere Anbieter empfiehlt sich:"
+msgid ""
+"For advanced SMTP features like email logging, conditional routing, and "
+"multiple providers, consider using the"
+msgstr ""
+"Für erweiterte SMTP-Funktionen wie E-Mail-Protokollierung, bedingtes Routing "
+"und mehrere Anbieter empfiehlt sich:"
 
 #: includes/Assets/Strings.php:736
 msgid "SMTP Configuration"
@@ -2535,7 +2637,8 @@ msgstr "SMTP-Konfiguration"
 
 #: includes/Assets/Strings.php:737
 msgid "Configure your SMTP server settings to send emails reliably."
-msgstr "Konfigurieren Sie Ihren SMTP-Server, um E-Mails zuverlässig zu versenden."
+msgstr ""
+"Konfigurieren Sie Ihren SMTP-Server, um E-Mails zuverlässig zu versenden."
 
 #: includes/Assets/Strings.php:738
 msgid "Enable SMTP"
@@ -2543,7 +2646,8 @@ msgstr "SMTP aktivieren"
 
 #: includes/Assets/Strings.php:739
 msgid "Enable SMTP to send emails through a custom SMTP server."
-msgstr "Aktivieren Sie SMTP, um E-Mails über einen eigenen SMTP-Server zu versenden."
+msgstr ""
+"Aktivieren Sie SMTP, um E-Mails über einen eigenen SMTP-Server zu versenden."
 
 #: includes/Assets/Strings.php:740
 msgid "SMTP Host"
@@ -2595,7 +2699,8 @@ msgstr "SMTP-Benutzername"
 
 #: includes/Assets/Strings.php:752
 msgid "SMTP username is required when authentication is enabled"
-msgstr "SMTP-Benutzername ist erforderlich, wenn die Authentifizierung aktiviert ist"
+msgstr ""
+"SMTP-Benutzername ist erforderlich, wenn die Authentifizierung aktiviert ist"
 
 #: includes/Assets/Strings.php:753
 msgid "Your SMTP username (usually your email address)."
@@ -2617,8 +2722,7 @@ msgstr "Ihr SMTP-Passwort. Leer lassen, um das aktuelle Passwort zu behalten."
 msgid "From Email Settings"
 msgstr "Absender-Einstellungen"
 
-#: includes/Assets/Strings.php:758
-#: includes/Providers/Database.php:212
+#: includes/Assets/Strings.php:758 includes/Providers/Database.php:212
 #: includes/Providers/Email.php:392
 msgid "From Email"
 msgstr "Absender E-Mail"
@@ -2627,8 +2731,7 @@ msgstr "Absender E-Mail"
 msgid "The email address that will appear as the sender."
 msgstr "Die E-Mail-Adresse, die als Absender erscheint."
 
-#: includes/Assets/Strings.php:760
-#: includes/Providers/Email.php:400
+#: includes/Assets/Strings.php:760 includes/Providers/Email.php:400
 msgid "From Name"
 msgstr "Absender Name"
 
@@ -2660,14 +2763,15 @@ msgstr "Die SMTP-Einstellungen wurden erfolgreich gespeichert."
 msgid "Test Email Sent"
 msgstr "Test-E-Mail gesendet"
 
-#: includes/Assets/Strings.php:768
-#: includes/Assets/Strings.php:788
+#: includes/Assets/Strings.php:768 includes/Assets/Strings.php:788
 msgid "Test Failed"
 msgstr "Test fehlgeschlagen"
 
 #: includes/Assets/Strings.php:769
 msgid "Failed to send test email. Please check your SMTP settings."
-msgstr "Test-E-Mail konnte nicht gesendet werden. Bitte prüfen Sie Ihre SMTP-Einstellungen."
+msgstr ""
+"Test-E-Mail konnte nicht gesendet werden. Bitte prüfen Sie Ihre SMTP-"
+"Einstellungen."
 
 #: includes/Assets/Strings.php:770
 msgid "SMTP is not enabled. Please enable SMTP before testing."
@@ -2749,8 +2853,7 @@ msgstr "Protokolle"
 msgid "Start Test"
 msgstr "Test starten"
 
-#: includes/Assets/Strings.php:792
-#: includes/Assets/Strings.php:809
+#: includes/Assets/Strings.php:792 includes/Assets/Strings.php:809
 msgid "From"
 msgstr "Von"
 
@@ -2775,8 +2878,11 @@ msgid "Enable Email Logging"
 msgstr "E-Mail-Protokollierung aktivieren"
 
 #: includes/Assets/Strings.php:800
-msgid "Log all emails sent through wp_mail() for debugging and auditing purposes."
-msgstr "Alle über wp_mail() gesendeten E-Mails zur Fehlersuche und Nachverfolgung protokollieren."
+msgid ""
+"Log all emails sent through wp_mail() for debugging and auditing purposes."
+msgstr ""
+"Alle über wp_mail() gesendeten E-Mails zur Fehlersuche und Nachverfolgung "
+"protokollieren."
 
 #: includes/Assets/Strings.php:801
 msgid "Email Logs"
@@ -2836,7 +2942,8 @@ msgstr "E-Mail-Vorlage"
 
 #: includes/Assets/Strings.php:819
 msgid "Choose and customize an email template for your notifications."
-msgstr "Wählen und gestalten Sie eine E-Mail-Vorlage für Ihre Benachrichtigungen."
+msgstr ""
+"Wählen und gestalten Sie eine E-Mail-Vorlage für Ihre Benachrichtigungen."
 
 #: includes/Assets/Strings.php:820
 msgid "Select Template"
@@ -2883,12 +2990,20 @@ msgid "Primary Mail"
 msgstr "Primäre E-Mail"
 
 #: includes/Assets/Strings.php:833
-msgid "Mark this email field as the primary email address for form submissions. Only one field per form can be primary."
-msgstr "Markiert dieses E-Mail-Feld als primäre E-Mail-Adresse für Formular-Übermittlungen. Pro Formular kann nur ein Feld primär sein."
+msgid ""
+"Mark this email field as the primary email address for form submissions. "
+"Only one field per form can be primary."
+msgstr ""
+"Markiert dieses E-Mail-Feld als primäre E-Mail-Adresse für Formular-"
+"Übermittlungen. Pro Formular kann nur ein Feld primär sein."
 
 #: includes/Assets/Strings.php:834
-msgid "Another email field is already set as primary mail. Unset it first or it will be automatically unset when you enable this one."
-msgstr "Ein anderes E-Mail-Feld ist bereits als primär gesetzt. Deaktivieren Sie es zuerst, sonst wird es beim Aktivieren dieses Felds automatisch deaktiviert."
+msgid ""
+"Another email field is already set as primary mail. Unset it first or it "
+"will be automatically unset when you enable this one."
+msgstr ""
+"Ein anderes E-Mail-Feld ist bereits als primär gesetzt. Deaktivieren Sie es "
+"zuerst, sonst wird es beim Aktivieren dieses Felds automatisch deaktiviert."
 
 #: includes/Assets/Strings.php:837
 msgid "Insert Placeholder"
@@ -2970,8 +3085,7 @@ msgstr "Platzhalter suchen..."
 msgid "System"
 msgstr "System"
 
-#: includes/Assets/Strings.php:864
-#: includes/Providers/Email.php:409
+#: includes/Assets/Strings.php:864 includes/Providers/Email.php:409
 msgid "Template"
 msgstr "Vorlage"
 
@@ -2984,8 +3098,12 @@ msgid "Missing Fields"
 msgstr "Fehlende Felder"
 
 #: includes/Assets/Strings.php:870
-msgid "The following fields are referenced in the provider but not present in the form:"
-msgstr "Die folgenden Felder werden im Provider verwendet, sind aber nicht im Formular vorhanden:"
+msgid ""
+"The following fields are referenced in the provider but not present in the "
+"form:"
+msgstr ""
+"Die folgenden Felder werden im Provider verwendet, sind aber nicht im "
+"Formular vorhanden:"
 
 #: includes/Assets/Strings.php:871
 msgid "Add Missing Fields"
@@ -2996,8 +3114,11 @@ msgid "Admin Bar Menu"
 msgstr "Menü in der Admin-Leiste"
 
 #: includes/Assets/Strings.php:875
-msgid "Show Streamery Forms in the WordPress admin bar with an unread entries count."
-msgstr "Streamery Forms mit der Anzahl ungelesener Einträge in der WordPress-Admin-Leiste anzeigen."
+msgid ""
+"Show Streamery Forms in the WordPress admin bar with an unread entries count."
+msgstr ""
+"Streamery Forms mit der Anzahl ungelesener Einträge in der WordPress-Admin-"
+"Leiste anzeigen."
 
 #: includes/Assets/Strings.php:876
 msgid "Admin bar menu has been enabled."
@@ -3092,8 +3213,13 @@ msgid "Support Streamery Forms"
 msgstr "Streamery Forms unterstützen"
 
 #: includes/Assets/Strings.php:906
-msgid "Streamery Forms is free, with no pro version and no locked features. If it saves you time, a coffee helps keep it maintained."
-msgstr "Streamery Forms ist kostenlos, ohne Pro-Version und ohne gesperrte Funktionen. Wenn es Ihnen Zeit spart, hilft ein Kaffee bei der Weiterentwicklung."
+msgid ""
+"Streamery Forms is free, with no pro version and no locked features. If it "
+"saves you time, a coffee helps keep it maintained."
+msgstr ""
+"Streamery Forms ist kostenlos, ohne Pro-Version und ohne gesperrte "
+"Funktionen. Wenn es Ihnen Zeit spart, hilft ein Kaffee bei der "
+"Weiterentwicklung."
 
 #. translators: %d: submission milestone, e.g. 50.
 #: includes/Assets/Strings.php:908
@@ -3101,8 +3227,12 @@ msgid "%d+ submissions collected"
 msgstr "%d+ Übermittlungen gesammelt"
 
 #: includes/Assets/Strings.php:909
-msgid "Glad Streamery Forms is working for you. If you like it, a coffee or a quick review helps a lot."
-msgstr "Schön, dass Streamery Forms für Sie funktioniert. Wenn es Ihnen gefällt, helfen ein Kaffee oder eine kurze Bewertung sehr."
+msgid ""
+"Glad Streamery Forms is working for you. If you like it, a coffee or a quick "
+"review helps a lot."
+msgstr ""
+"Schön, dass Streamery Forms für Sie funktioniert. Wenn es Ihnen gefällt, "
+"helfen ein Kaffee oder eine kurze Bewertung sehr."
 
 #: includes/Assets/Strings.php:910
 msgid "Buy a coffee"
@@ -3414,7 +3544,8 @@ msgstr "mailbox_id und name sind erforderlich."
 
 #: includes/Controllers/InboxFolders/Actions.php:103
 msgid "Parent folder not found or does not belong to this mailbox."
-msgstr "Übergeordneter Ordner nicht gefunden oder gehört nicht zu diesem Postfach."
+msgstr ""
+"Übergeordneter Ordner nicht gefunden oder gehört nicht zu diesem Postfach."
 
 #: includes/Controllers/InboxFolders/Actions.php:123
 msgid "Folder created successfully."
@@ -3562,7 +3693,8 @@ msgstr "SMTP-Host ist erforderlich, wenn SMTP aktiviert ist."
 
 #: includes/Controllers/Settings/Actions.php:121
 msgid "SMTP username is required when authentication is enabled."
-msgstr "SMTP-Benutzername ist erforderlich, wenn die Authentifizierung aktiviert ist."
+msgstr ""
+"SMTP-Benutzername ist erforderlich, wenn die Authentifizierung aktiviert ist."
 
 #: includes/Controllers/Settings/Actions.php:129
 msgid "Invalid from email address."
@@ -3587,7 +3719,9 @@ msgstr "SMTP ist nicht aktiviert."
 #: includes/Controllers/Settings/Actions.php:229
 #: includes/Controllers/Settings/Actions.php:311
 msgid "Invalid test email address. Please provide a valid email address."
-msgstr "Ungültige Test-E-Mail-Adresse. Bitte geben Sie eine gültige E-Mail-Adresse an."
+msgstr ""
+"Ungültige Test-E-Mail-Adresse. Bitte geben Sie eine gültige E-Mail-Adresse "
+"an."
 
 #. translators: %s: the email address that failed validation.
 #: includes/Controllers/Settings/Actions.php:243
@@ -3595,12 +3729,18 @@ msgid "Invalid test email address after sanitization: %s"
 msgstr "Ungültige Test-E-Mail-Adresse nach der Bereinigung: %s"
 
 #: includes/Controllers/Settings/Actions.php:261
-msgid "Invalid from email address. Please provide a valid email address in the From Email field."
-msgstr "Ungültige Absender-E-Mail-Adresse. Bitte geben Sie im Feld „Absender E-Mail“ eine gültige E-Mail-Adresse an."
+msgid ""
+"Invalid from email address. Please provide a valid email address in the From "
+"Email field."
+msgstr ""
+"Ungültige Absender-E-Mail-Adresse. Bitte geben Sie im Feld „Absender E-Mail“ "
+"eine gültige E-Mail-Adresse an."
 
 #: includes/Controllers/Settings/Actions.php:299
 msgid "Invalid from email address. Please provide a valid email address."
-msgstr "Ungültige Absender-E-Mail-Adresse. Bitte geben Sie eine gültige E-Mail-Adresse an."
+msgstr ""
+"Ungültige Absender-E-Mail-Adresse. Bitte geben Sie eine gültige E-Mail-"
+"Adresse an."
 
 #: includes/Controllers/Settings/Actions.php:317
 msgid "Streamery Forms SMTP Test Email"
@@ -3608,11 +3748,14 @@ msgstr "Streamery Forms SMTP-Test-E-Mail"
 
 #: includes/Controllers/Settings/Actions.php:318
 msgid "This is a test email from Streamery Forms SMTP settings."
-msgstr "Dies ist eine Test-E-Mail aus den SMTP-Einstellungen von Streamery Forms."
+msgstr ""
+"Dies ist eine Test-E-Mail aus den SMTP-Einstellungen von Streamery Forms."
 
 #: includes/Controllers/Settings/Actions.php:351
 msgid "Test email address is empty. Please provide a valid email address."
-msgstr "Die Test-E-Mail-Adresse ist leer. Bitte geben Sie eine gültige E-Mail-Adresse an."
+msgstr ""
+"Die Test-E-Mail-Adresse ist leer. Bitte geben Sie eine gültige E-Mail-"
+"Adresse an."
 
 #. translators: %s: the email address that failed validation.
 #: includes/Controllers/Settings/Actions.php:370
@@ -3625,8 +3768,12 @@ msgid "Test email sent successfully to %s."
 msgstr "Test-E-Mail erfolgreich an %s gesendet."
 
 #: includes/Controllers/Settings/Actions.php:410
-msgid "Failed to send test email. Please check your SMTP settings, credentials, and server configuration."
-msgstr "Test-E-Mail konnte nicht gesendet werden. Bitte prüfen Sie Ihre SMTP-Einstellungen, Zugangsdaten und Serverkonfiguration."
+msgid ""
+"Failed to send test email. Please check your SMTP settings, credentials, and "
+"server configuration."
+msgstr ""
+"Test-E-Mail konnte nicht gesendet werden. Bitte prüfen Sie Ihre SMTP-"
+"Einstellungen, Zugangsdaten und Serverkonfiguration."
 
 #: includes/Controllers/Settings/Actions.php:431
 msgid "You do not have permission to view CAPTCHA settings."
@@ -3685,11 +3832,13 @@ msgstr "Diagramme sind jetzt ausgeblendet."
 
 #: includes/Controllers/Settings/Actions.php:957
 msgid "All Streamery Forms data will be deleted when the plugin is deleted."
-msgstr "Alle Daten von Streamery Forms werden beim Löschen des Plugins gelöscht."
+msgstr ""
+"Alle Daten von Streamery Forms werden beim Löschen des Plugins gelöscht."
 
 #: includes/Controllers/Settings/Actions.php:958
 msgid "Streamery Forms data will be kept when the plugin is deleted."
-msgstr "Die Daten von Streamery Forms bleiben beim Löschen des Plugins erhalten."
+msgstr ""
+"Die Daten von Streamery Forms bleiben beim Löschen des Plugins erhalten."
 
 #: includes/Controllers/Settings/Actions.php:1020
 msgid "Admin bar menu enabled."
@@ -3786,8 +3935,16 @@ msgid "Error in Provider \"%1$s\": %2$s"
 msgstr "Fehler im Anbieter „%1$s“: %2$s"
 
 #: includes/Core/Crypto.php:136
-msgid "Streamery Forms: the libsodium PHP extension is not available on this server, so secrets you save (SMTP password, CAPTCHA keys) are stored in plain text rather than encrypted. Ask your host to enable the sodium extension."
-msgstr "Streamery Forms: Die PHP-Erweiterung libsodium ist auf diesem Server nicht verfügbar. Gespeicherte Geheimnisse (SMTP-Passwort, CAPTCHA-Schlüssel) werden deshalb im Klartext statt verschlüsselt abgelegt. Bitten Sie Ihren Hoster, die Erweiterung sodium zu aktivieren."
+msgid ""
+"Streamery Forms: the libsodium PHP extension is not available on this "
+"server, so secrets you save (SMTP password, CAPTCHA keys) are stored in "
+"plain text rather than encrypted. Ask your host to enable the sodium "
+"extension."
+msgstr ""
+"Streamery Forms: Die PHP-Erweiterung libsodium ist auf diesem Server nicht "
+"verfügbar. Gespeicherte Geheimnisse (SMTP-Passwort, CAPTCHA-Schlüssel) "
+"werden deshalb im Klartext statt verschlüsselt abgelegt. Bitten Sie Ihren "
+"Hoster, die Erweiterung sodium zu aktivieren."
 
 #: includes/Core/Deactivate.php:74
 msgid "Deactivate Streamery Forms"
@@ -3803,15 +3960,21 @@ msgstr "Plugin nur deaktivieren"
 
 #: includes/Core/Deactivate.php:77
 msgid "Keep all data and settings. You can reactivate the plugin later."
-msgstr "Alle Daten und Einstellungen behalten. Sie können das Plugin später wieder aktivieren."
+msgstr ""
+"Alle Daten und Einstellungen behalten. Sie können das Plugin später wieder "
+"aktivieren."
 
 #: includes/Core/Deactivate.php:78
 msgid "Disable and remove database tables"
 msgstr "Deaktivieren und Datenbanktabellen entfernen"
 
 #: includes/Core/Deactivate.php:79
-msgid "This will permanently delete all form entries, accounts, and settings. This action cannot be undone."
-msgstr "Dies wird alle Formulareinträge, Konten und Einstellungen dauerhaft löschen. Diese Aktion kann nicht rückgängig gemacht werden."
+msgid ""
+"This will permanently delete all form entries, accounts, and settings. This "
+"action cannot be undone."
+msgstr ""
+"Dies wird alle Formulareinträge, Konten und Einstellungen dauerhaft löschen. "
+"Diese Aktion kann nicht rückgängig gemacht werden."
 
 #: includes/Core/Deactivate.php:81
 msgid "Continue"
@@ -3827,10 +3990,10 @@ msgstr "Datenbanktabellen erfolgreich entfernt. Plugin wird deaktiviert..."
 
 #: includes/Core/Deactivate.php:84
 msgid "Error removing database tables. Please try again."
-msgstr "Fehler beim Entfernen der Datenbanktabellen. Bitte versuchen Sie es erneut."
+msgstr ""
+"Fehler beim Entfernen der Datenbanktabellen. Bitte versuchen Sie es erneut."
 
-#: includes/Core/Privacy.php:55
-#: includes/Core/Privacy.php:69
+#: includes/Core/Privacy.php:55 includes/Core/Privacy.php:69
 msgid "Streamery Forms form submissions"
 msgstr "Formular-Übermittlungen von Streamery Forms"
 
@@ -3838,13 +4001,11 @@ msgstr "Formular-Übermittlungen von Streamery Forms"
 msgid "Form"
 msgstr "Formular"
 
-#: includes/Core/Privacy.php:97
-#: includes/Core/Privacy.php:158
+#: includes/Core/Privacy.php:97 includes/Core/Privacy.php:158
 msgid "Submitted on"
 msgstr "Übermittelt am"
 
-#: includes/Core/Privacy.php:104
-#: includes/Core/Privacy.php:159
+#: includes/Core/Privacy.php:104 includes/Core/Privacy.php:159
 msgid "IP address"
 msgstr "IP-Adresse"
 
@@ -3861,8 +4022,7 @@ msgstr "Formular-Übermittlung %d konnte nicht gelöscht werden."
 msgid "Default skin for Streamery Forms."
 msgstr "Standard-Design für Streamery Forms."
 
-#: includes/Core/SpamProtection.php:61
-#: includes/Core/SpamProtection.php:65
+#: includes/Core/SpamProtection.php:61 includes/Core/SpamProtection.php:65
 msgid "Submission rejected."
 msgstr "Übermittlung abgelehnt."
 
@@ -3883,8 +4043,12 @@ msgid "Subject for the entry. Placeholders like {form_title} will be replaced."
 msgstr "Betreff für den Eintrag. Platzhalter wie {form_title} werden ersetzt."
 
 #: includes/Providers/Database.php:216
-msgid "Email address of the sender that will be stored in the entry. Placeholders like {field_email} can be used."
-msgstr "E-Mail-Adresse des Absenders, die im Eintrag gespeichert wird. Platzhalter wie {field_email} können verwendet werden."
+msgid ""
+"Email address of the sender that will be stored in the entry. Placeholders "
+"like {field_email} can be used."
+msgstr ""
+"E-Mail-Adresse des Absenders, die im Eintrag gespeichert wird. Platzhalter "
+"wie {field_email} können verwendet werden."
 
 #: includes/Providers/Email.php:48
 msgid "Email Notification"
@@ -3903,12 +4067,21 @@ msgid "Email subject. Placeholders like {form_title} will be replaced."
 msgstr "E-Mail-Betreff. Platzhalter wie {form_title} werden ersetzt."
 
 #: includes/Providers/Email.php:387
-msgid "Email message. HTML allowed. Placeholders like {field_name} will be replaced. Use {content} to inject form-specific content when the form has \"Use provider layout\" enabled."
-msgstr "E-Mail-Text. HTML ist erlaubt. Platzhalter wie {field_name} werden ersetzt. Mit {content} fügen Sie formularspezifischen Inhalt ein, wenn im Formular „Layout des Anbieters verwenden“ aktiviert ist."
+msgid ""
+"Email message. HTML allowed. Placeholders like {field_name} will be "
+"replaced. Use {content} to inject form-specific content when the form has "
+"\"Use provider layout\" enabled."
+msgstr ""
+"E-Mail-Text. HTML ist erlaubt. Platzhalter wie {field_name} werden ersetzt. "
+"Mit {content} fügen Sie formularspezifischen Inhalt ein, wenn im Formular "
+"„Layout des Anbieters verwenden“ aktiviert ist."
 
 #: includes/Providers/Email.php:396
-msgid "Email address of the sender. Placeholders like {field_email} can be used."
-msgstr "E-Mail-Adresse des Absenders. Platzhalter wie {field_email} können verwendet werden."
+msgid ""
+"Email address of the sender. Placeholders like {field_email} can be used."
+msgstr ""
+"E-Mail-Adresse des Absenders. Platzhalter wie {field_email} können verwendet "
+"werden."
 
 #: includes/Providers/Email.php:404
 msgid "Name of the sender."
@@ -3941,15 +4114,21 @@ msgstr "Die Webhook-URL muss http oder https verwenden."
 
 #: includes/Providers/Webhook.php:282
 msgid "Webhook URL points at a private or local address, which is not allowed."
-msgstr "Die Webhook-URL verweist auf eine private oder lokale Adresse, was nicht erlaubt ist."
+msgstr ""
+"Die Webhook-URL verweist auf eine private oder lokale Adresse, was nicht "
+"erlaubt ist."
 
 #: includes/Providers/Webhook.php:605
 msgid "Endpoint URL"
 msgstr "Endpunkt-URL"
 
 #: includes/Providers/Webhook.php:609
-msgid "The https URL that submissions are sent to. Private and local addresses are blocked."
-msgstr "Die https-URL, an die Übermittlungen gesendet werden. Private und lokale Adressen sind gesperrt."
+msgid ""
+"The https URL that submissions are sent to. Private and local addresses are "
+"blocked."
+msgstr ""
+"Die https-URL, an die Übermittlungen gesendet werden. Private und lokale "
+"Adressen sind gesperrt."
 
 #: includes/Providers/Webhook.php:614
 msgid "HTTP Method"
@@ -4012,8 +4191,12 @@ msgid "Sign payload (HMAC)"
 msgstr "Payload signieren (HMAC)"
 
 #: includes/Providers/Webhook.php:694
-msgid "Adds X-Streamery-Forms-Timestamp and X-Streamery-Forms-Signature headers so the receiver can verify the payload."
-msgstr "Fügt die Header X-Streamery-Forms-Timestamp und X-Streamery-Forms-Signature hinzu, damit der Empfänger die Payload prüfen kann."
+msgid ""
+"Adds X-Streamery-Forms-Timestamp and X-Streamery-Forms-Signature headers so "
+"the receiver can verify the payload."
+msgstr ""
+"Fügt die Header X-Streamery-Forms-Timestamp und X-Streamery-Forms-Signature "
+"hinzu, damit der Empfänger die Payload prüfen kann."
 
 #: includes/Providers/Webhook.php:698
 msgid "Signing Secret"
@@ -4021,7 +4204,8 @@ msgstr "Signatur-Geheimnis"
 
 #: includes/Providers/Webhook.php:703
 msgid "Used for the HMAC signature: sha256 over \"<timestamp>.<body>\"."
-msgstr "Wird für die HMAC-Signatur verwendet: sha256 über \"<timestamp>.<body>\"."
+msgstr ""
+"Wird für die HMAC-Signatur verwendet: sha256 über \"<timestamp>.<body>\"."
 
 #: includes/Providers/Webhook.php:707
 msgid "Custom Headers"
@@ -4048,8 +4232,13 @@ msgid "Field Mapping"
 msgstr "Feldzuordnung"
 
 #: includes/Providers/Webhook.php:731
-msgid "Map form fields to payload keys. Dot paths create nested objects (e.g. contact.email). Leave empty to send all fields unchanged."
-msgstr "Ordnen Sie Formularfelder Schlüsseln der Payload zu. Pfade mit Punkten erzeugen verschachtelte Objekte (z. B. contact.email). Leer lassen, um alle Felder unverändert zu senden."
+msgid ""
+"Map form fields to payload keys. Dot paths create nested objects (e.g. "
+"contact.email). Leave empty to send all fields unchanged."
+msgstr ""
+"Ordnen Sie Formularfelder Schlüsseln der Payload zu. Pfade mit Punkten "
+"erzeugen verschachtelte Objekte (z. B. contact.email). Leer lassen, um alle "
+"Felder unverändert zu senden."
 
 #: streamery-forms.php:46
 msgid "Streamery Forms could not start."
@@ -4057,8 +4246,15 @@ msgstr "Streamery Forms konnte nicht starten."
 
 #. translators: %s: what is missing from the installation, e.g. "vendor/autoload.php".
 #: streamery-forms.php:50
-msgid "This copy is missing its build output (%s). Install the plugin from an official release package, or run \"composer install --no-dev -o\" and \"npm install && npm run build\" in the plugin directory."
-msgstr "Dieser Installation fehlen die Build-Dateien (%s). Installieren Sie das Plugin aus einem offiziellen Release-Paket oder führen Sie im Plugin-Verzeichnis \"composer install --no-dev -o\" und \"npm install && npm run build\" aus."
+msgid ""
+"This copy is missing its build output (%s). Install the plugin from an "
+"official release package, or run \"composer install --no-dev -o\" and \"npm "
+"install && npm run build\" in the plugin directory."
+msgstr ""
+"Dieser Installation fehlen die Build-Dateien (%s). Installieren Sie das "
+"Plugin aus einem offiziellen Release-Paket oder führen Sie im Plugin-"
+"Verzeichnis \"composer install --no-dev -o\" und \"npm install && npm run "
+"build\" aus."
 
 #: src/blocks/captcha/block.json
 msgctxt "block title"
@@ -4067,8 +4263,12 @@ msgstr "CAPTCHA"
 
 #: src/blocks/captcha/block.json
 msgctxt "block description"
-msgid "CAPTCHA block for spam protection. Supports FriendlyCaptcha and Google reCAPTCHA."
-msgstr "CAPTCHA-Block zum Spamschutz. Unterstützt FriendlyCaptcha und Google reCAPTCHA."
+msgid ""
+"CAPTCHA block for spam protection. Supports FriendlyCaptcha and Google "
+"reCAPTCHA."
+msgstr ""
+"CAPTCHA-Block zum Spamschutz. Unterstützt FriendlyCaptcha und Google "
+"reCAPTCHA."
 
 #: src/blocks/checkbox/block.json
 msgctxt "block title"
@@ -4097,8 +4297,12 @@ msgstr "Feldwert"
 
 #: src/blocks/field-value/block.json
 msgctxt "block description"
-msgid "Shows the current value of a form field, e.g. a name in a heading or a summary."
-msgstr "Zeigt den aktuellen Wert eines Formularfelds, z. B. einen Namen in einer Überschrift oder in einer Zusammenfassung."
+msgid ""
+"Shows the current value of a form field, e.g. a name in a heading or a "
+"summary."
+msgstr ""
+"Zeigt den aktuellen Wert eines Formularfelds, z. B. einen Namen in einer "
+"Überschrift oder in einer Zusammenfassung."
 
 #: src/blocks/field-value/block.json
 msgctxt "block keyword"
@@ -4157,8 +4361,11 @@ msgstr "HoneyPot"
 
 #: src/blocks/honeypot/block.json
 msgctxt "block description"
-msgid "Hidden field for spam detection. Bots will fill this field, humans won't."
-msgstr "Verstecktes Feld zur Spam-Erkennung. Bots füllen dieses Feld aus, Menschen nicht."
+msgid ""
+"Hidden field for spam detection. Bots will fill this field, humans won't."
+msgstr ""
+"Verstecktes Feld zur Spam-Erkennung. Bots füllen dieses Feld aus, Menschen "
+"nicht."
 
 #: src/blocks/input/block.json
 msgctxt "block title"
@@ -4198,7 +4405,8 @@ msgstr "Fortschritt speichern"
 #: src/blocks/save-progress/block.json
 msgctxt "block description"
 msgid "Save form progress to continue later in Streamery Forms."
-msgstr "Formularfortschritt speichern, um später in Streamery Forms fortzufahren."
+msgstr ""
+"Formularfortschritt speichern, um später in Streamery Forms fortzufahren."
 
 #: src/blocks/select/block.json
 msgctxt "block title"
@@ -4238,7 +4446,9 @@ msgstr "Schritt"
 #: src/blocks/step/block.json
 msgctxt "block description"
 msgid "Step container block for multi-step forms in Streamery Forms."
-msgstr "Container-Block für einen Schritt in mehrstufigen Formularen in Streamery Forms."
+msgstr ""
+"Container-Block für einen Schritt in mehrstufigen Formularen in Streamery "
+"Forms."
 
 #: src/blocks/submit/block.json
 msgctxt "block title"
@@ -4287,8 +4497,14 @@ msgid "Delivery mode"
 msgstr "Versandmodus"
 
 #: includes/Assets/Strings.php:131
-msgid "How emails, webhooks and other integrations are sent after a submission. In the background, visitors get their confirmation right away and failed deliveries are retried automatically."
-msgstr "Wie E-Mails, Webhooks und andere Integrationen nach einer Übermittlung gesendet werden. Im Hintergrund erhalten Besucher sofort ihre Bestätigung, und fehlgeschlagene Zustellungen werden automatisch wiederholt."
+msgid ""
+"How emails, webhooks and other integrations are sent after a submission. In "
+"the background, visitors get their confirmation right away and failed "
+"deliveries are retried automatically."
+msgstr ""
+"Wie E-Mails, Webhooks und andere Integrationen nach einer Übermittlung "
+"gesendet werden. Im Hintergrund erhalten Besucher sofort ihre Bestätigung, "
+"und fehlgeschlagene Zustellungen werden automatisch wiederholt."
 
 #: includes/Assets/Strings.php:132
 msgid "Automatic (recommended)"
@@ -4307,8 +4523,12 @@ msgid "Currently sending in the background."
 msgstr "Derzeit wird im Hintergrund gesendet."
 
 #: includes/Assets/Strings.php:136
-msgid "Currently sending immediately (safe mode), because background sending is not available."
-msgstr "Derzeit wird sofort gesendet (Sicherheitsmodus), weil der Versand im Hintergrund nicht verfügbar ist."
+msgid ""
+"Currently sending immediately (safe mode), because background sending is not "
+"available."
+msgstr ""
+"Derzeit wird sofort gesendet (Sicherheitsmodus), weil der Versand im "
+"Hintergrund nicht verfügbar ist."
 
 #: includes/Assets/Strings.php:137
 #: includes/Controllers/Settings/Actions.php:654
@@ -4320,8 +4540,15 @@ msgid "Keep delivery details"
 msgstr "Zustelldetails aufbewahren"
 
 #: includes/Assets/Strings.php:139
-msgid "How long the sent data and the response of each delivery attempt are stored. Older details are removed once a day; status, code and error remain. Everything is deleted together with its entry."
-msgstr "Wie lange die gesendeten Daten und die Antwort jedes Zustellversuchs gespeichert werden. Ältere Details werden einmal täglich entfernt; Status, Code und Fehler bleiben erhalten. Alles wird zusammen mit dem zugehörigen Eintrag gelöscht."
+msgid ""
+"How long the sent data and the response of each delivery attempt are stored. "
+"Older details are removed once a day; status, code and error remain. "
+"Everything is deleted together with its entry."
+msgstr ""
+"Wie lange die gesendeten Daten und die Antwort jedes Zustellversuchs "
+"gespeichert werden. Ältere Details werden einmal täglich entfernt; Status, "
+"Code und Fehler bleiben erhalten. Alles wird zusammen mit dem zugehörigen "
+"Eintrag gelöscht."
 
 #: includes/Assets/Strings.php:140
 msgid "Do not store"
@@ -4343,7 +4570,8 @@ msgstr "Systemstatus"
 
 #: includes/Assets/Strings.php:147
 msgid "Shows whether everything needed to send submissions is in place."
-msgstr "Zeigt, ob alles vorhanden ist, was zum Senden der Übermittlungen nötig ist."
+msgstr ""
+"Zeigt, ob alles vorhanden ist, was zum Senden der Übermittlungen nötig ist."
 
 #: includes/Assets/Strings.php:148
 msgid "Check again"
@@ -4386,8 +4614,12 @@ msgid "E-mail me about failed deliveries"
 msgstr "Bei fehlgeschlagenen Zustellungen per E-Mail benachrichtigen"
 
 #: includes/Assets/Strings.php:158
-msgid "A summary to the site administrator when a delivery fails for good, at most once per hour and feed."
-msgstr "Eine Zusammenfassung an den Website-Administrator, wenn eine Zustellung endgültig fehlschlägt, höchstens einmal pro Stunde und Feed."
+msgid ""
+"A summary to the site administrator when a delivery fails for good, at most "
+"once per hour and feed."
+msgstr ""
+"Eine Zusammenfassung an den Website-Administrator, wenn eine Zustellung "
+"endgültig fehlschlägt, höchstens einmal pro Stunde und Feed."
 
 #: includes/Assets/Strings.php:159
 msgid "The system status could not be loaded."
@@ -4395,7 +4627,9 @@ msgstr "Der Systemstatus konnte nicht geladen werden."
 
 #: includes/Assets/Strings.php:160
 msgid "This feed seems to be broken: its last 10 deliveries failed."
-msgstr "Dieser Feed scheint defekt zu sein: Die letzten 10 Zustellungen sind fehlgeschlagen."
+msgstr ""
+"Dieser Feed scheint defekt zu sein: Die letzten 10 Zustellungen sind "
+"fehlgeschlagen."
 
 #: includes/Assets/Strings.php:916
 msgid "Deliveries"
@@ -4472,8 +4706,7 @@ msgstr "Noch kein Versuch."
 msgid "Request"
 msgstr "Anfrage"
 
-#: includes/Assets/Strings.php:937
-#: includes/Core/Privacy.php:176
+#: includes/Assets/Strings.php:937 includes/Core/Privacy.php:176
 msgid "Response"
 msgstr "Antwort"
 
@@ -4629,12 +4862,19 @@ msgid "Last error: %s"
 msgstr "Letzter Fehler: %s"
 
 #: includes/Delivery/FailureMailer.php:168
-msgid "The submissions are saved. Open the inbox to check them and send them again:"
-msgstr "Die Übermittlungen sind gespeichert. Öffnen Sie den Posteingang, um sie zu prüfen und erneut zu senden:"
+msgid ""
+"The submissions are saved. Open the inbox to check them and send them again:"
+msgstr ""
+"Die Übermittlungen sind gespeichert. Öffnen Sie den Posteingang, um sie zu "
+"prüfen und erneut zu senden:"
 
 #: includes/Delivery/FailureMailer.php:170
-msgid "You receive this e-mail at most once per hour and feed. You can switch it off under Settings → System status."
-msgstr "Sie erhalten diese E-Mail höchstens einmal pro Stunde und Feed. Sie können sie unter Einstellungen → Systemstatus abschalten."
+msgid ""
+"You receive this e-mail at most once per hour and feed. You can switch it "
+"off under Settings → System status."
+msgstr ""
+"Sie erhalten diese E-Mail höchstens einmal pro Stunde und Feed. Sie können "
+"sie unter Einstellungen → Systemstatus abschalten."
 
 #: includes/Delivery/HttpClassifier.php:54
 msgid "No HTTP status received."
@@ -4650,7 +4890,9 @@ msgstr "Der Versuch wurde nicht innerhalb von 10 Minuten abgeschlossen."
 
 #: includes/Providers/Email.php:109
 msgid "wp_mail() returned false. Check the mail configuration of the site."
-msgstr "wp_mail() hat false zurückgegeben. Prüfen Sie die E-Mail-Konfiguration der Website."
+msgstr ""
+"wp_mail() hat false zurückgegeben. Prüfen Sie die E-Mail-Konfiguration der "
+"Website."
 
 #: includes/Providers/Email.php:321
 msgid "The recipient address is missing or invalid."
@@ -4688,8 +4930,12 @@ msgid "Database tables"
 msgstr "Datenbanktabellen"
 
 #: includes/SystemStatus/Checks/Database.php:84
-msgid "Run the migration. If it fails, the database user needs the right to create and alter tables."
-msgstr "Führen Sie die Migration aus. Schlägt sie fehl, benötigt der Datenbankbenutzer das Recht, Tabellen anzulegen und zu ändern."
+msgid ""
+"Run the migration. If it fails, the database user needs the right to create "
+"and alter tables."
+msgstr ""
+"Führen Sie die Migration aus. Schlägt sie fehl, benötigt der "
+"Datenbankbenutzer das Recht, Tabellen anzulegen und zu ändern."
 
 #: includes/SystemStatus/Checks/Feeds.php:28
 msgid "Feeds"
@@ -4709,8 +4955,12 @@ msgid "No feed seems to be broken."
 msgstr "Kein Feed scheint defekt zu sein."
 
 #: includes/SystemStatus/Checks/Feeds.php:51
-msgid "Check the settings of the feed under Settings → Providers. It stays active, so no submission is held back."
-msgstr "Prüfen Sie die Einstellungen des Feeds unter Einstellungen → Provider. Er bleibt aktiv, damit keine Übermittlung zurückgehalten wird."
+msgid ""
+"Check the settings of the feed under Settings → Providers. It stays active, "
+"so no submission is held back."
+msgstr ""
+"Prüfen Sie die Einstellungen des Feeds unter Einstellungen → Provider. Er "
+"bleibt aktiv, damit keine Übermittlung zurückgehalten wird."
 
 #: includes/SystemStatus/Checks/InstantDelivery.php:31
 msgid "Instant sending"
@@ -4721,16 +4971,24 @@ msgid "Send after the response"
 msgstr "Versand nach der Antwort"
 
 #: includes/SystemStatus/Checks/InstantDelivery.php:49
-msgid "fastcgi_finish_request() and litespeed_finish_request() are not available."
-msgstr "fastcgi_finish_request() und litespeed_finish_request() sind nicht verfügbar."
+msgid ""
+"fastcgi_finish_request() and litespeed_finish_request() are not available."
+msgstr ""
+"fastcgi_finish_request() und litespeed_finish_request() sind nicht verfügbar."
 
 #: includes/SystemStatus/Checks/InstantDelivery.php:50
 msgid "The response can be finished before the deliveries are sent."
-msgstr "Die Antwort kann abgeschlossen werden, bevor die Zustellungen gesendet werden."
+msgstr ""
+"Die Antwort kann abgeschlossen werden, bevor die Zustellungen gesendet "
+"werden."
 
 #: includes/SystemStatus/Checks/InstantDelivery.php:51
-msgid "PHP-FPM or LiteSpeed provide this. Without it, the loopback request is used instead."
-msgstr "PHP-FPM oder LiteSpeed bieten diese Funktion. Ohne sie wird stattdessen die Loopback-Anfrage verwendet."
+msgid ""
+"PHP-FPM or LiteSpeed provide this. Without it, the loopback request is used "
+"instead."
+msgstr ""
+"PHP-FPM oder LiteSpeed bieten diese Funktion. Ohne sie wird stattdessen die "
+"Loopback-Anfrage verwendet."
 
 #: includes/SystemStatus/Checks/InstantDelivery.php:55
 msgid "Loopback request"
@@ -4738,8 +4996,12 @@ msgstr "Loopback-Anfrage"
 
 #. translators: %s: URL of the endpoint.
 #: includes/SystemStatus/Checks/InstantDelivery.php:58
-msgid "The server must be allowed to call itself at %s. Check firewall, password protection, security plugins and DNS."
-msgstr "Der Server muss sich selbst unter %s aufrufen dürfen. Prüfen Sie Firewall, Passwortschutz, Sicherheits-Plugins und DNS."
+msgid ""
+"The server must be allowed to call itself at %s. Check firewall, password "
+"protection, security plugins and DNS."
+msgstr ""
+"Der Server muss sich selbst unter %s aufrufen dürfen. Prüfen Sie Firewall, "
+"Passwortschutz, Sicherheits-Plugins und DNS."
 
 #: includes/SystemStatus/Checks/InstantDelivery.php:63
 msgid "Not tested yet."
@@ -4764,12 +5026,18 @@ msgid "Mail transport"
 msgstr "E-Mail-Versandweg"
 
 #: includes/SystemStatus/Checks/Mail.php:46
-msgid "No SMTP plugin or mailbox detected. WordPress sends through the server, which often ends up as spam."
-msgstr "Weder ein SMTP-Plugin noch ein Postfach wurde erkannt. WordPress sendet über den Server, was oft im Spam landet."
+msgid ""
+"No SMTP plugin or mailbox detected. WordPress sends through the server, "
+"which often ends up as spam."
+msgstr ""
+"Weder ein SMTP-Plugin noch ein Postfach wurde erkannt. WordPress sendet über "
+"den Server, was oft im Spam landet."
 
 #: includes/SystemStatus/Checks/Mail.php:47
 msgid "Configure SMTP under Settings → SMTP or install an SMTP plugin."
-msgstr "Richten Sie SMTP unter Einstellungen → SMTP ein oder installieren Sie ein SMTP-Plugin."
+msgstr ""
+"Richten Sie SMTP unter Einstellungen → SMTP ein oder installieren Sie ein "
+"SMTP-Plugin."
 
 #: includes/SystemStatus/Checks/Mail.php:55
 #: includes/SystemStatus/Checks/Mail.php:66
@@ -4778,7 +5046,8 @@ msgstr "E-Mail-Fehler (24 Stunden)"
 
 #: includes/SystemStatus/Checks/Mail.php:55
 msgid "E-mail logging is off, so there is no error rate."
-msgstr "Die E-Mail-Protokollierung ist deaktiviert, daher gibt es keine Fehlerquote."
+msgstr ""
+"Die E-Mail-Protokollierung ist deaktiviert, daher gibt es keine Fehlerquote."
 
 #. translators: 1: failed e-mails, 2: all e-mails.
 #: includes/SystemStatus/Checks/Mail.php:70
@@ -4798,8 +5067,12 @@ msgid "Time zone"
 msgstr "Zeitzone"
 
 #: includes/SystemStatus/Checks/Misc.php:44
-msgid "Choose a city under Settings → General. It is used for timestamps and deletion periods."
-msgstr "Wählen Sie unter Einstellungen → Allgemein eine Stadt. Sie wird für Zeitstempel und Löschfristen verwendet."
+msgid ""
+"Choose a city under Settings → General. It is used for timestamps and "
+"deletion periods."
+msgstr ""
+"Wählen Sie unter Einstellungen → Allgemein eine Stadt. Sie wird für "
+"Zeitstempel und Löschfristen verwendet."
 
 #: includes/SystemStatus/Checks/Outbound.php:28
 msgid "Outgoing requests"
@@ -4819,8 +5092,12 @@ msgid "Outgoing requests are possible."
 msgstr "Ausgehende Anfragen sind möglich."
 
 #: includes/SystemStatus/Checks/Outbound.php:70
-msgid "Add the webhook hosts to WP_ACCESSIBLE_HOSTS, or ask your host to enable cURL and OpenSSL."
-msgstr "Fügen Sie die Webhook-Hosts zu WP_ACCESSIBLE_HOSTS hinzu oder bitten Sie Ihren Hoster, cURL und OpenSSL zu aktivieren."
+msgid ""
+"Add the webhook hosts to WP_ACCESSIBLE_HOSTS, or ask your host to enable "
+"cURL and OpenSSL."
+msgstr ""
+"Fügen Sie die Webhook-Hosts zu WP_ACCESSIBLE_HOSTS hinzu oder bitten Sie "
+"Ihren Hoster, cURL und OpenSSL zu aktivieren."
 
 #: includes/SystemStatus/Checks/Platform.php:27
 msgid "Platform"
@@ -4851,8 +5128,12 @@ msgid "Action Scheduler"
 msgstr "Action Scheduler"
 
 #: includes/SystemStatus/Checks/Queue.php:89
-msgid "Reinstall Streamery Forms from an official release package. If the tables are missing, deactivate and activate the plugin."
-msgstr "Installieren Sie Streamery Forms erneut aus einem offiziellen Release-Paket. Fehlen die Tabellen, deaktivieren und aktivieren Sie das Plugin."
+msgid ""
+"Reinstall Streamery Forms from an official release package. If the tables "
+"are missing, deactivate and activate the plugin."
+msgstr ""
+"Installieren Sie Streamery Forms erneut aus einem offiziellen Release-Paket. "
+"Fehlen die Tabellen, deaktivieren und aktivieren Sie das Plugin."
 
 #: includes/SystemStatus/Checks/Queue.php:92
 msgid "The Action Scheduler is not loaded."
@@ -4881,12 +5162,19 @@ msgid "The first run is expected within a few minutes."
 msgstr "Der erste Lauf wird innerhalb weniger Minuten erwartet."
 
 #: includes/SystemStatus/Checks/Queue.php:154
-msgid "Deliveries are still sent right after a submission, but failed ones are not retried automatically."
-msgstr "Zustellungen werden weiterhin direkt nach einer Übermittlung gesendet, fehlgeschlagene aber nicht automatisch wiederholt."
+msgid ""
+"Deliveries are still sent right after a submission, but failed ones are not "
+"retried automatically."
+msgstr ""
+"Zustellungen werden weiterhin direkt nach einer Übermittlung gesendet, "
+"fehlgeschlagene aber nicht automatisch wiederholt."
 
 #: includes/SystemStatus/Checks/Queue.php:155
-msgid "The queue is not running and there is no other way to send in the background."
-msgstr "Die Warteschlange läuft nicht, und es gibt keinen anderen Weg, im Hintergrund zu senden."
+msgid ""
+"The queue is not running and there is no other way to send in the background."
+msgstr ""
+"Die Warteschlange läuft nicht, und es gibt keinen anderen Weg, im "
+"Hintergrund zu senden."
 
 #: includes/SystemStatus/Checks/Queue.php:167
 msgid "WP-Cron"
@@ -4898,7 +5186,8 @@ msgstr "WP-Cron ist aktiviert. Er läuft nur, wenn die Website besucht wird."
 
 #: includes/SystemStatus/Checks/Queue.php:181
 msgid "DISABLE_WP_CRON is set, but no real cron job seems to run."
-msgstr "DISABLE_WP_CRON ist gesetzt, aber es scheint kein echter Cronjob zu laufen."
+msgstr ""
+"DISABLE_WP_CRON ist gesetzt, aber es scheint kein echter Cronjob zu laufen."
 
 #: includes/SystemStatus/Checks/Queue.php:186
 msgid "DISABLE_WP_CRON is set and the queue is running."
@@ -4906,8 +5195,11 @@ msgstr "DISABLE_WP_CRON ist gesetzt, und die Warteschlange läuft."
 
 #. translators: %s: example crontab line.
 #: includes/SystemStatus/Checks/Queue.php:197
-msgid "Set up a real cron job that calls WordPress every 5 minutes, for example: %s"
-msgstr "Richten Sie einen echten Cronjob ein, der WordPress alle 5 Minuten aufruft, zum Beispiel: %s"
+msgid ""
+"Set up a real cron job that calls WordPress every 5 minutes, for example: %s"
+msgstr ""
+"Richten Sie einen echten Cronjob ein, der WordPress alle 5 Minuten aufruft, "
+"zum Beispiel: %s"
 
 #: includes/SystemStatus/Checks/Queue.php:230
 msgid "Overdue deliveries"
@@ -4927,8 +5219,12 @@ msgid "Failed queue jobs (24 hours)"
 msgstr "Fehlgeschlagene Jobs der Warteschlange (24 Stunden)"
 
 #: includes/SystemStatus/Checks/Queue.php:273
-msgid "See Tools → Scheduled Actions, group \"streamery-forms\", for the error messages."
-msgstr "Die Fehlermeldungen finden Sie unter Werkzeuge → Geplante Aktionen, Gruppe „streamery-forms“."
+msgid ""
+"See Tools → Scheduled Actions, group \"streamery-forms\", for the error "
+"messages."
+msgstr ""
+"Die Fehlermeldungen finden Sie unter Werkzeuge → Geplante Aktionen, Gruppe "
+"„streamery-forms“."
 
 #: includes/SystemStatus/Checks/Rest.php:27
 msgid "REST API"
@@ -4944,7 +5240,9 @@ msgstr "Die Submit-Route ist registriert."
 
 #: includes/SystemStatus/Checks/Rest.php:47
 msgid "The submit route is not registered. Forms cannot be sent."
-msgstr "Die Submit-Route ist nicht registriert. Formulare können nicht gesendet werden."
+msgstr ""
+"Die Submit-Route ist nicht registriert. Formulare können nicht gesendet "
+"werden."
 
 #: includes/SystemStatus/Checks/Rest.php:48
 msgid "Check whether a plugin disables or restricts the REST API."
@@ -4961,7 +5259,9 @@ msgstr "Schlüssel fehlen für: %s"
 
 #: includes/SystemStatus/Checks/SpamKeys.php:72
 msgid "A form has a CAPTCHA block, but no CAPTCHA service is set up."
-msgstr "Ein Formular enthält einen CAPTCHA-Block, aber es ist kein CAPTCHA-Dienst eingerichtet."
+msgstr ""
+"Ein Formular enthält einen CAPTCHA-Block, aber es ist kein CAPTCHA-Dienst "
+"eingerichtet."
 
 #: includes/SystemStatus/Checks/SpamKeys.php:74
 msgid "CAPTCHA keys are set."
@@ -4977,7 +5277,9 @@ msgstr "CAPTCHA-Schlüssel"
 
 #: includes/SystemStatus/Checks/SpamKeys.php:83
 msgid "Enter site key and secret key under Settings → CAPTCHA."
-msgstr "Tragen Sie Website-Schlüssel und geheimen Schlüssel unter Einstellungen → CAPTCHA ein."
+msgstr ""
+"Tragen Sie Website-Schlüssel und geheimen Schlüssel unter Einstellungen → "
+"CAPTCHA ein."
 
 #: includes/SystemStatus/Checks/Uploads.php:28
 msgid "Uploads"
@@ -5009,24 +5311,37 @@ msgid "Server: %1$d MB, largest file field: %2$d MB"
 msgstr "Server: %1$d MB, größtes Dateifeld: %2$d MB"
 
 #: includes/SystemStatus/Checks/Uploads.php:68
-msgid "Raise upload_max_filesize and post_max_size, or lower the limit of the file field."
-msgstr "Erhöhen Sie upload_max_filesize und post_max_size oder senken Sie das Limit des Dateifelds."
+msgid ""
+"Raise upload_max_filesize and post_max_size, or lower the limit of the file "
+"field."
+msgstr ""
+"Erhöhen Sie upload_max_filesize und post_max_size oder senken Sie das Limit "
+"des Dateifelds."
 
 #: includes/SystemStatus/Notices.php:74
 msgid "the Action Scheduler is not available"
 msgstr "der Action Scheduler nicht verfügbar ist"
 
 #: includes/SystemStatus/Notices.php:75
-msgid "the queue is not running (no run for more than 30 minutes, or none yet) and neither sending after the response nor the loopback request works"
-msgstr "die Warteschlange nicht läuft (seit mehr als 30 Minuten oder noch gar nicht gelaufen) und weder der Versand nach der Antwort noch die Loopback-Anfrage funktioniert"
+msgid ""
+"the queue is not running (no run for more than 30 minutes, or none yet) and "
+"neither sending after the response nor the loopback request works"
+msgstr ""
+"die Warteschlange nicht läuft (seit mehr als 30 Minuten oder noch gar nicht "
+"gelaufen) und weder der Versand nach der Antwort noch die Loopback-Anfrage "
+"funktioniert"
 
 #. translators: %s: reason.
 #: includes/SystemStatus/Notices.php:79
-msgid "Safe mode is active because %s. New submissions are sent immediately. Background sending resumes automatically once the problem is fixed."
-msgstr "Der Sicherheitsmodus ist aktiv, weil %s. Neue Übermittlungen werden sofort gesendet. Der Versand im Hintergrund wird automatisch fortgesetzt, sobald das Problem behoben ist."
+msgid ""
+"Safe mode is active because %s. New submissions are sent immediately. "
+"Background sending resumes automatically once the problem is fixed."
+msgstr ""
+"Der Sicherheitsmodus ist aktiv, weil %s. Neue Übermittlungen werden sofort "
+"gesendet. Der Versand im Hintergrund wird automatisch fortgesetzt, sobald "
+"das Problem behoben ist."
 
-#: includes/SystemStatus/Notices.php:136
-#: includes/SystemStatus/Notices.php:149
+#: includes/SystemStatus/Notices.php:136 includes/SystemStatus/Notices.php:149
 #: includes/SystemStatus/SiteHealth.php:85
 msgid "Open system status"
 msgstr "Systemstatus öffnen"
@@ -5039,9 +5354,14 @@ msgstr "Streamery Forms hat Probleme gefunden: %s"
 #. translators: %d: number of deliveries.
 #: includes/SystemStatus/Notices.php:160
 msgid "Streamery Forms: %d delivery failed for good in the last 7 days."
-msgid_plural "Streamery Forms: %d deliveries failed for good in the last 7 days."
-msgstr[0] "Streamery Forms: %d Zustellung ist in den letzten 7 Tagen endgültig fehlgeschlagen."
-msgstr[1] "Streamery Forms: %d Zustellungen sind in den letzten 7 Tagen endgültig fehlgeschlagen."
+msgid_plural ""
+"Streamery Forms: %d deliveries failed for good in the last 7 days."
+msgstr[0] ""
+"Streamery Forms: %d Zustellung ist in den letzten 7 Tagen endgültig "
+"fehlgeschlagen."
+msgstr[1] ""
+"Streamery Forms: %d Zustellungen sind in den letzten 7 Tagen endgültig "
+"fehlgeschlagen."
 
 #: includes/SystemStatus/Notices.php:164
 msgid "Open inbox"
@@ -5062,3 +5382,364 @@ msgstr "Systemstatus: Probleme gefunden"
 #: includes/Providers/Webhook.php
 msgid "The host name of the webhook URL could not be resolved."
 msgstr "Der Hostname der Webhook-URL konnte nicht aufgelöst werden."
+
+# Gravity Forms import
+msgid "Missing Gravity Forms form ID."
+msgstr "Die Gravity-Forms-Formular-ID fehlt."
+
+msgid "The content does not contain a form block."
+msgstr "Der Inhalt enthält keinen Formular-Block."
+
+msgid "Form: %s"
+msgstr "Formular: %s"
+
+msgid "%1$s – %2$s"
+msgstr "%1$s – %2$s"
+
+msgid "A honeypot field was added (it was off in Gravity Forms)."
+msgstr "Ein Honeypot-Feld wurde ergänzt (in Gravity Forms war es aus)."
+
+msgid "Step %d"
+msgstr "Schritt %d"
+
+msgid "Pages"
+msgstr "Seiten"
+
+msgid "%d pages became steps with navigation."
+msgstr "%d Seiten wurden zu Schritten mit Navigation."
+
+msgid ""
+"Field is hidden or administrative in Gravity Forms and was not taken over."
+msgstr ""
+"Das Feld ist in Gravity Forms verborgen oder administrativ und wurde nicht "
+"übernommen."
+
+msgid "Field type \"%s\" has no counterpart in Streamery Forms."
+msgstr "Der Feldtyp „%s“ hat in Streamery Forms keine Entsprechung."
+
+msgid "HTML content was put into a paragraph; check the formatting."
+msgstr ""
+"Der HTML-Inhalt steht jetzt in einem Absatz; bitte die Formatierung prüfen."
+
+msgid "Hidden fields are not supported yet; the value was not taken over."
+msgstr ""
+"Versteckte Felder werden noch nicht unterstützt; der Wert wurde nicht "
+"übernommen."
+
+msgid ""
+"CAPTCHA block added; choose and configure the provider under Settings → "
+"CAPTCHA."
+msgstr ""
+"CAPTCHA-Block ergänzt; den Anbieter unter Einstellungen → CAPTCHA wählen und "
+"einrichten."
+
+msgid "The second \"confirm e-mail\" field was left out."
+msgstr "Das zweite Feld „E-Mail bestätigen“ wurde weggelassen."
+
+msgid "Minimum and maximum of the number field were not taken over."
+msgstr "Minimum und Maximum des Zahlenfelds wurden nicht übernommen."
+
+msgid "Input field"
+msgstr "Eingabefeld"
+
+msgid "Text area"
+msgstr "Textbereich"
+
+msgid "Dropdown"
+msgstr "Auswahlliste"
+
+msgid "Multi-select became a checkbox group."
+msgstr "Die Mehrfachauswahl wurde zu einer Checkbox-Gruppe."
+
+msgid "Radio buttons"
+msgstr "Radio-Buttons"
+
+msgid "Consent checkbox"
+msgstr "Einwilligungs-Checkbox"
+
+msgid "Date field"
+msgstr "Datumsfeld"
+
+msgid "Time field"
+msgstr "Uhrzeitfeld"
+
+msgid "File upload"
+msgstr "Datei-Upload"
+
+msgid "No visible parts."
+msgstr "Keine sichtbaren Teilfelder."
+
+msgid "Split into %d separate input fields."
+msgstr "In %d einzelne Eingabefelder aufgeteilt."
+
+msgid "The default value uses a merge tag and was removed."
+msgstr "Der Standardwert nutzt einen Merge-Tag und wurde entfernt."
+
+msgid "Only the first preselected choice was kept."
+msgstr "Nur die erste vorausgewählte Option wurde übernommen."
+
+msgid ""
+"A condition could not be taken over (operator not supported); the element is "
+"always shown."
+msgstr ""
+"Eine Bedingung ließ sich nicht übernehmen (Operator nicht unterstützt); das "
+"Element wird immer angezeigt."
+
+msgid "Notification"
+msgstr "Benachrichtigung"
+
+msgid "Notification is inactive in Gravity Forms."
+msgstr "Die Benachrichtigung ist in Gravity Forms inaktiv."
+
+msgid "Event \"%s\" is not supported (only \"form submitted\")."
+msgstr "Das Ereignis „%s“ wird nicht unterstützt (nur „Formular abgeschickt“)."
+
+msgid "Sender address was not a fixed address; the site address is used."
+msgstr ""
+"Der Absender war keine feste Adresse; es wird die Adresse der Website "
+"verwendet."
+
+msgid "%s is not supported by the e-mail provider yet and was left out."
+msgstr "%s unterstützt der E-Mail-Provider noch nicht; es wurde weggelassen."
+
+msgid "No e-mail notification was created; submissions only go to the inbox."
+msgstr ""
+"Es wurde keine E-Mail-Benachrichtigung angelegt; Einsendungen landen nur im "
+"Posteingang."
+
+msgid "The recipient field no longer exists; notification left out."
+msgstr ""
+"Das Empfängerfeld gibt es nicht mehr; die Benachrichtigung wurde weggelassen."
+
+msgid "A routing rule could not be taken over; that recipient was left out."
+msgstr ""
+"Eine Routing-Regel ließ sich nicht übernehmen; dieser Empfänger wurde "
+"weggelassen."
+
+msgid "Routing became %d e-mail feeds with conditions."
+msgstr "Das Routing wurde zu %d E-Mail-Feeds mit Bedingungen."
+
+msgid "Recipient \"%s\" is not an e-mail address and was left out."
+msgstr "Der Empfänger „%s“ ist keine E-Mail-Adresse und wurde weggelassen."
+
+msgid "%d recipients became one e-mail feed each."
+msgstr "%d Empfänger wurden zu je einem E-Mail-Feed."
+
+msgid ""
+"Notification condition (\"any\") and routing could not be combined; only the "
+"routing rule applies."
+msgstr ""
+"Bedingung der Benachrichtigung („beliebige“) und Routing ließen sich nicht "
+"kombinieren; es gilt nur die Routing-Regel."
+
+msgid "Unknown merge tags left as they are: %s"
+msgstr "Unbekannte Merge-Tags blieben unverändert: %s"
+
+msgid "Confirmation"
+msgstr "Bestätigung"
+
+msgid ""
+"Conditional confirmations are not supported; only the default confirmation "
+"was taken over."
+msgstr ""
+"Bedingte Bestätigungen werden nicht unterstützt; nur die Standardbestätigung "
+"wurde übernommen."
+
+msgid ""
+"The confirmation page is not on this site; set the redirect URL by hand."
+msgstr ""
+"Die Bestätigungsseite liegt nicht auf dieser Website; bitte die "
+"Weiterleitungs-URL von Hand setzen."
+
+msgid "Redirect to the confirmation page."
+msgstr "Weiterleitung auf die Bestätigungsseite."
+
+msgid "The query string of the redirect was left out."
+msgstr "Der Query-String der Weiterleitung wurde weggelassen."
+
+msgid "Redirect after sending."
+msgstr "Weiterleitung nach dem Absenden."
+
+msgid "The confirmation text contained merge tags; they were removed."
+msgstr "Der Bestätigungstext enthielt Merge-Tags; sie wurden entfernt."
+
+msgid "Confirmation text taken over (as plain text)."
+msgstr "Bestätigungstext übernommen (als reiner Text)."
+
+msgid "Form settings"
+msgstr "Formulareinstellungen"
+
+msgid "Entry limit is not supported."
+msgstr "Ein Eintragslimit wird nicht unterstützt."
+
+msgid "Form schedule is not supported."
+msgstr "Ein Zeitplan für das Formular wird nicht unterstützt."
+
+msgid "\"Require login\" is not supported."
+msgstr "„Anmeldung erforderlich“ wird nicht unterstützt."
+
+msgid "Entries"
+msgstr "Einträge"
+
+msgid "%d entries stay in Gravity Forms; entries are not imported."
+msgstr ""
+"%d Einträge bleiben in Gravity Forms; Einträge werden nicht importiert."
+
+msgid "The file is not a Gravity Forms export (invalid JSON)."
+msgstr "Die Datei ist kein Gravity-Forms-Export (ungültiges JSON)."
+
+msgid "The file does not contain any Gravity Forms forms."
+msgstr "Die Datei enthält keine Gravity-Forms-Formulare."
+
+msgid "Streamery Forms:"
+msgstr "Streamery Forms:"
+
+msgid "Review and import"
+msgstr "Prüfen und importieren"
+
+msgid "Plan or content missing."
+msgstr "Plan oder Inhalt fehlt."
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Invalid blocks after conversion:"
+msgstr "Ungültige Blöcke nach der Umwandlung:"
+
+msgid ""
+"Replace the embedded Gravity forms on these pages? A revision of every page "
+"is saved first."
+msgstr ""
+"Die eingebundenen Gravity-Formulare auf diesen Seiten ersetzen? Von jeder "
+"Seite wird vorher eine Revision gespeichert."
+
+msgid "Replaced: %1$d in %2$d pages. Kept as shortcode: %3$d."
+msgstr "Ersetzt: %1$d auf %2$d Seiten. Als Shortcode belassen: %3$d."
+
+msgid "Not imported yet:"
+msgstr "Noch nicht importiert:"
+
+msgid "taken over"
+msgstr "übernommen"
+
+msgid "approximated"
+msgstr "angenähert"
+
+msgid "left out"
+msgstr "weggelassen"
+
+msgid "Import from Gravity Forms"
+msgstr "Import aus Gravity Forms"
+
+msgid ""
+"Each Gravity form becomes a synced pattern with a Streamery form, its "
+"notifications become e-mail feeds. Nothing is saved before you click Import. "
+"Entries stay in Gravity Forms."
+msgstr ""
+"Jedes Gravity-Formular wird zu einer synchronisierten Vorlage mit einem "
+"Streamery-Formular, seine Benachrichtigungen werden zu E-Mail-Feeds. "
+"Gespeichert wird erst, wenn Sie auf Importieren klicken. Einträge bleiben in "
+"Gravity Forms."
+
+msgid "1. Source"
+msgstr "1. Quelle"
+
+msgid "Gravity Forms on this site"
+msgstr "Gravity Forms auf dieser Website"
+
+msgid "%d forms found"
+msgstr "%d Formulare gefunden"
+
+msgid "Gravity Forms is not active (that is fine)"
+msgstr "Gravity Forms ist nicht aktiv (das ist in Ordnung)"
+
+msgid "No Gravity Forms data on this site"
+msgstr "Keine Gravity-Forms-Daten auf dieser Website"
+
+msgid "Export file (JSON)"
+msgstr "Exportdatei (JSON)"
+
+msgid "Gravity Forms → Import/Export → Export Forms on the old site."
+msgstr ""
+"Auf der alten Website: Formulare → Import/Export → Formulare exportieren."
+
+msgid "Analyze forms"
+msgstr "Formulare analysieren"
+
+msgid "2. Review and import"
+msgstr "2. Prüfen und importieren"
+
+msgid "No forms found."
+msgstr "Keine Formulare gefunden."
+
+msgid "%d fields"
+msgstr "%d Felder"
+
+msgid "%d e-mail feeds"
+msgstr "%d E-Mail-Feeds"
+
+msgid "imported, edited since"
+msgstr "importiert, seitdem bearbeitet"
+
+msgid "already imported"
+msgstr "bereits importiert"
+
+msgid "Skipped: the pattern was edited after the last import."
+msgstr "Übersprungen: Die Vorlage wurde nach dem letzten Import bearbeitet."
+
+msgid "Updated."
+msgstr "Aktualisiert."
+
+msgid "Imported."
+msgstr "Importiert."
+
+msgid "Edit pattern"
+msgstr "Vorlage bearbeiten"
+
+msgid "Import selected (%d)"
+msgstr "Auswahl importieren (%d)"
+
+msgid "Also overwrite patterns edited after the import"
+msgstr "Auch nach dem Import bearbeitete Vorlagen überschreiben"
+
+msgid "3. Embedded forms"
+msgstr "3. Eingebundene Formulare"
+
+msgid ""
+"While Gravity Forms is inactive, its shortcode and block show the imported "
+"form. You can also replace them in the content with the pattern."
+msgstr ""
+"Solange Gravity Forms inaktiv ist, zeigen Shortcode und Block das "
+"importierte Formular. Sie können sie im Inhalt auch durch die Vorlage "
+"ersetzen."
+
+msgid "Find embedded forms"
+msgstr "Eingebundene Formulare suchen"
+
+msgid "Replace with patterns"
+msgstr "Durch Vorlagen ersetzen"
+
+msgid "No page embeds a Gravity form."
+msgstr "Keine Seite bindet ein Gravity-Formular ein."
+
+msgid "Gravity forms"
+msgstr "Gravity-Formulare"
+
+msgid "replaceable"
+msgstr "ersetzbar"
+
+msgid "stays shortcode"
+msgstr "bleibt Shortcode"
+
+msgid ""
+"%d Gravity Forms form found on this site. You can import it as a Streamery "
+"form."
+msgid_plural ""
+"%d Gravity Forms forms found on this site. You can import them as Streamery "
+"forms."
+msgstr[0] ""
+"%d Gravity-Forms-Formular auf dieser Website gefunden. Sie können es als "
+"Streamery-Formular importieren."
+msgstr[1] ""
+"%d Gravity-Forms-Formulare auf dieser Website gefunden. Sie können sie als "
+"Streamery-Formulare importieren."

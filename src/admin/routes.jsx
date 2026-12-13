@@ -14,6 +14,7 @@ import CaptchaPage from "./pages/settings/captcha";
 import SystemStatusPage from "./pages/settings/system-status";
 import WelcomePage from "./pages/welcome";
 import FormsUsagePage from "./pages/forms-usage";
+import ImportPage from "./pages/import";
 
 export const router = createHashRouter([
 
@@ -38,6 +39,10 @@ export const router = createHashRouter([
       {
         path: "forms-usage",
         element: <FormsUsagePage />,
+      },
+      {
+        path: "import",
+        element: <ImportPage />,
       },
       {
         path: "settings",

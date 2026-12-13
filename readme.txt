@@ -169,6 +169,7 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 * Changed: In emails and webhooks sent after a submission, {date}, {time} and {ip_address} show the values of the submission. {ip_address} is empty if the form does not store IP addresses.
 * Changed: The webhook no longer stores the last delivery in the feed settings. Webhook requests carry the headers X-Streamery-Delivery-Id and X-Streamery-Attempt.
 * Developers: Third-party providers keep running during the submission until they return "async" from get_execution_mode(). New: deliver() with DeliveryContext and DeliveryResult.
+* New: Import from Gravity Forms. Forms, conditional logic, notifications and confirmations are converted, embedded Gravity forms keep working and can be replaced. Under Import in the admin and via WP-CLI (wp streamery-forms import gravityforms).
 * Uninstalling also removes the plugin's scheduled actions and new options. The delivery tables are removed if deleting data on uninstall is enabled.
 
 = 1.0.14 =
@@ -246,7 +247,7 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 == Upgrade Notice ==
 
 = 1.1.0 =
-Emails and webhooks are sent in the background with automatic retries. Requires WordPress 6.9.
+Emails and webhooks are sent in the background with automatic retries, and forms can be imported from Gravity Forms. Requires WordPress 6.9.
 
 = 1.0.14 =
 Fixes form submissions failing with "Cookie check failed" on sites that use a full-page cache.

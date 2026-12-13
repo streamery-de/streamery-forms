@@ -5,6 +5,7 @@ import {
     SlidersHorizontal,
     Package2,
     FileText,
+    Import,
 } from "lucide-react"
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button"
@@ -46,6 +47,13 @@ const navigation = [
         icon: SlidersHorizontal,
         current: false,
     },
+    {
+        name: "import",
+        href: "import",
+        path: "import",
+        icon: Import,
+        current: false,
+    },
 ];
 
 export default function LayoutOne() {
@@ -74,6 +82,9 @@ export default function LayoutOne() {
             if (item.path === 'settings') {
                 page = 'streamery-forms-settings';
                 hash = location.pathname.startsWith('/settings') ? '#' + location.pathname : '#/settings';
+            } else if (item.path === 'import') {
+                page = 'streamery-forms-import';
+                hash = '#/import';
             } else if (item.path === 'forms-usage') {
                 page = 'streamery-forms-forms-usage';
                 hash = '#/forms-usage';

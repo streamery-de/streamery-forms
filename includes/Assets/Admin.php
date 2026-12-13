@@ -47,6 +47,7 @@ class Admin
 		'toplevel_page_streamery-forms',
 		'streamery-forms_page_streamery-forms-forms-usage',
 		'streamery-forms_page_streamery-forms-settings',
+		'streamery-forms_page_streamery-forms-import',
 	);
 
 	/**
@@ -73,11 +74,41 @@ class Admin
 				self::DEV_SCRIPT,
 				$this->get_config()
 			);
+			if ('streamery-forms_page_streamery-forms-import' === $screen) {
+				$this->enqueue_block_types();
+			}
 			if ($enqueued) {
 				wp_localize_script(self::HANDLE, self::OBJ_NAME, $this->get_data());
 				wp_set_script_translations(self::HANDLE, 'streamery-forms');
 			}
 		}
+	}
+
+	/**
+	 * The import page turns block trees into post content with the real
+	 * block code (createBlock + serialize), so the block types must be
+	 * registered there: core blocks and every Streamery Forms block.
+	 */
+	private function enqueue_block_types()
+	{
+		wp_enqueue_script('wp-blocks');
+		wp_enqueue_script('wp-block-library');
+		wp_add_inline_script(
+			'wp-block-library',
+			'if(window.wp&&wp.blockLibrary&&wp.blocks&&!wp.blocks.getBlockType("core/paragraph")){wp.blockLibrary.registerCoreBlocks();}'
+		);
+
+		foreach (\WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $type) {
+			if (0 !== strpos($name, 'streamery-forms/')) {
+				continue;
+			}
+			foreach ((array) $type->editor_script_handles as $handle) {
+				wp_enqueue_script($handle);
+			}
+		}
+
+		// The block scripts read the same localized data as in the editor.
+		$this->localize_editor_scripts();
 	}
 
 	/**
