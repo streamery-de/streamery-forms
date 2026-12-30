@@ -85,6 +85,23 @@ export default (env, argv) => {
 			}),
 		],
 		entry: Object.keys(mergedEntry).length > 0 ? mergedEntry : config.entry,
+		// wp-scripts only moves modules from files named style.css into
+		// style-index.css (the frontend stylesheet). Library CSS imported from
+		// a style.css is its own module and would otherwise end up in the
+		// editor-only index.css, so route noUiSlider's base styles explicitly.
+		optimization: {
+			...config.optimization,
+			splitChunks: {
+				...config.optimization.splitChunks,
+				cacheGroups: {
+					...config.optimization.splitChunks.cacheGroups,
+					style: {
+						...config.optimization.splitChunks.cacheGroups.style,
+						test: /[\\/](style(\.module)?\.(pc|sc|sa|c)ss|nouislider\.css)$/,
+					},
+				},
+			},
+		},
 		resolve: {
 			...existingResolve,
 			modules: existingResolve.modules || ['node_modules'],
