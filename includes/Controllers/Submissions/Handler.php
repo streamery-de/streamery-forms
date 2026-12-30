@@ -222,6 +222,8 @@ class Handler
 
             // Whatever could not be recorded is sent right away below.
             $background = $unrecorded;
+
+            $this->announce_stored($entry_id, $submission_data, $form_identifier, $form_config);
         }
 
         // Feeds without a delivery record -- no entry (the database feed failed
@@ -264,6 +266,36 @@ class Handler
         // (mail, webhook) failing is logged and surfaced in the admin, but the
         // visitor still gets a success response -- their submission is stored.
         return $this->compile($submission_data, $form_identifier, $results, $errors, ! $required_failed);
+    }
+
+    /**
+     * Tells add-ons that a submission was stored. The visitor's submission is
+     * safe at this point, so a failing callback is logged and not reported as
+     * a failed submission.
+     *
+     * @param int    $entry_id        Entry ID.
+     * @param array  $submission_data Form data.
+     * @param string $form_identifier Form identifier.
+     * @param array  $form_config     Server-resolved form config.
+     * @return void
+     */
+    private function announce_stored(int $entry_id, array $submission_data, string $form_identifier, array $form_config): void
+    {
+        try {
+            /**
+             * Fires once per submission, after the entry was stored and its
+             * deliveries were recorded, before they are sent. Runs in the
+             * submit request; keep callbacks short.
+             *
+             * @param int    $entry_id        Entry ID.
+             * @param array  $submission_data Validated form data.
+             * @param string $form_identifier Form identifier.
+             * @param array  $form_config     Server-resolved form: config, fields, post_id.
+             */
+            do_action('streamery-forms/submission_stored', $entry_id, $submission_data, $form_identifier, $form_config);
+        } catch (\Throwable $e) {
+            Debug::log('Streamery Forms Handler: a streamery-forms/submission_stored callback threw ' . get_class($e) . ': ' . $e->getMessage());
+        }
     }
 
     /**

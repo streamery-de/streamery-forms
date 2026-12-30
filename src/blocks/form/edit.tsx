@@ -8,6 +8,7 @@ import {
 	__experimentalUseColorProps as useColorProps, 
 } from '@wordpress/block-editor';
 import { dispatch } from '@wordpress/data';
+import { useMemo } from '@wordpress/element';
 import { type BlockEditProps, createBlocksFromInnerBlocksTemplate } from '@wordpress/blocks';
 import { type FormAttributes } from '@/blockTypes/form';
 import { useSelect } from '@wordpress/data';
@@ -18,6 +19,7 @@ import { getFormClasses } from '../../lib/utils';
 import { FormInspectorControls } from './inspector-controls';
 import { FormBlockControls } from './block-controls';
 import { useUniqueID } from '../../lib/use-unique-id';
+import { getAllowedBlocks } from '../../lib/extensions';
 import clsx from 'clsx';
 
 export default function Edit(props: BlockEditProps<FormAttributes>) {
@@ -52,8 +54,11 @@ export default function Edit(props: BlockEditProps<FormAttributes>) {
 		},
 	});
 
+	// Built-in blocks plus those of add-ons (filter streamery-forms.allowedBlocks).
+	const insertableBlocks = useMemo(() => getAllowedBlocks(allowedBlocks, 'form'), []);
+
 	const innerBlockProps = useInnerBlocksProps({}, {
-		allowedBlocks: allowedBlocks,
+		allowedBlocks: insertableBlocks,
 		prioritizedInserterBlocks: prioritizedInserterBlocks,
 		renderAppender: InnerBlocks.ButtonBlockAppender, 
 		/** @ts-expect-error */
