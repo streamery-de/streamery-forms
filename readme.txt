@@ -167,6 +167,7 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 * New: Global retention period for entries under Settings > General (suggested: 365 days). A form without its own period uses it; 0 keeps entries forever, which stays the default. Forms usage shows the period of each form.
 * Privacy: Files uploaded with a submission are deleted together with the entry (retention period, personal data erasure, emptying the trash). Entries of deleted forms fall under the global retention period.
 * Security: A post can no longer take over the configuration of a form on another post by reusing its form ID, unless its author may edit that post.
+* Fix: Date/time fields with a range lost the end value when the form was submitted. Start and end are now both stored, and a required range needs both. Existing forms are updated automatically.
 * Changed: With background sending, the recipients of a notification are fixed when the form is submitted and kept for later attempts.
 * Changed: The address of an email notification may list several recipients separated by commas. A placeholder has to resolve to exactly one valid address.
 * Developers: New filters streamery-forms/email/recipients, streamery-forms/email/recipient_choices and streamery-forms/form/recipient_ref, placeholders {recipient_name} and {recipient_email}, and AbstractProvider::capture_delivery_context().

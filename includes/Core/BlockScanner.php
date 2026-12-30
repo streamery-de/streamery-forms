@@ -169,6 +169,14 @@ class BlockScanner
 					// missing from the submission just like a conditional field.
 					$field['conditional'] = $field['conditional'] || $in_conditional;
 					$fields[$field['key']] = $field;
+
+					// A date range renders a second input, "{name}_end", with the
+					// same rules (see src/blocks/date-time/save.tsx). A separate
+					// field that already has this name keeps its own entry.
+					$end_name = $name . '_end';
+					if ('date-time' === $field['type'] && ! empty($attrs['range']) && ! isset($fields[$end_name])) {
+						$fields[$end_name] = array_merge($field, array('key' => $end_name, 'name' => $end_name));
+					}
 				}
 			}
 
