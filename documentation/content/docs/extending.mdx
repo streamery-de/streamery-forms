@@ -94,7 +94,9 @@ add_action( 'streamery-forms/submission_stored', function ( int $entry_id, array
 
 - Läuft einmal je Einsendung, nachdem Eintrag und Zustellungen gespeichert sind und bevor die
   Zustellungen im Hintergrund starten.
-- Läuft nicht, wenn das Speichern oder ein Pflicht-Provider scheitert.
+- Braucht einen gespeicherten Eintrag. Ein Formular ohne aktiven Datenbank-Provider löst sie nicht aus.
+- Scheitert ein anderer Pflicht-Provider, sieht der Besucher einen Fehler, obwohl die Action schon
+  gelaufen ist. Sendet er erneut, entsteht ein zweiter Eintrag; Callbacks sollten das vertragen.
 - Läuft in der Anfrage des Besuchers. Langsame Arbeit gehört in eine eigene Hintergrundaufgabe.
 - Eine Ausnahme im Callback wird protokolliert, die Einsendung gilt trotzdem als erfolgreich. Wer
   ablehnen will, nutzt `streamery-forms/submit/validation`.
