@@ -4329,6 +4329,10 @@ msgstr ""
 msgid "Please check the highlighted fields."
 msgstr ""
 
+#: includes/Controllers/Submissions/Actions.php:145
+msgid "This file has already been submitted. If you did not get a confirmation, please upload it again."
+msgstr ""
+
 #: includes/Controllers/Submissions/Actions.php:158
 msgid "Form submitted successfully."
 msgstr ""

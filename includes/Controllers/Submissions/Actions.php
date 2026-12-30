@@ -111,9 +111,12 @@ class Actions {
 		$submission_data = $spam_protection->strip_spam_fields( $submission_data );
 
 		// 5. Resolve file fields from their upload tokens -- never from client-supplied
-		// attachment_id/url/path. Fields with a missing/expired/already-used token are
-		// dropped rather than failing the whole submission.
-		$submission_data = $this->resolve_file_fields( $submission_data );
+		// attachment_id/url/path. Files with a missing/expired/already-used token are
+		// dropped rather than failing the whole submission. The tokens stay valid until
+		// the submission is accepted, so a visitor can correct a rejected form without
+		// uploading the files again.
+		$resolved        = $this->resolve_file_fields( $submission_data );
+		$submission_data = $resolved['data'];
 
 		// 6. Validate against the server-side field schema: enforce required
 		// fields, check select/radio/checkbox values against the options the
@@ -133,6 +136,16 @@ class Actions {
 		}
 
 		$submission_data = $validation['data'];
+
+		// Accepted: use up the tokens, so no other submission can attach these files.
+		// Of two concurrent requests with the same token only one gets past this.
+		if ( ! $this->consume_upload_tokens( $resolved['tokens'] ) ) {
+			return new \WP_Error(
+				'upload_already_used',
+				__( 'This file has already been submitted. If you did not get a confirmation, please upload it again.', 'streamery-forms' ),
+				array( 'status' => 409 )
+			);
+		}
 
 		// The page may pick a recipient from the server-side list. Only a
 		// reference signed for this form counts, never an address from the
@@ -264,12 +277,15 @@ class Actions {
 	 * Replaces every file-field token with the server-verified file data the
 	 * upload endpoint recorded for it. Any client-supplied url/name/type/size/
 	 * attachment_id/path is discarded -- only what UploadTokens has on file is
-	 * ever used downstream (Database/Email providers).
+	 * ever used downstream (Database/Email providers). The tokens are only read
+	 * here, see consume_upload_tokens().
 	 *
 	 * @param array $submission_data Sanitized submission_data.
-	 * @return array
+	 * @return array{data: array, tokens: array<int, string>} Data with resolved files, and the tokens behind them.
 	 */
 	private function resolve_file_fields( array $submission_data ): array {
+		$tokens = array();
+
 		foreach ( $submission_data as $key => $value ) {
 			if ( ! is_array( $value ) || ! $this->looks_like_file_field( $value ) ) {
 				continue;
@@ -278,11 +294,13 @@ class Actions {
 			$resolved = array();
 			foreach ( $value as $file_ref ) {
 				$token     = $file_ref['token'] ?? '';
-				$file_data = '' !== $token ? UploadTokens::consume( $token ) : null;
+				$file_data = '' !== $token && ! in_array( $token, $tokens, true ) ? UploadTokens::peek( $token ) : null;
 
 				if ( null === $file_data ) {
-					continue; // Missing/expired/already-used token -- drop this file.
+					continue; // Missing/expired/already-used/repeated token -- drop this file.
 				}
+
+				$tokens[] = $token;
 
 				$resolved[] = array(
 					'url'           => $file_data['url'] ?? '',
@@ -296,6 +314,26 @@ class Actions {
 			$submission_data[ $key ] = $resolved;
 		}
 
-		return $submission_data;
+		return array(
+			'data'   => $submission_data,
+			'tokens' => $tokens,
+		);
+	}
+
+	/**
+	 * Uses up the tokens of an accepted submission. Stops at the first token
+	 * another request was faster with.
+	 *
+	 * @param array<int, string> $tokens Tokens from resolve_file_fields().
+	 * @return bool Whether this request got all of them.
+	 */
+	private function consume_upload_tokens( array $tokens ): bool {
+		foreach ( $tokens as $token ) {
+			if ( null === UploadTokens::consume( $token ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 }
