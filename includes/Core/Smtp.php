@@ -79,7 +79,7 @@ class Smtp
 		// Set from email and name if configured
 		if (!empty($settings['from_email']) && is_email($settings['from_email'])) {
 			$from_email = sanitize_email($settings['from_email']);
-			$from_name = sanitize_text_field($settings['from_name'] ?? get_bloginfo('name'));
+			$from_name = sanitize_text_field(SiteName::decode((string) ($settings['from_name'] ?? get_bloginfo('name'))));
 			
 			// Set the From address
 			$phpmailer->setFrom($from_email, $from_name, false);

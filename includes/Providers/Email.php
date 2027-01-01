@@ -561,7 +561,7 @@ class Email extends AbstractProvider
         // From name is a plain-text mail header, not HTML -- never escaped.
         $from_name = sanitize_text_field(
             $this->replace_placeholders(
-                $provider_settings['from_name'] ?? get_bloginfo('name'),
+                \StreameryForms\Core\SiteName::decode((string) ($provider_settings['from_name'] ?? get_bloginfo('name'))),
                 $submission_data,
                 $form_identifier
             )
@@ -724,7 +724,7 @@ class Email extends AbstractProvider
                 'label'       => __('From Name', 'streamery-forms'),
                 'type'        => 'text',
                 'required'    => false,
-                'default'     => get_bloginfo('name'),
+                'default'     => \StreameryForms\Core\SiteName::plain(),
                 'description' => __('Name of the sender.', 'streamery-forms'),
             ),
             // Email Template Settings (internal use only)

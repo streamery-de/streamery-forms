@@ -69,6 +69,12 @@ class SmtpTest extends \WP_UnitTestCase
 		return $mailer;
 	}
 
+	public function test_escaped_sender_name_is_decoded()
+	{
+		$this->configure(array('from_name' => 'Cars &amp; Diggers'));
+		$this->assertSame('Cars & Diggers', $this->send()->FromName);
+	}
+
 	private function reply_to_addresses($mailer): array
 	{
 		return array_column(array_values($mailer->getReplyToAddresses()), 0);
