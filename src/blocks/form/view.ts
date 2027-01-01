@@ -161,6 +161,12 @@ window.addEventListener('DOMContentLoaded', () => {
 			}
 
 			if (result.success) {
+				// Before the reset, so listeners can still read the fields.
+				notifySubmitResult(form as HTMLElement, 'streamery-forms:submitted', {
+					formId: formIdentifier,
+					message: result.message || '',
+				});
+
 				form.classList.add('streamery-forms-form--success-view');
 
 				if (form instanceof HTMLFormElement) {
@@ -215,6 +221,12 @@ window.addEventListener('DOMContentLoaded', () => {
 						|| formOptions.errorMessage
 						|| formString('submitError', 'Your submission could not be sent. Please try again.')
 				);
+
+				notifySubmitResult(form as HTMLElement, 'streamery-forms:submit-failed', {
+					formId: formIdentifier,
+					message: result.message || '',
+					fieldErrors: result.fieldErrors || {},
+				});
 			}
 			} finally {
 				setSubmitLoading(form as HTMLElement, false);
@@ -222,6 +234,19 @@ window.addEventListener('DOMContentLoaded', () => {
 		});
 	});
 });
+
+/**
+ * Tells other scripts how a submission ended. The events bubble, so they can
+ * be handled on the form or on the document. Debug data and provider results
+ * are deliberately not passed on.
+ */
+function notifySubmitResult(
+	formEl: HTMLElement,
+	type: 'streamery-forms:submitted' | 'streamery-forms:submit-failed',
+	detail: { formId: string; message: string; fieldErrors?: Record<string, string> }
+) {
+	formEl.dispatchEvent(new CustomEvent(type, { detail, bubbles: true }));
+}
 
 function setSubmitLoading(formEl: HTMLElement, loading: boolean) {
 	formEl.classList.toggle('streamery-forms-form--submitting', loading);

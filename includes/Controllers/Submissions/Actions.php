@@ -120,6 +120,7 @@ class Actions {
 		// form actually offers, and drop fields the form doesn't define.
 		$validator  = new FieldValidator();
 		$validation = $validator->validate( $submission_data, $form_config['fields'] ?? array() );
+		$validation = $this->filter_validation( $validation, $form_identifier, $form_config );
 
 		if ( ! empty( $validation['errors'] ) ) {
 			return new \WP_Error(
@@ -169,6 +170,36 @@ class Actions {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Lets add-ons check a submission before anything is stored or sent.
+	 *
+	 * @param array  $validation      Result of FieldValidator::validate().
+	 * @param string $form_identifier Form identifier.
+	 * @param array  $form_config     Server-resolved form config.
+	 * @return array{data: array, errors: array}
+	 */
+	private function filter_validation( array $validation, string $form_identifier, array $form_config ): array {
+		/**
+		 * Filters the validation result of a submission. Runs after the spam
+		 * checks and the field schema, before the entry is stored. Adding an
+		 * error rejects the submission (422); the message is shown at the field.
+		 *
+		 * @param array  $validation      {
+		 *     @type array                 $data   Clean submission data (field name => value).
+		 *     @type array<string, string> $errors Field name => message.
+		 * }
+		 * @param string $form_identifier Form identifier.
+		 * @param array  $form_config     Server-resolved form: config, fields, post_id.
+		 */
+		$filtered = apply_filters( 'streamery-forms/submit/validation', $validation, $form_identifier, $form_config );
+
+		// A broken callback must not discard the data or the schema's errors.
+		return array(
+			'data'   => is_array( $filtered['data'] ?? null ) ? $filtered['data'] : $validation['data'],
+			'errors' => is_array( $filtered['errors'] ?? null ) ? $filtered['errors'] : $validation['errors'],
+		);
 	}
 
 	/**

@@ -168,9 +168,11 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 * Privacy: Files uploaded with a submission are deleted together with the entry (retention period, personal data erasure, emptying the trash). Entries of deleted forms fall under the global retention period.
 * Security: A post can no longer take over the configuration of a form on another post by reusing its form ID, unless its author may edit that post.
 * Fix: Date/time fields with a range lost the end value when the form was submitted. Start and end are now both stored, and a required range needs both. Existing forms are updated automatically.
+* Fix: With SMTP enabled and a sender address set, the Reply-To and custom headers of every email of the site were removed, including emails of other plugins. They are now kept; the sender address is only used as Reply-To if an email has none.
 * Changed: With background sending, the recipients of a notification are fixed when the form is submitted and kept for later attempts.
 * Changed: The address of an email notification may list several recipients separated by commas. A placeholder has to resolve to exactly one valid address.
 * Developers: New filters streamery-forms/email/recipients, streamery-forms/email/recipient_choices and streamery-forms/form/recipient_ref, placeholders {recipient_name} and {recipient_email}, and AbstractProvider::capture_delivery_context().
+* Developers: Extension points for add-ons: filters streamery-forms/field_blocks and streamery-forms/submit/validation, action streamery-forms/submission_stored, editor filters streamery-forms.allowedBlocks and streamery-forms.fieldBlocks, and the browser events streamery-forms:submitted and streamery-forms:submit-failed.
 
 = 1.1.0 =
 * New: Emails and webhooks are sent in the background. Visitors get their confirmation as soon as the entry is stored, and failed deliveries are retried automatically. Where background sending is not possible, the plugin sends during the submission as before. The delivery mode can be set under Settings.

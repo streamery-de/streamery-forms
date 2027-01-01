@@ -1,15 +1,5 @@
 import { useSelect } from '@wordpress/data';
-
-const FIELD_BLOCK_NAMES = [
-	'streamery-forms/input',
-	'streamery-forms/select',
-	'streamery-forms/textarea',
-	'streamery-forms/checkbox',
-	'streamery-forms/radio',
-	'streamery-forms/date-time',
-	'streamery-forms/slider',
-	'streamery-forms/file',
-];
+import { getFieldBlockNames } from '../lib/extensions';
 
 export type FormFieldOptionValue = { label: string; value: string };
 
@@ -43,10 +33,12 @@ export function useFormFieldList(clientId: string, excludeClientId?: string): Fo
 			}
 			if (!formBlockId) return [];
 
+			const fieldBlockNames = getFieldBlockNames();
+
 			function collectFields(blocks: any[]): FormFieldOption[] {
 				const out: FormFieldOption[] = [];
 				for (const block of blocks) {
-					if (FIELD_BLOCK_NAMES.includes(block.name) && block.attributes?.name) {
+					if (fieldBlockNames.includes(block.name) && block.attributes?.name) {
 						if (block.clientId !== excludeClientId) {
 							const item: FormFieldOption = {
 								name: block.attributes.name,
