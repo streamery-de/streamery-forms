@@ -325,6 +325,10 @@ add_filter( 'streamery-forms/available_providers', function( $providers ) {
 } );
 ```
 
+### Add-on Extension Points
+
+Other plugins can add their own field blocks, validate submissions and react to stored entries. See [extending.mdx](documentation/content/docs/extending.mdx) (German) for the available filters, actions and browser events.
+
 ### Custom Skins
 
 Themes and plugins can register their own form skins with the `streamery-forms/skins` filter. Every skin is a stylesheet; registered skins show up in the **Skin** dropdown of the form block and are loaded in the editor and on the frontend.

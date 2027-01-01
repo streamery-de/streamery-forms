@@ -1,0 +1,118 @@
+---
+title: Erweiterungspunkte für Add-ons
+description: Eigene Feldblöcke, eigene Prüfungen und Reaktionen auf gespeicherte Einsendungen (seit 1.2.0)
+---
+
+# Erweiterungspunkte für Add-ons
+
+## Überblick
+
+Ein anderes Plugin kann ein Formular um eigene Feldblöcke ergänzen, Einsendungen prüfen und auf
+gespeicherte Einsendungen reagieren. Ohne registrierte Callbacks verhält sich Streamery Forms wie
+bisher.
+
+| Erweiterungspunkt | Art | Wofür |
+| --- | --- | --- |
+| `streamery-forms/field_blocks` | PHP-Filter | Eigene Blöcke ins serverseitige Feldschema aufnehmen |
+| `streamery-forms/submit/validation` | PHP-Filter | Einsendung ablehnen oder Werte umwandeln, bevor etwas gespeichert wird |
+| `streamery-forms/submission_stored` | PHP-Action | Nach dem Speichern reagieren, mit ID des Eintrags |
+| `streamery-forms.allowedBlocks` | JS-Filter (Editor) | Eigene Blöcke im Formular oder Schritt einfügbar machen |
+| `streamery-forms.fieldBlocks` | JS-Filter (Editor) | Eigene Felder in bedingter Logik und Platzhalterprüfung |
+| `streamery-forms:submitted` | DOM-Event | Im Browser auf eine erfolgreiche Einsendung reagieren |
+| `streamery-forms:submit-failed` | DOM-Event | Im Browser auf eine abgelehnte Einsendung reagieren |
+
+Die JS-Filter von WordPress erlauben keinen Schrägstrich im Namen, deshalb steht dort ein Punkt.
+
+## Eigener Feldblock
+
+Der Server übernimmt nur Werte von Feldern, die er aus dem Seiteninhalt kennt. Ein eigener Block
+muss daher angemeldet werden:
+
+```php
+add_filter( 'streamery-forms/field_blocks', function ( array $blocks ) {
+	$blocks['acme/rating'] = 'acme-rating'; // Blockname => Feldtyp.
+	return $blocks;
+} );
+```
+
+Ausgewertet werden diese Attribute des Blocks. Sie müssen im Block-Kommentar stehen, dürfen also
+keine `source` haben:
+
+- `name`: Name des Felds in der Einsendung (Pflicht)
+- `required`: Pflichtfeld
+- `conditionalShow`: bedingte Logik
+
+Der Wert ist ein einzelner Text; verschachtelte Werte verwirft die Route. Als Feldtyp einen eigenen
+Namen mit Präfix verwenden: Eingebaute Typen wie `email` oder `file` lösen deren Prüfungen aus.
+Eingebaute Blöcke lassen sich nicht ändern oder entfernen.
+
+Das Feldschema entsteht beim Speichern eines Beitrags. Bestehende Formulare, die den Block schon
+enthalten, müssen nach dem Aktivieren des Add-ons neu eingelesen werden:
+
+```php
+\StreameryForms\Core\FormRegistry::get_instance()->index_post( get_post( $post_id ) );
+```
+
+Im Editor kommen zwei Filter dazu. Der zweite Parameter von `allowedBlocks` ist `'form'` oder
+`'step'`:
+
+```js
+import { addFilter } from '@wordpress/hooks';
+
+addFilter( 'streamery-forms.allowedBlocks', 'acme/rating', ( blocks, container ) => [
+	...blocks,
+	'acme/rating',
+] );
+addFilter( 'streamery-forms.fieldBlocks', 'acme/rating', ( blocks ) => [ ...blocks, 'acme/rating' ] );
+```
+
+## Einsendung prüfen oder umwandeln
+
+Der Filter läuft nach Spamschutz und Feldschema und vor dem Speichern. Ein Eintrag in `errors` lehnt
+die Einsendung mit Status 422 ab; die Meldung erscheint am Feld.
+
+```php
+add_filter( 'streamery-forms/submit/validation', function ( array $validation, string $form_identifier, array $form_config ) {
+	if ( '0' === ( $validation['data']['rating'] ?? '' ) ) {
+		$validation['errors']['rating'] = __( 'Please choose a rating.', 'acme' );
+	}
+	return $validation;
+}, 10, 3 );
+```
+
+`$form_config` enthält `config`, `fields` und `post_id` des Formulars, wie der Server sie kennt.
+Fehler des Feldschemas stehen beim Aufruf schon in `errors` und sollten erhalten bleiben. Hochgeladene
+Dateien stehen als aufgelöste Liste in `data`.
+
+## Auf gespeicherte Einsendungen reagieren
+
+```php
+add_action( 'streamery-forms/submission_stored', function ( int $entry_id, array $data, string $form_identifier, array $form_config ) {
+	// ...
+}, 10, 4 );
+```
+
+- Läuft einmal je Einsendung, nachdem Eintrag und Zustellungen gespeichert sind und bevor die
+  Zustellungen im Hintergrund starten.
+- Braucht einen gespeicherten Eintrag. Ein Formular ohne aktiven Datenbank-Provider löst sie nicht aus.
+- Scheitert ein anderer Pflicht-Provider, sieht der Besucher einen Fehler, obwohl die Action schon
+  gelaufen ist. Sendet er erneut, entsteht ein zweiter Eintrag; Callbacks sollten das vertragen.
+- Läuft in der Anfrage des Besuchers. Langsame Arbeit gehört in eine eigene Hintergrundaufgabe.
+- Eine Ausnahme im Callback wird protokolliert, die Einsendung gilt trotzdem als erfolgreich. Wer
+  ablehnen will, nutzt `streamery-forms/submit/validation`.
+- Der Eintrag kann später gelöscht werden, z. B. durch die Löschfrist.
+
+## Ereignisse im Browser
+
+Beide Ereignisse werden am Formular ausgelöst und steigen bis zum Dokument auf:
+
+```js
+document.addEventListener( 'streamery-forms:submitted', ( event ) => {
+	const { formId, message } = event.detail;
+} );
+document.addEventListener( 'streamery-forms:submit-failed', ( event ) => {
+	const { formId, message, fieldErrors } = event.detail; // fieldErrors: Feldname => Meldung
+} );
+```
+
+`streamery-forms:submitted` kommt vor dem Zurücksetzen der Felder und vor einer Weiterleitung.
