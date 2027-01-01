@@ -866,7 +866,7 @@ class Converter
 				'subject'        => '' !== $subject ? $subject : __('New Form Submission: {form_title}', 'streamery-forms'),
 				'body'           => '' !== trim(wp_strip_all_tags($body)) ? $body : '{all_fields}',
 				'from_email'     => is_email($from) ? $from : get_option('admin_email'),
-				'from_name'      => $this->merge_tags((string) ($notification['fromName'] ?? ''), $name) ?: get_bloginfo('name'),
+				'from_name'      => $this->merge_tags((string) ($notification['fromName'] ?? ''), $name) ?: \StreameryForms\Core\SiteName::plain(),
 				'email_template' => '',
 			);
 

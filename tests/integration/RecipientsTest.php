@@ -142,6 +142,25 @@ class RecipientsTest extends \WP_UnitTestCase
 		$this->assertSame('sales@example.com', $this->mails[0]['to']);
 	}
 
+	public function test_site_name_is_plain_text_in_sender_and_subject()
+	{
+		// WordPress stores this as "Cars &amp; Diggers".
+		update_option('blogname', 'Cars & Diggers');
+		$this->assertSame('Cars &amp; Diggers', get_bloginfo('name'));
+
+		$fields = array_column((new \StreameryForms\Providers\Email())->get_settings_fields(), 'default', 'name');
+		$this->assertSame('Cars & Diggers', $fields['from_name']);
+
+		// A feed saved with the former, escaped default.
+		$this->email_feed(array('from_name' => 'Cars &amp; Diggers', 'subject' => 'News from {site_name}', 'body' => '<p>{site_name}</p>'));
+		$this->submit('');
+		$this->assertTrue(Worker::get_instance()->process((int) $this->only_delivery()->id, 'queue')->is_success());
+
+		$this->assertContains('From: Cars & Diggers <forms@example.com>', $this->mails[0]['headers']);
+		$this->assertSame('News from Cars & Diggers', $this->mails[0]['subject']);
+		$this->assertStringContainsString('<p>Cars &amp; Diggers</p>', $this->mails[0]['message'], 'escaped once in HTML');
+	}
+
 	public function test_ignore_is_the_default()
 	{
 		$this->email_feed(array());

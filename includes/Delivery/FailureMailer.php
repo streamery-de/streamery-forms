@@ -147,7 +147,7 @@ final class FailureMailer {
 		$subject = sprintf(
 			/* translators: 1: site name, 2: feed name. */
 			__( '[%1$s] Delivery failed: %2$s', 'streamery-forms' ),
-			wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+			\StreameryForms\Core\SiteName::plain(),
 			$name
 		);
 

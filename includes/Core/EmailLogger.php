@@ -172,7 +172,7 @@ class EmailLogger
             'headers' => is_array($data['headers']) ? $data['headers'] : array(),
             'attachments' => $attachments,
             'from_email' => sanitize_email($data['from_email'] ?? get_option('admin_email')),
-            'from_name' => sanitize_text_field($data['from_name'] ?? get_bloginfo('name')),
+            'from_name' => sanitize_text_field($data['from_name'] ?? SiteName::plain()),
             'status' => $status,
             'error_message' => !empty($error_message) ? sanitize_text_field($error_message) : null,
             'date_sent' => current_time('mysql'),
