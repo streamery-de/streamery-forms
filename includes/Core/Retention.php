@@ -39,6 +39,12 @@ class Retention
 	public const DEFAULT_OPTION = 'streamery_forms_entry_retention_days';
 
 	/**
+	 * First index version that stores an empty period as null. In older rows
+	 * 0 may also mean "not set". Fixed; does not follow INDEX_VERSION.
+	 */
+	private const NULL_PERIOD_INDEX_VERSION = 2;
+
+	/**
 	 * Suggested retention period in days (shown in the admin).
 	 */
 	public const SUGGESTED_DAYS = 365;
@@ -165,7 +171,7 @@ class Retention
 
 			// Could not be refreshed (post gone): before 1.2.0 an empty field
 			// was stored as 0, so 0 cannot be told apart from "global" here.
-			if ((int) ($config['index_version'] ?? 1) < FormRegistry::INDEX_VERSION
+			if ((int) ($config['index_version'] ?? 1) < self::NULL_PERIOD_INDEX_VERSION
 				&& 0 === (int) ($config['settings']['privacy']['retention_days'] ?? 0)) {
 				$config['settings']['privacy']['retention_days'] = null;
 			}
