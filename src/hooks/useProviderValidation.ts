@@ -49,6 +49,10 @@ export function useProviderValidation(
           const name = block.attributes?.name
           if (name && typeof name === 'string') {
             fieldNames.add(name.toLowerCase())
+            // A date range submits a second value, "{name}_end".
+            if (block.name === 'streamery-forms/date-time' && block.attributes?.range) {
+              fieldNames.add(`${name}_end`.toLowerCase())
+            }
           }
         }
 
