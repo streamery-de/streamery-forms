@@ -10,6 +10,8 @@ use StreameryForms\Core\FormRegistry;
 use StreameryForms\Core\UploadTokens;
 use StreameryForms\Delivery\Dispatcher;
 use StreameryForms\Models\Entries;
+use StreameryForms\Providers\Email;
+use StreameryForms\Providers\Registry;
 
 /**
  * Upload tokens along the public submit route: kept when the submission is
@@ -18,6 +20,11 @@ use StreameryForms\Models\Entries;
 class UploadTokenSubmitTest extends \WP_UnitTestCase
 {
 	private const FORM = 'upload-token-form';
+
+	/**
+	 * @var int Feed ID of the database provider.
+	 */
+	private $feed_id = 0;
 
 	public function set_up()
 	{
@@ -35,6 +42,7 @@ class UploadTokenSubmitTest extends \WP_UnitTestCase
 			'is_active'     => 1,
 			'date_created'  => current_time('mysql'),
 		));
+		$this->feed_id = (int) $wpdb->insert_id;
 	}
 
 	public function tear_down()
@@ -80,6 +88,50 @@ class UploadTokenSubmitTest extends \WP_UnitTestCase
 		$this->assertSame(array('cv'), array_keys($second->get_data()['data']['field_errors']));
 	}
 
+	public function test_optional_file_survives_a_failed_storage()
+	{
+		$this->index_form(false);
+		$data = array('email' => 'ada@example.com', 'cv' => array(array('token' => $this->upload('cv.pdf'))));
+
+		$this->set_database_feed(0);
+		$this->assertSame(500, $this->submit($data)->get_status());
+
+		$this->set_database_feed(1);
+		$this->assertSame(200, $this->submit($data)->get_status());
+		$this->assertSame(array('cv.pdf'), $this->stored_files());
+
+		// Used up now, like after any other accepted submission.
+		$this->assertSame(200, $this->submit($data)->get_status());
+		$this->assertSame(array(), $this->stored_files());
+	}
+
+	public function test_file_of_a_stored_entry_is_not_handed_out_again()
+	{
+		$this->index_form(false);
+		$token = $this->upload('cv.pdf');
+		$data  = array('email' => 'ada@example.com', 'cv' => array(array('token' => $token)));
+
+		// A second required provider without a feed: the entry is stored, the
+		// submission still fails.
+		$registry  = Registry::get_instance();
+		$property  = new \ReflectionProperty(Registry::class, 'providers');
+		$property->setAccessible(true);
+		$providers = $property->getValue($registry);
+		$required  = $this->getMockBuilder(Email::class)->disableOriginalConstructor()->onlyMethods(array('is_required'))->getMock();
+		$required->method('is_required')->willReturn(true);
+		$property->setValue($registry, $providers + array('test-required' => $required));
+
+		try {
+			$status = $this->submit($data)->get_status();
+		} finally {
+			$property->setValue($registry, $providers);
+		}
+
+		$this->assertSame(500, $status);
+		$this->assertSame(array('cv.pdf'), $this->stored_files());
+		$this->assertNull(UploadTokens::peek($token), 'The file belongs to the stored entry.');
+	}
+
 	public function test_token_listed_twice_attaches_the_file_once()
 	{
 		$this->index_form(false);
@@ -119,6 +171,16 @@ class UploadTokenSubmitTest extends \WP_UnitTestCase
 		$this->assertIsArray(UploadTokens::peek($token));
 
 		$this->assertNull(UploadTokens::consume($token));
+	}
+
+	private function set_database_feed(int $active): void
+	{
+		global $wpdb;
+		$wpdb->update(
+			$wpdb->prefix . 'streamery_forms_providers',
+			array('is_active' => $active),
+			array('id' => $this->feed_id)
+		);
 	}
 
 	private function delete_token_row(string $token): void

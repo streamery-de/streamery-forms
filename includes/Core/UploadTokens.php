@@ -82,4 +82,17 @@ class UploadTokens
 
 		return $data;
 	}
+
+	/**
+	 * Makes a consumed token valid again, for a submission that was accepted
+	 * but could not be stored.
+	 *
+	 * @param string $token     Upload token.
+	 * @param array  $file_data File data the token stood for.
+	 * @return void
+	 */
+	public static function restore(string $token, array $file_data): void
+	{
+		set_transient(self::PREFIX . $token, $file_data, self::TTL);
+	}
 }

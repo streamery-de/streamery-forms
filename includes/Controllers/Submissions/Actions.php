@@ -139,7 +139,7 @@ class Actions {
 
 		// Accepted: use up the tokens, so no other submission can attach these files.
 		// Of two concurrent requests with the same token only one gets past this.
-		if ( ! $this->consume_upload_tokens( $resolved['tokens'] ) ) {
+		if ( ! $this->consume_upload_tokens( array_keys( $resolved['tokens'] ) ) ) {
 			return new \WP_Error(
 				'upload_already_used',
 				__( 'This file has already been submitted. If you did not get a confirmation, please upload it again.', 'streamery-forms' ),
@@ -163,6 +163,15 @@ class Actions {
 		// 7. Call Submission Handler with the server-resolved configuration.
 		$handler = new Handler();
 		$result  = $handler->process( $submission_data, $form_identifier, $form_config );
+
+		// Nothing was stored: hand the files back, so they are not lost when the
+		// visitor sends the form again. A stored entry keeps its files to itself,
+		// they are deleted together with it (see Core\EntryFiles).
+		if ( ! $result['success'] && ! $handler->has_stored_entry() ) {
+			foreach ( $resolved['tokens'] as $token => $file_data ) {
+				UploadTokens::restore( (string) $token, $file_data );
+			}
+		}
 
 		// 8. Return response
 		if ( $result['success'] ) {
@@ -281,7 +290,7 @@ class Actions {
 	 * here, see consume_upload_tokens().
 	 *
 	 * @param array $submission_data Sanitized submission_data.
-	 * @return array{data: array, tokens: array<int, string>} Data with resolved files, and the tokens behind them.
+	 * @return array{data: array, tokens: array<string, array>} Data with resolved files, and the file data by token.
 	 */
 	private function resolve_file_fields( array $submission_data ): array {
 		$tokens = array();
@@ -294,13 +303,13 @@ class Actions {
 			$resolved = array();
 			foreach ( $value as $file_ref ) {
 				$token     = $file_ref['token'] ?? '';
-				$file_data = '' !== $token && ! in_array( $token, $tokens, true ) ? UploadTokens::peek( $token ) : null;
+				$file_data = '' !== $token && ! isset( $tokens[ $token ] ) ? UploadTokens::peek( $token ) : null;
 
 				if ( null === $file_data ) {
 					continue; // Missing/expired/already-used/repeated token -- drop this file.
 				}
 
-				$tokens[] = $token;
+				$tokens[ $token ] = $file_data;
 
 				$resolved[] = array(
 					'url'           => $file_data['url'] ?? '',
@@ -324,12 +333,12 @@ class Actions {
 	 * Uses up the tokens of an accepted submission. Stops at the first token
 	 * another request was faster with.
 	 *
-	 * @param array<int, string> $tokens Tokens from resolve_file_fields().
+	 * @param array<int, int|string> $tokens Tokens from resolve_file_fields().
 	 * @return bool Whether this request got all of them.
 	 */
 	private function consume_upload_tokens( array $tokens ): bool {
 		foreach ( $tokens as $token ) {
-			if ( null === UploadTokens::consume( $token ) ) {
+			if ( null === UploadTokens::consume( (string) $token ) ) {
 				return false;
 			}
 		}
