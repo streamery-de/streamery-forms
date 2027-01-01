@@ -4563,6 +4563,10 @@ msgstr "Die CAPTCHA-Prüfung ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 msgid "Please check the highlighted fields."
 msgstr "Bitte prüfen Sie die markierten Felder."
 
+#: includes/Controllers/Submissions/Actions.php:145
+msgid "This file has already been submitted. If you did not get a confirmation, please upload it again."
+msgstr "Diese Datei wurde bereits abgesendet. Falls Sie keine Bestätigung erhalten haben, laden Sie sie bitte erneut hoch."
+
 #: includes/Controllers/Submissions/Actions.php:158
 msgid "Form submitted successfully."
 msgstr "Formular erfolgreich übermittelt."

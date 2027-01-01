@@ -50,8 +50,8 @@ class UploadTokens
 	}
 
 	/**
-	 * Resolves a token to its file data without consuming it. Used to build
-	 * the response/preview data shown to the submitter before final submit.
+	 * Resolves a token to its file data without consuming it. Used while a
+	 * submission can still be rejected; consume() follows once it is accepted.
 	 *
 	 * @param string $token Upload token.
 	 * @return array|null
@@ -65,7 +65,9 @@ class UploadTokens
 
 	/**
 	 * Resolves a token to its file data and invalidates it so it can't be
-	 * attached to a second submission.
+	 * attached to a second submission. Of two concurrent requests with the same
+	 * token only one gets the data: delete_transient() reports whether it
+	 * actually removed something.
 	 *
 	 * @param string $token Upload token.
 	 * @return array|null
@@ -74,10 +76,23 @@ class UploadTokens
 	{
 		$data = self::peek($token);
 
-		if (null !== $data) {
-			delete_transient(self::PREFIX . $token);
+		if (null === $data || ! delete_transient(self::PREFIX . $token)) {
+			return null;
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Makes a consumed token valid again, for a submission that was accepted
+	 * but could not be stored.
+	 *
+	 * @param string $token     Upload token.
+	 * @param array  $file_data File data the token stood for.
+	 * @return void
+	 */
+	public static function restore(string $token, array $file_data): void
+	{
+		set_transient(self::PREFIX . $token, $file_data, self::TTL);
 	}
 }

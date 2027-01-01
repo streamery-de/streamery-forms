@@ -36,6 +36,24 @@ defined('ABSPATH') || exit;
 class Handler
 {
     /**
+     * Whether process() stored an entry, even if it failed afterwards.
+     *
+     * @var bool
+     */
+    private $stored_entry = false;
+
+    /**
+     * Whether the last process() call stored an entry. It can be true for a
+     * failed submission: another required provider may fail after the database.
+     *
+     * @return bool
+     */
+    public function has_stored_entry(): bool
+    {
+        return $this->stored_entry;
+    }
+
+    /**
      * Processes a form submission.
      *
      * Required feeds (the database) and providers that run synchronously
@@ -56,6 +74,8 @@ class Handler
      */
     public function process(array $submission_data, string $form_identifier, array $form_config = array()): array
     {
+        $this->stored_entry = false;
+
         $errors  = array();
         $results = array();
 
@@ -179,6 +199,8 @@ class Handler
             if (0 !== $entry_id || ! $provider instanceof Database || ! $outcome['result']['success']) {
                 continue;
             }
+
+            $this->stored_entry = true;
 
             $entry_id = $provider->get_last_entry_id();
             if ($entry_id <= 0) {
