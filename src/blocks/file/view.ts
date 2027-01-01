@@ -111,11 +111,12 @@ function initFileUploadField(field: HTMLElement) {
 			files = [files[0]];
 		}
 
-		if (!multiple && uploadedFiles.length > 0) {
-			// Replace existing file
+		if (!multiple && uploadStates.size > 0) {
+			// Replace existing file, also one that is still uploading
 			uploadedFiles.length = 0;
 			fileList.innerHTML = '';
 			uploadStates.clear();
+			updateHiddenInput();
 		}
 
 		files.forEach((file) => {
@@ -181,6 +182,9 @@ function initFileUploadField(field: HTMLElement) {
 
 		// Success
 		xhr.addEventListener('load', () => {
+			// Cancelled, replaced or reset in the meantime: no longer wanted.
+			if (!uploadStates.has(file)) return;
+
 			if (xhr.status === 200) {
 				try {
 					const response = JSON.parse(xhr.responseText);
@@ -373,11 +377,28 @@ function initFileUploadField(field: HTMLElement) {
 	hiddenInput.id = fieldId + '_files';
 	field.appendChild(hiddenInput);
 
+	// The file input is emptied after each selection, so its own "required"
+	// check never sees the uploaded files: it only applies while there are none.
+	const isRequired = fileInput.required;
+
 	// Update hidden input when files change
 	function updateHiddenInput() {
 		hiddenInput.value = JSON.stringify(uploadedFiles);
+		fileInput.required = isRequired && uploadedFiles.length === 0;
+		if (!fileInput.required) {
+			fileInput.classList.remove('streamery-forms-field--invalid');
+		}
 	}
 
 	// updateHiddenInput is called explicitly after each file operation
+
+	// A reset form (after a successful submission) starts without files: the
+	// old ones are used up and no longer listed.
+	field.closest('form')?.addEventListener('reset', () => {
+		uploadedFiles.length = 0;
+		uploadStates.clear();
+		fileList.innerHTML = '';
+		updateHiddenInput();
+	});
 }
 

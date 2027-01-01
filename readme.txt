@@ -166,6 +166,7 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 * New: Email notifications have a Reply-To (e.g. the submitter's e-mail field) and a CC list. Both accept placeholders; every address is validated. In the provider you also set what the notification does with the recipient of the page (ignore, send to it instead, send to it in addition). A form can only change the Reply-To, and only to one of its fields.
 * New: Global retention period for entries under Settings > General (suggested: 365 days). A form without its own period uses it; 0 keeps entries forever, which stays the default. Forms usage shows the period of each form.
 * Privacy: Files uploaded with a submission are deleted together with the entry (retention period, personal data erasure, emptying the trash). Entries of deleted forms fall under the global retention period.
+* Fix: A form with a required file upload field could not be submitted: the browser kept asking for a file after the upload. A cancelled or replaced upload is no longer attached to the form.
 * Security: A post can no longer take over the configuration of a form on another post by reusing its form ID, unless its author may edit that post.
 * Changed: With background sending, the recipients of a notification are fixed when the form is submitted and kept for later attempts.
 * Changed: The address of an email notification may list several recipients separated by commas. A placeholder has to resolve to exactly one valid address.
