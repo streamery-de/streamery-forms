@@ -8,11 +8,12 @@ import {
 import { PanelBody, TextControl } from '@wordpress/components';
 import { type BlockEditProps } from '@wordpress/blocks';
 import { useSelect, useDispatch } from '@wordpress/data';
-import { useEffect } from '@wordpress/element';
+import { useEffect, useMemo } from '@wordpress/element';
 import { type StepAttributes } from '@/blockTypes/step';
 import { ConditionalLogicControls } from '../../components/block-atoms/ConditionalLogicControls';
 import { allowedBlocks, prioritizedInserterBlocks } from './allowedBlocks';
 import { useUniqueID } from '../../lib/use-unique-id';
+import { getAllowedBlocks } from '../../lib/extensions';
 import { findFormClientId, getFormStepBlocks } from '../../lib/form-steps';
 import './editor.css';
 
@@ -68,8 +69,11 @@ export default function Edit(props: BlockEditProps<StepAttributes>) {
 		'data-step-index': stepIndex,
 	});
 
+	// Built-in blocks plus those of add-ons (filter streamery-forms.allowedBlocks).
+	const insertableBlocks = useMemo(() => getAllowedBlocks(allowedBlocks, 'step'), []);
+
 	const innerBlockProps = useInnerBlocksProps({}, {
-		allowedBlocks: allowedBlocks,
+		allowedBlocks: insertableBlocks,
 		prioritizedInserterBlocks: prioritizedInserterBlocks,
 		renderAppender: InnerBlocks.ButtonBlockAppender,
 		templateLock: false,

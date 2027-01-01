@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useSelect } from '@wordpress/data'
 import { extractFieldPlaceholders } from '../lib/extract-placeholders'
 import { apiGet, ApiResponse } from '../lib/api'
+import { getFieldBlockNames } from '../lib/extensions'
 
 interface Provider {
   id: number
@@ -32,23 +33,20 @@ export function useProviderValidation(
   // Extract field names from form blocks
   const getFormFieldNames = useCallback(() => {
     const fieldNames = new Set<string>()
+    const fieldBlockNames = getFieldBlockNames()
 
     // Recursively extract field names from blocks
     const extractFromBlocks = (blocks: any[]) => {
       blocks.forEach((block: any) => {
         // Check if block is a field block
-        if (
-          block.name === 'streamery-forms/input' ||
-          block.name === 'streamery-forms/textarea' ||
-          block.name === 'streamery-forms/select' ||
-          block.name === 'streamery-forms/checkbox' ||
-          block.name === 'streamery-forms/radio' ||
-          block.name === 'streamery-forms/date-time' ||
-          block.name === 'streamery-forms/slider'
-        ) {
+        if (fieldBlockNames.includes(block.name)) {
           const name = block.attributes?.name
           if (name && typeof name === 'string') {
             fieldNames.add(name.toLowerCase())
+            // A date range submits a second value, "{name}_end".
+            if (block.name === 'streamery-forms/date-time' && block.attributes?.range) {
+              fieldNames.add(`${name}_end`.toLowerCase())
+            }
           }
         }
 

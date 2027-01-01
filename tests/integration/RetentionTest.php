@@ -109,6 +109,26 @@ class RetentionTest extends \WP_UnitTestCase
 		$this->assertNull(Entries::find($old));
 	}
 
+	public function test_zero_of_a_later_index_version_keeps_entries_when_it_cannot_be_refreshed()
+	{
+		Retention::set_default_days(30);
+
+		// Since index version 2 an empty period is null, so 0 is a choice.
+		$form                  = new Forms();
+		$form->form_identifier = 'gone-forever-form';
+		$form->post_id         = 999999;
+		$form->config          = array(
+			'settings'      => array('privacy' => array('retention_days' => 0)),
+			'index_version' => 2,
+		);
+		$form->save();
+
+		$old = $this->entry('gone-forever-form', 40);
+
+		$this->assertSame(0, (new Retention())->purge_expired_entries());
+		$this->assertNotNull(Entries::find($old));
+	}
+
 	public function test_negative_period_means_global()
 	{
 		Retention::set_default_days(30);

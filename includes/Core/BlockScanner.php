@@ -38,6 +38,36 @@ class BlockScanner
 	);
 
 	/**
+	 * All field blocks: the built-in ones plus those registered by add-ons.
+	 *
+	 * @return array<string, string> Block name => field type.
+	 */
+	public static function field_blocks(): array
+	{
+		/**
+		 * Registers field blocks of add-ons, so their values are part of the
+		 * form's server-side field schema. Values of blocks that are not
+		 * listed here are dropped when a form is submitted.
+		 *
+		 * The block needs a "name" attribute (the submitted field name) and
+		 * may use "required" and "conditionalShow". Built-in field blocks
+		 * cannot be changed or removed.
+		 *
+		 * @param array<string, string> $field_blocks Block name => field type.
+		 */
+		$filtered = apply_filters('streamery-forms/field_blocks', self::FIELD_BLOCKS);
+
+		$added = array();
+		foreach (is_array($filtered) ? $filtered : array() as $block_name => $type) {
+			if (is_string($block_name) && '' !== $block_name && is_string($type) && '' !== $type) {
+				$added[$block_name] = $type;
+			}
+		}
+
+		return self::FIELD_BLOCKS + $added;
+	}
+
+	/**
 	 * Recursively find all streamery-forms/form blocks in a block list.
 	 *
 	 * @param array $blocks Parsed blocks.
@@ -98,12 +128,13 @@ class BlockScanner
 	 */
 	public static function count_field_blocks(array $blocks): int
 	{
-		$count = 0;
+		$count        = 0;
+		$field_blocks = self::field_blocks();
 
 		foreach ($blocks as $block) {
 			$name = isset($block['blockName']) ? $block['blockName'] : '';
 
-			if (isset(self::FIELD_BLOCKS[$name])) {
+			if (isset($field_blocks[$name])) {
 				++$count;
 			}
 
@@ -154,21 +185,30 @@ class BlockScanner
 	 */
 	public static function extract_field_schema(array $blocks, bool $in_conditional = false): array
 	{
-		$fields = array();
+		$fields       = array();
+		$field_blocks = self::field_blocks();
 
 		foreach ($blocks as $block) {
 			$block_name = isset($block['blockName']) ? $block['blockName'] : '';
 			$attrs      = isset($block['attrs']) ? $block['attrs'] : array();
 
-			if (isset(self::FIELD_BLOCKS[$block_name])) {
+			if (isset($field_blocks[$block_name])) {
 				$name = isset($attrs['name']) ? (string) $attrs['name'] : '';
 
 				if ('' !== $name) {
-					$field = self::build_field($block_name, $attrs, $name);
+					$field = self::build_field($field_blocks[$block_name], $attrs, $name);
 					// A field inside a conditionally hidden container may be
 					// missing from the submission just like a conditional field.
 					$field['conditional'] = $field['conditional'] || $in_conditional;
 					$fields[$field['key']] = $field;
+
+					// A date range renders a second input, "{name}_end", with the
+					// same rules (see src/blocks/date-time/save.tsx). A separate
+					// field that already has this name keeps its own entry.
+					$end_name = $name . '_end';
+					if ('date-time' === $field['type'] && ! empty($attrs['range']) && ! isset($fields[$end_name])) {
+						$fields[$end_name] = array_merge($field, array('key' => $end_name, 'name' => $end_name));
+					}
 				}
 			}
 
@@ -190,14 +230,13 @@ class BlockScanner
 	/**
 	 * Builds a single field schema entry.
 	 *
-	 * @param string $block_name Block name (e.g. streamery-forms/input).
-	 * @param array  $attrs      Block attributes.
-	 * @param string $name       Field name attribute.
+	 * @param string $type  Field type (see field_blocks()).
+	 * @param array  $attrs Block attributes.
+	 * @param string $name  Field name attribute.
 	 * @return array
 	 */
-	private static function build_field(string $block_name, array $attrs, string $name): array
+	private static function build_field(string $type, array $attrs, string $name): array
 	{
-		$type       = self::FIELD_BLOCKS[$block_name];
 		$is_consent = ! empty($attrs['isConsent']);
 
 		// Checkbox groups render as name[]; a consent checkbox renders as name.

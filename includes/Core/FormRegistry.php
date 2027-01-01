@@ -36,7 +36,7 @@ class FormRegistry
 	 * Version of the indexed config. Rows with an older version are
 	 * re-indexed once when they are read (see get_form_config()).
 	 */
-	public const INDEX_VERSION = 2;
+	public const INDEX_VERSION = 3;
 
 	/**
 	 * Registers the indexing hooks.
@@ -252,7 +252,8 @@ class FormRegistry
 			// Indexed by an older version: refresh once. Before 1.0.12 the
 			// row did not say whether the form has a CAPTCHA block; before
 			// 1.2.0 an empty retention period was stored as 0 ("keep
-			// forever") instead of null ("use the global setting").
+			// forever") instead of null ("use the global setting"), and the
+			// end value of a date range was missing from the field schema.
 			$row = $this->reindex_row($row, $form_identifier);
 		}
 
