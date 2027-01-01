@@ -47,7 +47,7 @@ class Actions
 			'username' => '',
 			'password' => '', // Never return actual password for security
 			'from_email' => get_option('admin_email'),
-			'from_name' => get_bloginfo('name'),
+			'from_name' => \StreameryForms\Core\SiteName::plain(),
 			'email_logging' => false,
 		);
 
@@ -101,7 +101,7 @@ class Actions
 			'username' => isset($params['username']) ? sanitize_text_field($params['username']) : '',
 			'password' => isset($params['password']) ? sanitize_text_field($params['password']) : '',
 			'from_email' => isset($params['from_email']) ? sanitize_email($params['from_email']) : get_option('admin_email'),
-			'from_name' => isset($params['from_name']) ? sanitize_text_field($params['from_name']) : get_bloginfo('name'),
+			'from_name' => isset($params['from_name']) ? sanitize_text_field($params['from_name']) : \StreameryForms\Core\SiteName::plain(),
 			'email_logging' => isset($params['email_logging']) ? (bool) $params['email_logging'] : false,
 		);
 
@@ -273,7 +273,7 @@ class Actions
 			'auth' => (bool) ($test_settings['auth'] ?? true),
 			'username' => sanitize_text_field($test_settings['username'] ?? ''),
 			'from_email' => $from_email,
-			'from_name' => sanitize_text_field($test_settings['from_name'] ?? get_bloginfo('name')),
+			'from_name' => sanitize_text_field($test_settings['from_name'] ?? \StreameryForms\Core\SiteName::plain()),
 		);
 		
 		// Handle password - if it's a new password, encrypt it; otherwise use existing

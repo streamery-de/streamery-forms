@@ -424,7 +424,7 @@ abstract class AbstractProvider
         // Standard placeholders
         $replacements['{form_identifier}'] = $prepare($form_identifier);
         $replacements['{form_title}']     = $prepare($this->get_form_title($form_identifier));
-        $replacements['{site_name}']      = $prepare(get_bloginfo('name'));
+        $replacements['{site_name}']      = $prepare(\StreameryForms\Core\SiteName::plain());
         $replacements['{date}']           = wp_date('Y-m-d', $submitted_at);
         $replacements['{time}']           = wp_date('H:i:s', $submitted_at);
         $replacements['{ip_address}']    = $this->get_submission_ip();

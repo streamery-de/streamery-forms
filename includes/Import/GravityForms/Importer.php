@@ -226,7 +226,7 @@ class Importer
 			'subject'        => sanitize_text_field((string) ($s['subject'] ?? '')),
 			'body'           => wp_kses_post((string) ($s['body'] ?? '{all_fields}')),
 			'from_email'     => sanitize_email((string) ($s['from_email'] ?? get_option('admin_email'))),
-			'from_name'      => sanitize_text_field((string) ($s['from_name'] ?? get_bloginfo('name'))),
+			'from_name'      => sanitize_text_field((string) ($s['from_name'] ?? \StreameryForms\Core\SiteName::plain())),
 			'email_template' => sanitize_key((string) ($s['email_template'] ?? '')),
 		);
 
