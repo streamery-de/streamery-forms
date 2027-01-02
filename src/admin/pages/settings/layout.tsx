@@ -1,6 +1,7 @@
 import { __ } from "@/lib/i18n"
 import { Separator } from "@/components/ui/separator"
 import { SidebarNav } from "@/components/settings/sidebar-nav"
+import { getAddons } from "@/lib/addons"
 import { SupportCard } from "@/components/support/SupportCard"
 
 const sidebarNavItems = [
@@ -36,6 +37,9 @@ const sidebarNavItems = [
     title: __("systemStatus", "System status"),
     href: "#/settings/system-status",
   },
+  ...(getAddons().length
+    ? [{ title: __("addonsTitle", "Add-ons"), href: "#/settings/addons" }]
+    : []),
 ]
 
 interface SettingsLayoutProps {

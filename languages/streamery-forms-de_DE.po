@@ -6160,3 +6160,36 @@ msgstr "Textbereich-Block für Streamery Forms."
 
 #~ msgid "Email address to which the notification will be sent."
 #~ msgstr "E-Mail-Adresse, an die die Benachrichtigung gesendet wird."
+
+#: includes/Assets/Strings.php
+msgid "Separate plugins that build on Streamery Forms. Install only what you need."
+msgstr "Eigene Plugins, die auf Streamery Forms aufbauen. Installieren Sie nur, was Sie brauchen."
+
+#: includes/Assets/Strings.php
+msgid "There are no add-ons to show."
+msgstr "Es gibt keine Add-ons zum Anzeigen."
+
+#: includes/Assets/Strings.php
+msgid "Installed, not active"
+msgstr "Installiert, nicht aktiv"
+
+#: includes/Assets/Strings.php
+msgid "Open"
+msgstr "Öffnen"
+
+#: includes/Assets/Strings.php
+msgid "Learn more"
+msgstr "Mehr erfahren"
+
+#: includes/Assets/Strings.php
+msgid "(opens in a new tab)"
+msgstr "(öffnet in neuem Tab)"
+
+#: includes/Admin/Addons.php
+msgid "Bookings for rentals, rooms and courses. Visitors see what is available and what it costs, you handle the requests in WordPress."
+msgstr "Buchungen für Verleih, Räume und Kurse. Besucher sehen, was frei ist und was es kostet, Sie bearbeiten die Anfragen in WordPress."
+
+#: includes/Assets/Strings.php
+msgctxt "settings page"
+msgid "Add-ons"
+msgstr "Add-ons"

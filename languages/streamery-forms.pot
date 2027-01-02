@@ -5686,3 +5686,36 @@ msgstr ""
 msgctxt "block description"
 msgid "Textarea block for Streamery Forms."
 msgstr ""
+
+#: includes/Assets/Strings.php
+msgid "Separate plugins that build on Streamery Forms. Install only what you need."
+msgstr ""
+
+#: includes/Assets/Strings.php
+msgid "There are no add-ons to show."
+msgstr ""
+
+#: includes/Assets/Strings.php
+msgid "Installed, not active"
+msgstr ""
+
+#: includes/Assets/Strings.php
+msgid "Open"
+msgstr ""
+
+#: includes/Assets/Strings.php
+msgid "Learn more"
+msgstr ""
+
+#: includes/Assets/Strings.php
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: includes/Admin/Addons.php
+msgid "Bookings for rentals, rooms and courses. Visitors see what is available and what it costs, you handle the requests in WordPress."
+msgstr ""
+
+#: includes/Assets/Strings.php
+msgctxt "settings page"
+msgid "Add-ons"
+msgstr ""
