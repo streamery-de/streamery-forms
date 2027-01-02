@@ -5,7 +5,7 @@ Tags: forms, contact form, form builder, block editor, webhook
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -268,6 +268,9 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+New page Settings > Add-ons with plugins that extend Streamery Forms, starting with Streamery Bookings. No changes to existing forms.
 
 = 1.2.0 =
 Security fix for form configurations. Also fixes required file uploads, date ranges and Reply-To with SMTP.
