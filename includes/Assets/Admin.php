@@ -143,6 +143,7 @@ class Admin
 			'strings'              => Strings::get_strings(),
 			'providersIconBaseUrl'   => defined('STREAMERY_FORMS_ASSETS_URL') ? STREAMERY_FORMS_ASSETS_URL . '/providers/' : '',
 			'support'              => \StreameryForms\Admin\Support::get_script_data(),
+			'addons'               => \StreameryForms\Admin\Addons::get_script_data(),
 		);
 	}
 

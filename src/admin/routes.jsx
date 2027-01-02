@@ -13,6 +13,7 @@ import SmtpPage from "./pages/settings/smtp";
 import CaptchaPage from "./pages/settings/captcha";
 import SystemStatusPage from "./pages/settings/system-status";
 import RecipientsPage from "./pages/settings/recipients";
+import AddonsPage from "./pages/settings/addons";
 import WelcomePage from "./pages/welcome";
 import FormsUsagePage from "./pages/forms-usage";
 import ImportPage from "./pages/import";
@@ -76,6 +77,10 @@ export const router = createHashRouter([
           {
             path: "recipients",
             element: <RecipientsPage />,
+          },
+          {
+            path: "addons",
+            element: <AddonsPage />,
           },
         ],
       },

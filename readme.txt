@@ -5,7 +5,7 @@ Tags: forms, contact form, form builder, block editor, webhook
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -135,6 +135,10 @@ Streamery Forms is free, with no pro version and no locked features. The easiest
 
 The plugin shows a small support link on its settings screen and, once, after 50 collected submissions. Administrators can dismiss it, and developers can remove it entirely with `add_filter( 'streamery-forms/support_links', '__return_empty_array' );`. No request is ever made to a donation platform, and nothing is shown to site visitors.
 
+= Are there add-ons? =
+
+Yes. Settings > Add-ons lists them, e.g. Streamery Bookings for rentals, rooms and courses. Add-ons are separate plugins from streamery.de; everything in Streamery Forms itself stays free and unlocked. The page only links to them. Developers can hide it with `add_filter( 'streamery-forms/addons', '__return_empty_array' );`.
+
 = What happens to my data if I delete the plugin? =
 
 By default, nothing: your submissions, mailboxes, and providers are kept, so deleting and reinstalling does not lose anything. If you want everything removed, enable "Delete all data on uninstall" in the settings before deleting the plugin. Plugin options — including the stored SMTP password — are always removed on uninstall.
@@ -160,6 +164,9 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 9. The email template editor with live preview
 
 == Changelog ==
+
+= 1.3.0 =
+* New: Settings > Add-ons lists separate plugins that build on Streamery Forms and shows which are installed. The list ships with the plugin, nothing is requested from another server. Developers can change or hide it with the filter streamery-forms/addons.
 
 = 1.2.0 =
 * Security: A post can no longer take over the configuration of a form on another post by reusing its form ID, unless its author may edit that post.
@@ -261,6 +268,9 @@ Yes. Provider classes are registered through the `streamery-forms/available_prov
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+New page Settings > Add-ons with plugins that extend Streamery Forms, starting with Streamery Bookings. No changes to existing forms.
 
 = 1.2.0 =
 Security fix for form configurations. Also fixes required file uploads, date ranges and Reply-To with SMTP.
